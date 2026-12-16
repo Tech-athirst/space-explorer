@@ -1,6 +1,6 @@
 # Flight curriculum
 
-Four subjects, twelve chapters and 108 interactive activities. Each chapter starts with an instrument or digital lab sequence. Later levels use the logic editor or equation models. The linked SVGs are signal paths and functional block diagrams. Digital port suffixes start at zero, with the first output written as the bare ID.
+Four subjects, twelve chapters and 108 interactive activities. Each chapter starts with an instrument or digital lab sequence. Chapter 1 adds optional visual exercises for field subjects. Chapters 2 and 3 require a second design qualification. Electrical pin lists use SI units and node 0 for chassis. Control inputs are listed top to bottom. The linked SVGs are signal paths and functional block diagrams. Digital port suffixes start at zero, with the first output written as the bare ID.
 
 Simulation status describes the model used. Automated checks cover reference configurations and rejection cases. The index does not certify independent educational review of each lesson.
 
@@ -106,9 +106,9 @@ The flight tablet is running low on power. Make a simpler version of its display
 
 Simplify the flight display and build half and full adders in three practicals.
 
-[Live gate editor and exhaustive truth tables](diagrams/digital-electronics/chapter-02/level-01/flight-computer.svg) · AB + A¬B = A → Y
+[Live gate editor and exhaustive truth tables + Accumulator input](diagrams/digital-electronics/chapter-02/level-01/flight-computer.svg) · AB + A¬B = A → Y
 
-**Assessment**  Simplify Y = (A · B) + (A · ¬B). Use at most one gate. Unneeded switches may stay unconnected. (150 XP) Add A and B. Drive SUM and CARRY separately. (175 XP) Add A, B and Cin. Produce SUM and Cout for all eight combinations. (225 XP)
+**Assessment**  Simplify Y = (A · B) + (A · ¬B). Use at most one gate. Unneeded switches may stay unconnected. (150 XP) Add A and B. Drive SUM and CARRY separately. (175 XP) Add A, B and Cin. Produce SUM and Cout for all eight combinations. (225 XP) Sample the half-adder word only on enabled clocks. Hold both bits through stalls. Predict ten samples and pass reachable-state verification.
 
 #### 2 · Arithmetic unit
 
@@ -116,9 +116,9 @@ The flight computer reports carry even in subtraction mode.
 
 Select addition or subtraction for the navigation bus.
 
-[Combinational editor](diagrams/digital-electronics/chapter-02/level-02/arithmetic-unit.svg) · Switches · A, B, S
+[Combinational editor + Registered ALU](diagrams/digital-electronics/chapter-02/level-02/arithmetic-unit.svg) · Switches · A, B, S
 
-**Assessment**  Predict the HIGH count for BIT. Build within 9 blocks and match all words.
+**Assessment**  Predict the HIGH count for BIT. Build within 9 blocks and match all words. Build a one-bit ALU with mode S (0 add, 1 subtract). Commit the low bit and carry or borrow together on E. Predict ten samples and pass reachable-state verification.
 
 #### 3 · Parity transmitter
 
@@ -126,9 +126,9 @@ A flipped telemetry bit goes unnoticed during launch checks.
 
 Protect outgoing telemetry with a check bit.
 
-[Combinational editor](diagrams/digital-electronics/chapter-02/level-03/parity-transmitter.svg) · Switches · A, B, C
+[Combinational editor + Serial receiver](diagrams/digital-electronics/chapter-02/level-03/parity-transmitter.svg) · Switches · A, B, C
 
-**Assessment**  Predict the HIGH count for P. Build within 6 blocks and match all words.
+**Assessment**  Predict the HIGH count for P. Build within 6 blocks and match all words. Shift one bit per enabled edge. Present both parallel bits and their live parity even when stalled. Predict ten samples and pass reachable-state verification.
 
 #### 4 · Sensor hub
 
@@ -136,9 +136,9 @@ Two instruments share a cable but idle data still reaches the recorder.
 
 Share a single bus between instruments.
 
-[Combinational editor](diagrams/digital-electronics/chapter-02/level-04/sensor-hub.svg) · Switches · A, B, S, E
+[Combinational editor + Serializer](diagrams/digital-electronics/chapter-02/level-04/sensor-hub.svg) · Switches · A, B, S, E
 
-**Assessment**  Predict the HIGH count for DATA. Build within 6 blocks and match all words.
+**Assessment**  Predict the HIGH count for DATA. Build within 6 blocks and match all words. Load A into TX and B into a second stage when L is high. Shift B into TX then zero-fill on subsequent low clocks. EMPTY means both stages are zero. Predict ten samples and pass reachable-state verification.
 
 #### 5 · Memory bank
 
@@ -146,9 +146,9 @@ A write changes both one-bit memory cells.
 
 Connect register storage to the flight computer.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-02/level-05/memory-bank.svg) · Switches · D, S, E
+[Clocked logic editor + Dual-cell transfer](diagrams/digital-electronics/chapter-02/level-05/memory-bank.svg) · Switches · D, S, E
 
-**Assessment**  Predict the HIGH count for Q0. Build within 9 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for Q0. Build within 9 blocks and match all words and sampled transitions. Write D only to the cell selected by S when W is asserted. Read the selected cell live and indicate equal contents. Predict ten samples and pass reachable-state verification.
 
 #### 6 · Clock distribution
 
@@ -156,9 +156,9 @@ A slow diagnostic port receives a pulse on every enabled cycle.
 
 Coordinate timing across the command deck.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-02/level-06/clock-distribution.svg) · Switches · E
+[Clocked logic editor + Ripple divider](diagrams/digital-electronics/chapter-02/level-06/clock-distribution.svg) · Switches · E
 
-**Assessment**  Predict the HIGH count for HALF. Build within 5 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for HALF. Build within 5 blocks and match all words and sampled transitions. Drive a two-stage falling-edge ripple divider. Decode the last enabled count before wrap. The editor observes settled values after the internal cascade. Predict ten samples and pass reachable-state verification.
 
 #### 7 · Launch counter
 
@@ -166,9 +166,9 @@ The launch timer wraps without reporting its terminal count.
 
 Design a synchronous count-up timer.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-02/level-07/launch-counter.svg) · Switches · E
+[Clocked logic editor + Synchronous decoder](diagrams/digital-electronics/chapter-02/level-07/launch-counter.svg) · Switches · E
 
-**Assessment**  Predict the HIGH count for Q0. Build within 6 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for Q0. Build within 6 blocks and match all words and sampled transitions. Use synchronous storage to divide enabled ticks by four. In mode zero flag count three, in mode one flag either odd-parity count. Mask END while stalled. Predict ten samples and pass reachable-state verification.
 
 #### 8 · Sequencer
 
@@ -176,9 +176,9 @@ The hatch sequence forgets a start request after one pulse.
 
 Order the launch checks with a state machine.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-02/level-08/sequencer.svg) · Switches · GO, STOP
+[Clocked logic editor + Ring sequencer](diagrams/digital-electronics/chapter-02/level-08/sequencer.svg) · Switches · GO, STOP
 
-**Assessment**  Predict the HIGH count for RUN. Build within 8 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for RUN. Build within 8 blocks and match all words and sampled transitions. Inject one token with SEED on the first enabled edge, then rotate it A to B to C to A. Any later seed ORs into the return line. Freeze when disabled. Predict ten samples and pass reachable-state verification.
 
 #### 9 · Integration test
 
@@ -186,9 +186,9 @@ A corrupted bus word drives the panel during integration tests.
 
 Trace a corrupted word through the assembled ship.
 
-[Combinational editor](diagrams/digital-electronics/chapter-02/level-09/integration-test.svg) · Switches · A, B, P
+[Combinational editor + Johnson generator](diagrams/digital-electronics/chapter-02/level-09/integration-test.svg) · Switches · A, B, P
 
-**Assessment**  Predict the HIGH count for BAD. Build within 8 blocks and match all words.
+**Assessment**  Predict the HIGH count for BAD. Build within 8 blocks and match all words. Invert the last stage of a three-stage shift register on return. Gate all transfers with E. Decode the all-zero state to mark the six-step frame. Predict ten samples and pass reachable-state verification.
 
 ### Chapter 3 · Space Expedition · Intermediate to advanced
 
@@ -198,9 +198,9 @@ Final assessment. Two alignment sensors and a key control the docking console. A
 
 Check the alignment sensors and the pilot’s key before authorizing docking.
 
-[Live gate editor and exhaustive truth tables](diagrams/digital-electronics/chapter-03/level-01/orbital-docking.svg) · A·B·E → CLEAR   /   A⊕B → FAULT
+[Live gate editor and exhaustive truth tables + Docking supervisor](diagrams/digital-electronics/chapter-03/level-01/orbital-docking.svg) · A·B·E → CLEAR   /   A⊕B → FAULT
 
-**Assessment**  Light CLEAR only if E, A and B are HIGH. Light FAULT whenever A and B differ, regardless of E. (300 XP)
+**Assessment**  Light CLEAR only if E, A and B are HIGH. Light FAULT whenever A and B differ, regardless of E. (300 XP) The docking key now needs two consecutive aligned samples. READY remembers one valid sample. DOCK remembers two, with immediate abort X overriding the stored decision. ALARM warns of disagreement or abort. Predict ten samples and pass reachable-state verification.
 
 #### 2 · Telemetry fault
 
@@ -208,9 +208,9 @@ A radiation burst corrupts the downlink. The pilot misses a brief parity warning
 
 Find parity errors in a damaged transmission.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-03/level-02/telemetry-fault.svg) · Switches · A, B, C, P
+[Clocked logic editor + Parity quarantine](diagrams/digital-electronics/chapter-03/level-02/telemetry-fault.svg) · Switches · A, B, C, P
 
-**Assessment**  Predict the HIGH count for FAULT. Build within 8 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for FAULT. Build within 8 blocks and match all words and sampled transitions. Report live parity mismatch. Latch any mismatch until reset R. Two consecutive bad words must force LOCK even while reset is held. Predict ten samples and pass reachable-state verification.
 
 #### 3 · Clock recovery
 
@@ -218,9 +218,9 @@ A beacon crosses into the ship clock domain. The receiver treats a sustained hig
 
 Synchronize an incoming stream with the ship clock.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-03/level-03/clock-recovery.svg) · Switches · D
+[Clocked logic editor + Asynchronous beacon](diagrams/digital-electronics/chapter-03/level-03/clock-recovery.svg) · Switches · D
 
-**Assessment**  Predict the HIGH count for SYNC. Build within 9 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for SYNC. Build within 9 blocks and match all words and sampled transitions. Sample through two registers. Accept only synchronized rising edges while enabled. Toggle a history bit on each accepted edge. Model logic timing, excluding analog metastability. Predict ten samples and pass reachable-state verification.
 
 #### 4 · Memory rescue
 
@@ -228,9 +228,9 @@ A damaged memory bank returns stale coordinates. The spare bank must take over o
 
 Switch to spare storage on a read fault.
 
-[Combinational editor](diagrams/digital-electronics/chapter-03/level-04/memory-rescue.svg) · Switches · A, B, F, E
+[Combinational editor + Memory scrubber](diagrams/digital-electronics/chapter-03/level-04/memory-rescue.svg) · Switches · A, B, F, E
 
-**Assessment**  Predict the HIGH count for READ. Build within 7 blocks and match all words.
+**Assessment**  Predict the HIGH count for READ. Build within 7 blocks and match all words. F selects the spare bank. Route writes only to that bank when selected. Gate reads with E. DIRTY must report disagreement sampled before the latest write. Predict ten samples and pass reachable-state verification.
 
 #### 5 · Bus contention
 
@@ -238,9 +238,9 @@ Two payload controllers request the bus together during a camera sweep. Mixed da
 
 Isolate conflicting instrument drivers.
 
-[Combinational editor](diagrams/digital-electronics/chapter-03/level-05/bus-contention.svg) · Switches · A, B, X, Y
+[Combinational editor + Round-robin arbiter](diagrams/digital-electronics/chapter-03/level-05/bus-contention.svg) · Switches · A, B, X, Y
 
-**Assessment**  Predict the HIGH count for DATA. Build within 10 blocks and match all words.
+**Assessment**  Predict the HIGH count for DATA. Build within 10 blocks and match all words. When requests collide, grant A first and alternate on every contested clock. Preserve priority across idle cycles. WAIT reports a collision one cycle later. Predict ten samples and pass reachable-state verification.
 
 #### 6 · Range arithmetic
 
@@ -248,9 +248,9 @@ The signed altitude estimate wraps during descent. A carry alone gives false war
 
 Detect overflow in the ranging computer.
 
-[Combinational editor](diagrams/digital-electronics/chapter-03/level-06/range-arithmetic.svg) · Switches · A, B, C
+[Combinational editor + Navigation pipeline](diagrams/digital-electronics/chapter-03/level-06/range-arithmetic.svg) · Switches · A, B, C
 
-**Assessment**  Predict the HIGH count for SUM. Build within 6 blocks and match all words.
+**Assessment**  Predict the HIGH count for SUM. Build within 6 blocks and match all words. Select addition or subtraction with S. Accept a transaction only on E. After the second rising edge deliver the low bit and carry or borrow. Bubbles clear VALID but retain the last output. Predict ten samples and pass reachable-state verification.
 
 #### 7 · Beacon code
 
@@ -258,9 +258,9 @@ The rescue radio mistakes a single high sample for the station signature. Noise 
 
 Recognize the station’s binary signature.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-03/level-07/beacon-code.svg) · Switches · D
+[Clocked logic editor + Overlapping rescue code](diagrams/digital-electronics/chapter-03/level-07/beacon-code.svg) · Switches · D
 
-**Assessment**  Predict the HIGH count for MATCH. Build within 9 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for MATCH. Build within 9 blocks and match all words and sampled transitions. Build a Mealy detector for 101. In 10101 assert HIT twice. Register a sticky SEEN flag. R masks HIT immediately and clears history and SEEN at the edge. Predict ten samples and pass reachable-state verification.
 
 #### 8 · Return sequence
 
@@ -268,9 +268,9 @@ The return sequencer can fire in the same cycle as arming. The crew also needs a
 
 Repair the state transitions for re-entry.
 
-[Clocked logic editor](diagrams/digital-electronics/chapter-03/level-08/return-sequence.svg) · Switches · ARM, OK, ABORT
+[Clocked logic editor + Moore flight controller](diagrams/digital-electronics/chapter-03/level-08/return-sequence.svg) · Switches · ARM, OK, ABORT
 
-**Assessment**  Predict the HIGH count for READY. Build within 9 blocks and match all words and sampled transitions.
+**Assessment**  Predict the HIGH count for READY. Build within 9 blocks and match all words and sampled transitions. Encode idle, armed and running with two state bits. GO latches ARM. OK starts RUN from ARM, clearing ARM on the following edge. Abort X masks RUN immediately and returns to idle at the next edge. SAFE decodes idle. Predict ten samples and pass reachable-state verification.
 
 #### 9 · Landing clearance
 
@@ -278,9 +278,9 @@ Dust obscures one landing sensor. A single bad contact must neither authorize to
 
 Vote across redundant landing sensors.
 
-[Combinational editor](diagrams/digital-electronics/chapter-03/level-09/landing-clearance.svg) · Switches · A, B, C
+[Combinational editor + Landing interlock](diagrams/digital-electronics/chapter-03/level-09/landing-clearance.svg) · Switches · A, B, C
 
-**Assessment**  Predict the HIGH count for VOTE. Build within 12 blocks and match all words.
+**Assessment**  Predict the HIGH count for VOTE. Build within 12 blocks and match all words. Require a live majority plus the preceding majority for LAND. An abort cancels both trust and permission. Extend a disagreement warning by one cycle so the recorder catches it. Predict ten samples and pass reachable-state verification.
 
 ## Analog Electronics
 
@@ -294,7 +294,7 @@ Wire a DC lamp and explore voltage, current, resistance and Ohm’s law.
 
 [Interactive chapter instrument](diagrams/analog-electronics/chapter-01/level-01/the-first-circuit.svg) · Battery → switch → resistor → 100 Ω lamp → 0 V
 
-**Assessment**  Build a single loop with all four parts. Close the switch and draw 15 mA at 6 V. At 3 V with a 200 Ω series resistor, what current flows in mA?
+**Assessment**  Build a single loop with all four parts. Close the switch and draw 15 mA at 6 V. At 3 V with a 200 Ω series resistor, what current flows in mA? Optional circuit. Check the lamp branch with a current-limiting resistor. Verify load and source readings at full and 85% drive.
 
 #### 2 · Inside a semiconductor
 
@@ -304,7 +304,7 @@ Explore charge carriers and a junction’s depletion region.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-02/inside-a-semiconductor.svg) · Reverse V = 1.05 · C₀ pF = 50
 
-**Assessment**  Diagnose C pF, predict Width ratio at the test point and tune Width ratio to 2 and C pF to 20 within 8%.
+**Assessment**  Diagnose C pF, predict Width ratio at the test point and tune Width ratio to 2 and C pF to 20 within 8%. Optional circuit. Measure the reverse-biased junction using its parallel small-signal capacitance. Verify load and source readings at full and 85% drive.
 
 #### 3 · Diode curves
 
@@ -314,7 +314,7 @@ Measure forward conduction and diode heating.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-03/diode-curves.svg) · Vf V = 1.05 · R Ω = 322.5
 
-**Assessment**  Diagnose Diode mW, predict I mA at the test point and tune I mA to 10 and Diode mW to 7 within 8%.
+**Assessment**  Diagnose Diode mW, predict I mA at the test point and tune I mA to 10 and Diode mW to 7 within 8%. Optional circuit. Find the LED operating current from the load line. Verify load and source readings at full and 85% drive.
 
 #### 4 · Rectification
 
@@ -324,7 +324,7 @@ Turn alternating voltage into pulses with a bridge.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-04/rectification.svg) · AC peak V = 5 · Line Hz = 37.5
 
-**Assessment**  Diagnose Pulse Hz, predict Peak V at the test point and tune Peak V to 8.6 and Pulse Hz to 100 within 8%.
+**Assessment**  Diagnose Pulse Hz, predict Peak V at the test point and tune Peak V to 8.6 and Pulse Hz to 100 within 8%. Optional circuit. Wire a full bridge with a floating AC secondary. Trace both half cycles. Verify load and source readings at full and 85% drive.
 
 #### 5 · Voltage references
 
@@ -334,7 +334,7 @@ Use a Zener diode to hold a reference voltage.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-05/voltage-references.svg) · R Ω = 525 · Load mA = 15
 
-**Assessment**  Diagnose Resistor mW, predict Zener mA at the test point and tune Zener mA to 8 and Resistor mW to 140 within 8%.
+**Assessment**  Diagnose Resistor mW, predict Zener mA at the test point and tune Zener mA to 8 and Resistor mW to 140 within 8%. Optional circuit. Keep a reverse-biased Zener above its knee even when supply falls. Verify load and source readings at full and 85% drive.
 
 #### 6 · Transistor bias
 
@@ -344,7 +344,7 @@ Find the active region of a bipolar transistor.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-06/transistor-bias.svg) · β = 60 · Ib µA = 37.5
 
-**Assessment**  Diagnose Vc V, predict Collector mA at the test point and tune Collector mA to 6 and Vc V to 6 within 8%.
+**Assessment**  Diagnose Vc V, predict Collector mA at the test point and tune Collector mA to 6 and Vc V to 6 within 8%. Optional circuit. Set the collector load and check the active region. Verify load and source readings at full and 85% drive.
 
 #### 7 · Small-signal gain
 
@@ -354,7 +354,7 @@ Compare a weak waveform with its amplified output.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-07/small-signal-gain.svg) · Ic µA = 780 · Rc kΩ = 1.5
 
-**Assessment**  Diagnose Gain magnitude, predict gm mS at the test point and tune gm mS to 20 and Gain magnitude to 40 within 8%.
+**Assessment**  Diagnose Gain magnitude, predict gm mS at the test point and tune gm mS to 20 and Gain magnitude to 40 within 8%. Optional circuit. Inject a small sine through a base resistor and measure collector swing. Verify load and source readings at full and 85% drive.
 
 #### 8 · Operational amplifiers
 
@@ -364,7 +364,7 @@ Set closed-loop gain with a resistor pair.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-08/operational-amplifiers.svg) · Rf kΩ = 20 · Rg kΩ = 12.5
 
-**Assessment**  Diagnose Divider µA, predict Output V at the test point and tune Output V to 1 and Divider µA to 20 within 8%.
+**Assessment**  Diagnose Divider µA, predict Output V at the test point and tune Output V to 1 and Divider µA to 20 within 8%. Optional circuit. Check the noninverting amplifier feedback divider at a fixed output. Verify load and source readings at full and 85% drive.
 
 #### 9 · Oscillators and filters
 
@@ -374,7 +374,7 @@ Generate a tone and shape its spectrum.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-01/level-09/oscillators-and-filters.svg) · R kΩ = 24 · C nF = 7.5
 
-**Assessment**  Diagnose Transmission, predict Tone Hz at the test point and tune Tone Hz to 994.72 and Transmission to 0.70898 within 8%.
+**Assessment**  Diagnose Transmission, predict Tone Hz at the test point and tune Tone Hz to 994.72 and Transmission to 0.70898 within 8%. Optional circuit. Tune the frequency-selective series and shunt arms of a Wien bridge. Verify load and source readings at full and 85% drive.
 
 ### Chapter 2 · Spaceship Construction · Intermediate
 
@@ -386,7 +386,7 @@ Repair a rectifier, smoothing capacitor and regulator for the instrument bus.
 
 [Interactive chapter instrument](diagrams/analog-electronics/chapter-02/level-01/power-and-signal-systems.svg) · 10 V peak AC → rectifier → capacitor → regulator → radio
 
-**Assessment**  Install a full bridge and regulator. Keep the regulator input at or above 7 V and the radio at 5 V throughout both cycles. What peak voltage in volts reaches the capacitor through the full bridge?
+**Assessment**  Install a full bridge and regulator. Keep the regulator input at or above 7 V and the radio at 5 V throughout both cycles. What peak voltage in volts reaches the capacitor through the full bridge? Required circuit. Repair the rectifier and reservoir before the regulator. Limit ripple during the second cycle. Verify load and source readings at full and 85% drive.
 
 #### 2 · Battery monitor
 
@@ -396,7 +396,7 @@ Scale pack voltage with a loaded divider.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-02/battery-monitor.svg) · Top kΩ = 17.5 · Bottom kΩ = 7.5
 
-**Assessment**  Diagnose Drain mA, predict Sense V at the test point and tune Sense V to 3.84 and Drain mA to 0.576 within 4%.
+**Assessment**  Diagnose Drain mA, predict Sense V at the test point and tune Sense V to 3.84 and Drain mA to 0.576 within 4%. Required circuit. Restore the loaded battery monitor. Include the input resistance of the meter. Verify load and source readings at full and 85% drive.
 
 #### 3 · Reference rail
 
@@ -406,7 +406,7 @@ Set the bias for a voltage reference.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-03/reference-rail.svg) · R₁ Ω = 375 · R₂ Ω = 937.5
 
-**Assessment**  Diagnose Bias mA, predict Vout V at the test point and tune Vout V to 5 and Bias mA to 5 within 4%.
+**Assessment**  Diagnose Bias mA, predict Vout V at the test point and tune Vout V to 5 and Bias mA to 5 within 4%. Required circuit. Reconstruct the regulator sense network and verify the reference tap under line variation. Verify load and source readings at full and 85% drive.
 
 #### 4 · Sensor bias
 
@@ -416,7 +416,7 @@ Establish a transistor operating point.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-04/sensor-bias.svg) · Vb V = 1.85 · Re kΩ = 1.125
 
-**Assessment**  Diagnose Ie mA, predict Ve V at the test point and tune Ve V to 3 and Ie mA to 2 within 4%.
+**Assessment**  Diagnose Ie mA, predict Ve V at the test point and tune Ve V to 3 and Ie mA to 2 within 4%. Required circuit. Restore the follower bias. Retain emitter degeneration when the supply changes. Verify load and source readings at full and 85% drive.
 
 #### 5 · Instrument amplifier
 
@@ -426,7 +426,7 @@ Set an op-amp gain for the pressure sensor.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-05/instrument-amplifier.svg) · Rg kΩ = 1.5 · Vref V = 0.9
 
-**Assessment**  Diagnose Output V, predict Gain at the test point and tune Gain to 51 and Output V to 1.71 within 4%.
+**Assessment**  Diagnose Output V, predict Gain at the test point and tune Gain to 51 and Output V to 1.71 within 4%. Required circuit. Balance the two input paths of the pressure bridge and verify the differential pickup. Verify load and source readings at full and 85% drive.
 
 #### 6 · Noise suppression
 
@@ -436,7 +436,7 @@ Reject switching ripple with a passive filter.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-06/noise-suppression.svg) · R kΩ = 5 · C nF = 12.5
 
-**Assessment**  Diagnose Ripple ratio, predict Delay µs at the test point and tune Delay µs to 100 and Ripple ratio to 0.15718 within 4%.
+**Assessment**  Diagnose Ripple ratio, predict Delay µs at the test point and tune Delay µs to 100 and Ripple ratio to 0.15718 within 4%. Required circuit. Stop switching ripple reaching the ADC. Account for input loading. Verify load and source readings at full and 85% drive.
 
 #### 7 · Pilot oscillator
 
@@ -446,7 +446,7 @@ Build a stable reference tone.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-07/pilot-oscillator.svg) · A kΩ = 6 · B kΩ = 7.5
 
-**Assessment**  Diagnose Duty %, predict Hz at the test point and tune Hz to 6000 and Duty % to 58.333 within 4%.
+**Assessment**  Diagnose Duty %, predict Hz at the test point and tune Hz to 6000 and Duty % to 58.333 within 4%. Required circuit. Exercise the timing capacitor under alternating charge and discharge commands. Verify load and source readings at full and 85% drive.
 
 #### 8 · Receiver stages
 
@@ -456,7 +456,7 @@ Match an amplifier to a detector.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-08/receiver-stages.svg) · Gain = 15 · Rs kΩ = 1.5
 
-**Assessment**  Diagnose Open mV, predict Detector mV at the test point and tune Detector mV to 500 and Open mV to 600 within 4%.
+**Assessment**  Diagnose Open mV, predict Detector mV at the test point and tune Detector mV to 500 and Open mV to 600 within 4%. Required circuit. Match the detector to the preamp through a coupling capacitor. Verify load and source readings at full and 85% drive.
 
 #### 9 · Power acceptance
 
@@ -466,7 +466,7 @@ Check regulator heating under load.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-02/level-09/power-acceptance.svg) · Load A = 0.75 · θ °C/W = 15
 
-**Assessment**  Diagnose Junction °C, predict Heat W at the test point and tune Heat W to 3.5 and Junction °C to 67 within 4%.
+**Assessment**  Diagnose Junction °C, predict Heat W at the test point and tune Heat W to 3.5 and Junction °C to 67 within 4%. Required circuit. Validate the pass transistor and load before accepting the cabin supply. Observe headroom and heat. Verify load and source readings at full and 85% drive.
 
 ### Chapter 3 · Space Expedition · Intermediate to advanced
 
@@ -478,7 +478,7 @@ Recover a faint beacon by biasing a transistor amplifier.
 
 [Interactive chapter instrument](diagrams/analog-electronics/chapter-03/level-01/signal-recovery.svg) · Beacon → base → NPN transistor → collector → receiver
 
-**Assessment**  Connect the beacon. Set the collector to 5 V at rest and recover a 2 V peak-to-peak signal without clipping. For a 40 µA base current and 1 kΩ collector resistor, predict Vc in volts.
+**Assessment**  Connect the beacon. Set the collector to 5 V at rest and recover a 2 V peak-to-peak signal without clipping. For a 40 µA base current and 1 kΩ collector resistor, predict Vc in volts. Required circuit. Diagnose gain loss under supply sag. Keep the collector away from both rails and check the loaded AC output. Verify load and source readings at full and 85% drive.
 
 #### 2 · Antenna matching
 
@@ -488,7 +488,7 @@ Transfer a weak signal into the receiver.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-02/antenna-matching.svg) · L µH = 5 · C pF = 75
 
-**Assessment**  Diagnose Width kHz, predict Resonance kHz at the test point and tune Resonance kHz to 5032.9 and Width kHz to 159.15 within 1.5%.
+**Assessment**  Diagnose Width kHz, predict Resonance kHz at the test point and tune Resonance kHz to 5032.9 and Width kHz to 159.15 within 1.5%. Required circuit. Recover antenna resonance. Keep cable losses in series with the coil and verify the loaded receiver response. Verify load and source readings at full and 85% drive.
 
 #### 3 · Interference hunt
 
@@ -498,7 +498,7 @@ Reject a narrow unwanted tone.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-03/interference-hunt.svg) · R kΩ = 12 · Q = 15
 
-**Assessment**  Diagnose Width Hz, predict Notch Hz at the test point and tune Notch Hz to 1989.4 and Width Hz to 99.472 within 1.5%.
+**Assessment**  Diagnose Width Hz, predict Notch Hz at the test point and tune Notch Hz to 1989.4 and Width Hz to 99.472 within 1.5%. Required circuit. Reject the pump tone with a series LC trap to chassis. Preserve a finite loss path and measure the residual. Verify load and source readings at full and 85% drive.
 
 #### 4 · Thermal drift
 
@@ -508,7 +508,7 @@ Compensate for changing transistor bias.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-04/thermal-drift.svg) · Vb V = 1.31 · Re kΩ = 1.25
 
-**Assessment**  Diagnose Shift µA, predict Hot mA at the test point and tune Hot mA to 2 and Shift µA to 80 within 1.5%.
+**Assessment**  Diagnose Shift µA, predict Hot mA at the test point and tune Hot mA to 2 and Shift µA to 80 within 1.5%. Required circuit. Recover hot bias using emitter degeneration. Check the 0.62 V knee and the collector resistor at two rail voltages. Verify load and source readings at full and 85% drive.
 
 #### 5 · Beacon tracker
 
@@ -518,7 +518,7 @@ Retune a drifting frequency reference.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-05/beacon-tracker.svg) · Slope Hz/V = 150 · Control V = 1.5
 
-**Assessment**  Diagnose Reserve Hz, predict Tone Hz at the test point and tune Tone Hz to 1000 and Reserve Hz to 130 within 1.5%.
+**Assessment**  Diagnose Reserve Hz, predict Tone Hz at the test point and tune Tone Hz to 1000 and Reserve Hz to 130 within 1.5%. Required circuit. Filter control ripple before the tuning input without losing the DC tracking voltage. Verify load and source readings at full and 85% drive.
 
 #### 6 · Sensor isolation
 
@@ -528,7 +528,7 @@ Buffer a high-impedance science probe.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-06/sensor-isolation.svg) · Input MΩ = 9.5 · Bias nA = 3.75
 
-**Assessment**  Diagnose Offset mV, predict Signal V at the test point and tune Signal V to 0.95 and Offset mV to 4.75 within 1.5%.
+**Assessment**  Diagnose Offset mV, predict Signal V at the test point and tune Signal V to 0.95 and Offset mV to 4.75 within 1.5%. Required circuit. Guard the science probe. Restore the high impedance MOS stage and measure the loaded output under two sensor drives. Verify load and source readings at full and 85% drive.
 
 #### 7 · Emergency supply
 
@@ -538,7 +538,7 @@ Estimate the hold-up time during a power interruption.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-07/emergency-supply.svg) · C µF = 705 · Load mA = 25
 
-**Assessment**  Diagnose Usable mJ, predict Hold ms at the test point and tune Hold ms to 23.5 and Usable mJ to 2.115 within 1.5%.
+**Assessment**  Diagnose Usable mJ, predict Hold ms at the test point and tune Hold ms to 23.5 and Usable mJ to 2.115 within 1.5%. Required circuit. Bridge a supply interruption. Isolate the source with a diode, then check reservoir discharge and load current. Verify load and source readings at full and 85% drive.
 
 #### 8 · Audio recovery
 
@@ -548,7 +548,7 @@ Extract speech from a modulated carrier.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-08/audio-recovery.svg) · R kΩ = 5 · C nF = 7.5
 
-**Assessment**  Diagnose After 200 µs, predict After 10 µs at the test point and tune After 10 µs to 0.90484 and After 200 µs to 0.13534 within 1.5%.
+**Assessment**  Diagnose After 200 µs, predict After 10 µs at the test point and tune After 10 µs to 0.90484 and After 200 µs to 0.13534 within 1.5%. Required circuit. Reconstruct the envelope detector and a second smoothing pole. Check recovery over several cycles. Verify load and source readings at full and 85% drive.
 
 #### 9 · Home signal
 
@@ -558,7 +558,7 @@ Rebuild the complete link to the academy.
 
 [Interactive two-parameter model](diagrams/analog-electronics/chapter-03/level-09/home-signal.svg) · Preamp A = 37.5 · Driver B = 7.5
 
-**Assessment**  Diagnose Final mV, predict Intermediate mV at the test point and tune Intermediate mV to 100 and Final mV to 1000 within 1.5%.
+**Assessment**  Diagnose Final mV, predict Intermediate mV at the test point and tune Intermediate mV to 100 and Final mV to 1000 within 1.5%. Required circuit. Restore both transistor stages of the relay. Check collector loading and the effect of supply sag on the final receiver. Verify load and source readings at full and 85% drive.
 
 ## Control Systems
 
@@ -572,7 +572,7 @@ Give Pip a position command and compare open and closed loops.
 
 [Interactive chapter instrument](diagrams/control-systems/chapter-01/level-01/the-autonomous-robot.svg) · Reference → error → controller → wheels → position
 
-**Assessment**  Set the reference to 2 m. Use feedback to stop within 0.12 m of the mark after two seconds. With H = 1, K = 2 and r = 5 m, predict final position in metres.
+**Assessment**  Set the reference to 2 m. Use feedback to stop within 0.12 m of the mark after two seconds. With H = 1, K = 2 and r = 5 m, predict final position in metres. Optional diagram. Drive Pip to the mark using position feedback. Compare output and effort at full and 60% command.
 
 #### 2 · Measuring motion
 
@@ -582,7 +582,7 @@ Relate sensor readings to actual rover position.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-02/measuring-motion.svg) · k V/m = 0.5 · b V = 0.25
 
-**Assessment**  Diagnose End V, predict Rest V at the test point and tune Rest V to 0.2 and End V to 2.2 within 8%.
+**Assessment**  Diagnose End V, predict Rest V at the test point and tune Rest V to 0.2 and End V to 2.2 within 8%. Optional diagram. Reconstruct the encoder scale. Compare the reference and sensor channels. Compare output and effort at full and 60% command.
 
 #### 3 · System models
 
@@ -592,7 +592,7 @@ Build a mathematical model of the wheel drive.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-03/system-models.svg) · Mass kg = 4.5 · Drag Ns/m = 1.5
 
-**Assessment**  Diagnose Speed m/s, predict Lag s at the test point and tune Lag s to 1.5 and Speed m/s to 3 within 8%.
+**Assessment**  Diagnose Speed m/s, predict Lag s at the test point and tune Lag s to 1.5 and Speed m/s to 3 within 8%. Optional diagram. Recover wheel velocity from applied force and viscous drag. Compare output and effort at full and 60% command.
 
 #### 4 · Transfer functions
 
@@ -602,7 +602,7 @@ Connect input and output in the Laplace domain.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-04/transfer-functions.svg) · K = 2 · a = 1.5
 
-**Assessment**  Diagnose G(1), predict DC gain at the test point and tune DC gain to 2 and G(1) to 1.3333 within 8%.
+**Assessment**  Diagnose G(1), predict DC gain at the test point and tune DC gain to 2 and G(1) to 1.3333 within 8%. Optional diagram. Follow a steering step and verify its DC ratio. Compare output and effort at full and 60% command.
 
 #### 5 · Block reduction
 
@@ -612,7 +612,7 @@ Simplify cascaded blocks and feedback paths.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-05/block-reduction.svg) · K = 4.5 · H = 0.625
 
-**Assessment**  Diagnose Closed, predict Forward at the test point and tune Forward to 6 and Closed to 1.5 within 8%.
+**Assessment**  Diagnose Closed, predict Forward at the test point and tune Forward to 6 and Closed to 1.5 within 8%. Optional diagram. Reduce the cascade to one closed loop. Preserve the sensor factor. Compare output and effort at full and 60% command.
 
 #### 6 · First-order response
 
@@ -622,7 +622,7 @@ Measure a time constant after a command step.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-06/first-order-response.svg) · A ° = 15 · τ s = 0.375
 
-**Assessment**  Diagnose 90% time s, predict At 1 s ° at the test point and tune At 1 s ° to 25.94 and 90% time s to 1.1513 within 8%.
+**Assessment**  Diagnose 90% time s, predict At 1 s ° at the test point and tune At 1 s ° to 25.94 and 90% time s to 1.1513 within 8%. Optional diagram. Check the camera shutter lag at two step sizes. Compare output and effort at full and 60% command.
 
 #### 7 · Second-order response
 
@@ -632,7 +632,7 @@ Relate damping to oscillation and overshoot.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-07/second-order-response.svg) · ζ = 0.45 · ω rad/s = 3.75
 
-**Assessment**  Diagnose Peak time s, predict Peak excess % at the test point and tune Peak excess % to 37.233 and Peak time s to 0.65866 within 8%.
+**Assessment**  Diagnose Peak time s, predict Peak excess % at the test point and tune Peak excess % to 37.233 and Peak time s to 0.65866 within 8%. Optional diagram. Observe the first overshoot of the mount. Compare output and effort at full and 60% command.
 
 #### 8 · Tracking accuracy
 
@@ -642,7 +642,7 @@ Compare steady errors for different commands.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-08/tracking-accuracy.svg) · K = 2.5 · Speed m/s = 2.5
 
-**Assessment**  Diagnose Lag s, predict Gap m at the test point and tune Gap m to 0.4 and Lag s to 0.2 within 8%.
+**Assessment**  Diagnose Lag s, predict Gap m at the test point and tune Gap m to 0.4 and Lag s to 0.2 within 8%. Optional diagram. Measure ramp error through a unity feedback integrator. Compare output and effort at full and 60% command.
 
 #### 9 · Time-domain practical
 
@@ -652,7 +652,7 @@ Predict rise time and final speed on the rover.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-01/level-09/time-domain-practical.svg) · K = 4.5 · Step A = 6
 
-**Assessment**  Diagnose Final speed, predict Rise s at the test point and tune Rise s to 0.54931 and Final speed to 6 within 8%.
+**Assessment**  Diagnose Final speed, predict Rise s at the test point and tune Rise s to 0.54931 and Final speed to 6 within 8%. Optional diagram. Recover feedback speed without changing the motor pole. Compare output and effort at full and 60% command.
 
 ### Chapter 2 · Spaceship Construction · Intermediate
 
@@ -664,7 +664,7 @@ Connect a heading sensor and tune steering gain on the test stand.
 
 [Interactive chapter instrument](diagrams/control-systems/chapter-02/level-01/navigation-control.svg) · Heading command → controller → thrusters → heading
 
-**Assessment**  Connect the sensor and command 30°. Bring heading error below 3° after two seconds. At 30° and K = 5, predict steady error in degrees.
+**Assessment**  Connect the sensor and command 30°. Bring heading error below 3° after two seconds. At 30° and K = 5, predict steady error in degrees. Required diagram. Close the thruster heading loop and measure command effort. Compare output and effort at full and 60% command.
 
 #### 2 · Thruster model
 
@@ -674,7 +674,7 @@ Identify actuator lag from test data.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-02/thruster-model.svg) · K N/V = 7.5 · τ s = 0.15
 
-**Assessment**  Diagnose Half rise s, predict Thrust N at the test point and tune Thrust N to 30 and Half rise s to 0.13863 within 4%.
+**Assessment**  Diagnose Half rise s, predict Thrust N at the test point and tune Thrust N to 30 and Half rise s to 0.13863 within 4%. Required diagram. Compare lagged thrust with the command when valve pressure oscillates. Compare output and effort at full and 60% command.
 
 #### 3 · Stability criteria
 
@@ -684,7 +684,7 @@ Check a characteristic equation with Routh–Hurwitz.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-03/stability-criteria.svg) · b = 6 · K = 7.5
 
-**Assessment**  Diagnose Row s⁰, predict Row s¹ at the test point and tune Row s¹ to 2 and Row s⁰ to 6 within 4%.
+**Assessment**  Diagnose Row s⁰, predict Row s¹ at the test point and tune Row s¹ to 2 and Row s⁰ to 6 within 4%. Required diagram. Recover a stable cubic return loop and inspect the error signal. Compare output and effort at full and 60% command.
 
 #### 4 · Root locus
 
@@ -694,7 +694,7 @@ Track closed-loop poles as gain changes.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-04/root-locus.svg) · a = 1 · K = 9
 
-**Assessment**  Diagnose Imaginary magnitude, predict Pole centre at the test point and tune Pole centre to -1 and Imaginary magnitude to 3.3166 within 4%.
+**Assessment**  Diagnose Imaginary magnitude, predict Pole centre at the test point and tune Pole centre to -1 and Imaginary magnitude to 3.3166 within 4%. Required diagram. Reduce gimbal ringing while maintaining feedback tracking. Compare output and effort at full and 60% command.
 
 #### 5 · Frequency sweep
 
@@ -704,7 +704,7 @@ Measure gain and phase across frequencies.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-05/frequency-sweep.svg) · K = 3 · τ s = 0.1875
 
-**Assessment**  Diagnose Phase °, predict Magnitude at the test point and tune Magnitude to 1.4142 and Phase ° to -45 within 4%.
+**Assessment**  Diagnose Phase °, predict Magnitude at the test point and tune Magnitude to 1.4142 and Phase ° to -45 within 4%. Required diagram. Measure amplitude and phase against a second sinusoidal drive. Compare output and effort at full and 60% command.
 
 #### 6 · Bode plots
 
@@ -714,7 +714,7 @@ Read crossover frequency and phase margin.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-06/bode-plots.svg) · K = 2 · τ s = 0.375
 
-**Assessment**  Diagnose Margin °, predict Crossover rad/s at the test point and tune Crossover rad/s to 2.9814 and Margin ° to 48.19 within 4%.
+**Assessment**  Diagnose Margin °, predict Crossover rad/s at the test point and tune Crossover rad/s to 2.9814 and Margin ° to 48.19 within 4%. Required diagram. Check the integrator and lag near crossover with a sinusoidal command. Compare output and effort at full and 60% command.
 
 #### 7 · Nyquist test
 
@@ -724,7 +724,7 @@ Inspect the loop around the critical point.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-07/nyquist-test.svg) · K = 4.5 · τ s = 1.5
 
-**Assessment**  Diagnose Distance, predict Real at the test point and tune Real to -0.36 and Distance to 0.8 within 4%.
+**Assessment**  Diagnose Distance, predict Real at the test point and tune Real to -0.36 and Distance to 0.8 within 4%. Required diagram. Compare a flexible boom with two repeated lag poles against a test perturbation. Compare output and effort at full and 60% command.
 
 #### 8 · PID tuning
 
@@ -734,7 +734,7 @@ Balance proportional, integral and derivative actions.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-08/pid-tuning.svg) · P = 3 · D = 1.5
 
-**Assessment**  Diagnose Routh row, predict s² term at the test point and tune s² term to 3 and Routh row to 4.6667 within 4%.
+**Assessment**  Diagnose Routh row, predict s² term at the test point and tune s² term to 3 and Routh row to 4.6667 within 4%. Required diagram. Recover the integral path and damp the steering servo with filtered derivative action. Compare output and effort at full and 60% command.
 
 #### 9 · Flight rehearsal
 
@@ -744,7 +744,7 @@ Test the navigation loop with a changing payload.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-02/level-09/flight-rehearsal.svg) · K N/m = 24 · B Ns/m = 12.5
 
-**Assessment**  Diagnose ζ, predict ω rad/s at the test point and tune ω rad/s to 2 and ζ to 0.625 within 4%.
+**Assessment**  Diagnose ζ, predict ω rad/s at the test point and tune ω rad/s to 2 and ζ to 0.625 within 4%. Required diagram. Check the loaded suspension against an oscillating payload force. Compare output and effort at full and 60% command.
 
 ### Chapter 3 · Space Expedition · Intermediate to advanced
 
@@ -756,7 +756,7 @@ Correct the feedback sign and settle a disturbed attitude with proportional cont
 
 [Interactive chapter instrument](diagrams/control-systems/chapter-03/level-01/stabilize-the-ship.svg) · Level target → proportional correction → tilt sensor ↺
 
-**Assessment**  Restore negative feedback. Reduce the tilt below 0.5° in six corrections without swinging more than 2° past level. From 20° with K = 0.5, predict tilt in degrees after two corrections.
+**Assessment**  Restore negative feedback. Reduce the tilt below 0.5° in six corrections without swinging more than 2° past level. From 20° with K = 0.5, predict tilt in degrees after two corrections. Required diagram. The hull has rotated during cargo movement. Reject a sudden external torque without reversing feedback polarity. Compare output and effort at full and 60% command.
 
 #### 2 · Gyro drift
 
@@ -766,7 +766,7 @@ Separate sensor bias from real rotation.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-02/gyro-drift.svg) · Bias b = 0.75 · Scale k = 0.6
 
-**Assessment**  Diagnose High °/s, predict Low °/s at the test point and tune Low °/s to 0.4 and High °/s to 8.4 within 1.5%.
+**Assessment**  Diagnose High °/s, predict Low °/s at the test point and tune Low °/s to 0.4 and High °/s to 8.4 within 1.5%. Required diagram. Restore the rate loop after gyro drift. Subtract the measured sensor bias before forming the outer error. Compare output and effort at full and 60% command.
 
 #### 3 · Cargo shift
 
@@ -776,7 +776,7 @@ Re-estimate inertia after a payload transfer.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-03/cargo-shift.svg) · Radius m = 3 · K = 12
 
-**Assessment**  Diagnose Overshoot %, predict ω rad/s at the test point and tune ω rad/s to 1 and Overshoot % to 28.06 within 1.5%.
+**Assessment**  Diagnose Overshoot %, predict ω rad/s at the test point and tune ω rad/s to 1 and Overshoot % to 28.06 within 1.5%. Required diagram. The cargo shift changed rotational inertia. Suppress a periodic torque while tracking the new heading. Compare output and effort at full and 60% command.
 
 #### 4 · Disturbance rejection
 
@@ -786,7 +786,7 @@ Counter a persistent external torque.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-04/disturbance-rejection.svg) · P = 15 · D = 5
 
-**Assessment**  Diagnose Decay /s, predict Offset rad at the test point and tune Offset rad to 0.1 and Decay /s to 0.33333 within 1.5%.
+**Assessment**  Diagnose Decay /s, predict Offset rad at the test point and tune Offset rad to 0.1 and Decay /s to 0.33333 within 1.5%. Required diagram. The coolant vent applies steady torque. Use integral correction without sacrificing transient damping. Compare output and effort at full and 60% command.
 
 #### 5 · Delayed commands
 
@@ -796,7 +796,7 @@ Evaluate the effect of communication lag.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-05/delayed-commands.svg) · K = 4.5 · Delay s = 0.15
 
-**Assessment**  Diagnose Reserve s, predict Margin ° at the test point and tune Margin ° to 55.623 and Reserve s to 0.3236 within 1.5%.
+**Assessment**  Diagnose Reserve s, predict Margin ° at the test point and tune Margin ° to 55.623 and Reserve s to 0.3236 within 1.5%. Required diagram. A delayed beacon correction reaches the controller after the primary measurement. Rebuild the delayed feedback path and test for sustained oscillation. Compare output and effort at full and 60% command.
 
 #### 6 · Fuel limits
 
@@ -806,7 +806,7 @@ Handle actuator saturation during a course change.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-06/fuel-limits.svg) · Limit N = 3 · Pulse s = 3
 
-**Assessment**  Diagnose Travel m, predict Δv m/s at the test point and tune Δv m/s to 1.2 and Travel m to 2.4 within 1.5%.
+**Assessment**  Diagnose Travel m, predict Δv m/s at the test point and tune Δv m/s to 1.2 and Travel m to 2.4 within 1.5%. Required diagram. Restore a fuel-limited braking pulse through the actuator lag. Add an opposing disturbance and compare velocity and demanded thrust. Compare output and effort at full and 60% command.
 
 #### 7 · Approach guidance
 
@@ -816,7 +816,7 @@ Coordinate position and velocity loops.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-07/approach-guidance.svg) · K = 3 · a = 7.5
 
-**Assessment**  Diagnose ζ, predict ω rad/s at the test point and tune ω rad/s to 3.4641 and ζ to 0.86603 within 1.5%.
+**Assessment**  Diagnose ζ, predict ω rad/s at the test point and tune ω rad/s to 3.4641 and ζ to 0.86603 within 1.5%. Required diagram. The inner velocity servo must stabilize before position capture. Reconnect the nested loops and restore disturbance rejection. Compare output and effort at full and 60% command.
 
 #### 8 · Backup autopilot
 
@@ -826,7 +826,7 @@ Transfer control between redundant sensors.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-08/backup-autopilot.svg) · Weight w = 0.125 · Trim b = 0.225
 
-**Assessment**  Diagnose Variance, predict Mean at the test point and tune Mean to 4.2 and Variance to 0.8125 within 1.5%.
+**Assessment**  Diagnose Variance, predict Mean at the test point and tune Mean to 4.2 and Variance to 0.8125 within 1.5%. Required diagram. The backup tracker disagrees with the primary. Combine both independent readings before returning the blended signal. Compare output and effort at full and 60% command.
 
 #### 9 · Precision landing
 
@@ -836,7 +836,7 @@ Follow the descent profile under changing load.
 
 [Interactive two-parameter model](diagrams/control-systems/chapter-03/level-09/precision-landing.svg) · Thrust N = 150 · Mass kg = 7.5
 
-**Assessment**  Diagnose Impulse Ns, predict Distance m at the test point and tune Distance m to 3.8186 and Impulse Ns to 95.465 within 1.5%.
+**Assessment**  Diagnose Impulse Ns, predict Distance m at the test point and tune Distance m to 3.8186 and Impulse Ns to 95.465 within 1.5%. Required diagram. Control descent during a changing gravity estimate. Reconnect velocity damping and position feedback, then compare the two load cases. Compare output and effort at full and 60% command.
 
 ## Network Theory
 
@@ -850,7 +850,7 @@ Build series and parallel circuits and trace current, voltage and power.
 
 [Interactive chapter instrument](diagrams/network-theory/chapter-01/level-01/the-circuit-investigation.svg) · 12 V → 100 Ω → A ∥ B → ground
 
-**Assessment**  Connect the loads in parallel. Give each branch 6 V and 30 mA using the two adjustable resistors. Two parallel branches draw 20 and 30 mA. What is the feed current in mA?
+**Assessment**  Connect the loads in parallel. Give each branch 6 V and 30 mA using the two adjustable resistors. Two parallel branches draw 20 and 30 mA. What is the feed current in mA? Optional circuit. Trace both load currents. Verify load and source readings at full and 85% drive.
 
 #### 2 · Junctions and loops
 
@@ -860,7 +860,7 @@ Use Kirchhoff’s current law (KCL) at a node and voltage law (KVL) around a loo
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-02/junctions-and-loops.svg) · A Ω = 75 · B Ω = 375
 
-**Assessment**  Diagnose A mA, predict Node V at the test point and tune Node V to 6 and A mA to 40 within 8%.
+**Assessment**  Diagnose A mA, predict Node V at the test point and tune Node V to 6 and A mA to 40 within 8%. Optional circuit. Verify outgoing current at the junction. Verify load and source readings at full and 85% drive.
 
 #### 3 · Series and parallel networks
 
@@ -870,7 +870,7 @@ Find equivalent resistance and apply voltage and current division.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-03/series-and-parallel-networks.svg) · A Ω = 450 · B Ω = 75
 
-**Assessment**  Diagnose B mA, predict Total Ω at the test point and tune Total Ω to 120 and B mA to 45 within 8%.
+**Assessment**  Diagnose B mA, predict Total Ω at the test point and tune Total Ω to 120 and B mA to 45 within 8%. Optional circuit. Compare series and parallel branch loading. Verify load and source readings at full and 85% drive.
 
 #### 4 · Node and mesh analysis
 
@@ -880,7 +880,7 @@ Solve for node voltages and independent mesh currents.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-04/node-and-mesh-analysis.svg) · A V = 6 · B V = 2.25
 
-**Assessment**  Diagnose Right mA, predict Node V at the test point and tune Node V to 5.4 and Right mA to 12 within 8%.
+**Assessment**  Diagnose Right mA, predict Node V at the test point and tune Node V to 5.4 and Right mA to 12 within 8%. Optional circuit. Trace opposing source currents through the shared leg. Verify load and source readings at full and 85% drive.
 
 #### 5 · Source transformation
 
@@ -890,7 +890,7 @@ Exchange a voltage source and series resistance for a parallel current source mo
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-05/source-transformation.svg) · V volts = 13.5 · R Ω = 187.5
 
-**Assessment**  Diagnose Loaded V, predict Short mA at the test point and tune Short mA to 60 and Loaded V to 6 within 8%.
+**Assessment**  Diagnose Loaded V, predict Short mA at the test point and tune Short mA to 60 and Loaded V to 6 within 8%. Optional circuit. Replace a voltage source with its Norton form. Verify load and source readings at full and 85% drive.
 
 #### 6 · Thévenin and Norton
 
@@ -900,7 +900,7 @@ Reduce a network to equivalent sources at two terminals.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-06/th-venin-and-norton.svg) · A Ω = 75 · B Ω = 225
 
-**Assessment**  Diagnose Rth Ω, predict Voc V at the test point and tune Voc V to 12 and Rth Ω to 100 within 8%.
+**Assessment**  Diagnose Rth Ω, predict Voc V at the test point and tune Voc V to 12 and Rth Ω to 100 within 8%. Optional circuit. Calculate the open-port equivalent before loading the tap. Verify load and source readings at full and 85% drive.
 
 #### 7 · Superposition
 
@@ -910,7 +910,7 @@ Separate the effects of independent sources in a linear network.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-07/superposition.svg) · V volts = 9 · I mA = 2.25
 
-**Assessment**  Diagnose Injection V, predict Node V at the test point and tune Node V to 6 and Injection V to 2 within 8%.
+**Assessment**  Diagnose Injection V, predict Node V at the test point and tune Node V to 6 and Injection V to 2 within 8%. Optional circuit. Measure the branch where independent sources combine. Verify load and source readings at full and 85% drive.
 
 #### 8 · Maximum power transfer
 
@@ -920,7 +920,7 @@ Match the load to a resistive source and check delivered power.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-08/maximum-power-transfer.svg) · Rs Ω = 50 · RL Ω = 125
 
-**Assessment**  Diagnose Power mW, predict Current mA at the test point and tune Current mA to 50 and Power mW to 250 within 8%.
+**Assessment**  Diagnose Power mW, predict Current mA at the test point and tune Current mA to 50 and Power mW to 250 within 8%. Optional circuit. Deliver peak load power with a finite source impedance. Verify load and source readings at full and 85% drive.
 
 #### 9 · Storage and transients
 
@@ -930,7 +930,7 @@ Study capacitor and inductor fundamentals through RC and RL transient analysis.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-01/level-09/storage-and-transients.svg) · C µF = 30 · L mH = 37.5
 
-**Assessment**  Diagnose RL ms, predict RC ms at the test point and tune RC ms to 2 and RL ms to 0.5 within 8%.
+**Assessment**  Diagnose RL ms, predict RC ms at the test point and tune RC ms to 2 and RL ms to 0.5 within 8%. Optional circuit. Compare inductive and capacitive rise under one step. Verify load and source readings at full and 85% drive.
 
 ### Chapter 2 · Spaceship Construction · Intermediate
 
@@ -942,7 +942,7 @@ Repair the ship’s bus using node and mesh analysis and source transformation.
 
 [Interactive chapter instrument](diagrams/network-theory/chapter-02/level-01/the-power-distribution-network.svg) · 24 V → feed → 300 Ω ∥ pump → ground
 
-**Assessment**  Supply 12 V to both loads. Set the radio to draw 40 mA and the pump 80 mA. Verify the repair in current-source mode. Convert 24 V behind 200 Ω into a Norton source. Give its current in mA.
+**Assessment**  Supply 12 V to both loads. Set the radio to draw 40 mA and the pump 80 mA. Verify the repair in current-source mode. Convert 24 V behind 200 Ω into a Norton source. Give its current in mA. Required circuit. Bring radio and pump back onto one distribution bus. Verify source loading. Verify load and source readings at full and 85% drive.
 
 #### 2 · Branch budget
 
@@ -952,7 +952,7 @@ Allocate current between the cabin and flight deck.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-02/branch-budget.svg) · Cabin Ω = 6 · Deck Ω = 18
 
-**Assessment**  Diagnose Bus V, predict Cabin A at the test point and tune Cabin A to 1.3333 and Bus V to 16 within 4%.
+**Assessment**  Diagnose Bus V, predict Cabin A at the test point and tune Cabin A to 1.3333 and Bus V to 16 within 4%. Required circuit. Share the current budget without forcing the deck and cabin to draw equal power. Verify load and source readings at full and 85% drive.
 
 #### 3 · Loaded dividers
 
@@ -962,7 +962,7 @@ Compensate for sensor loading on a reference node.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-03/loaded-dividers.svg) · R kΩ = 30 · Meter kΩ = 12.5
 
-**Assessment**  Diagnose Sag V, predict Sense V at the test point and tune Sense V to 3 and Sag V to 2 within 4%.
+**Assessment**  Diagnose Sag V, predict Sense V at the test point and tune Sense V to 3 and Sag V to 2 within 4%. Required circuit. Compensate for meter loading. Check output and feed current. Verify load and source readings at full and 85% drive.
 
 #### 4 · Supernodes
 
@@ -972,7 +972,7 @@ Solve the floating battery connection between two rails.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-04/supernodes.svg) · I mA = 4.5 · E V = 2.25
 
-**Assessment**  Diagnose B V, predict A V at the test point and tune A V to 7 and B V to 4 within 4%.
+**Assessment**  Diagnose B V, predict A V at the test point and tune A V to 7 and B V to 4 within 4%. Required circuit. Keep the floating pack between two nodes. Use a supernode to recover both potentials. Verify load and source readings at full and 85% drive.
 
 #### 5 · Supermeshes
 
@@ -982,7 +982,7 @@ Find the loop currents around a regulated branch.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-05/supermeshes.svg) · E V = 18 · J mA = 11.25
 
-**Assessment**  Diagnose I₂ mA, predict I₁ mA at the test point and tune I₁ mA to 50 and I₂ mA to 35 within 4%.
+**Assessment**  Diagnose I₂ mA, predict I₁ mA at the test point and tune I₁ mA to 50 and I₂ mA to 35 within 4%. Required circuit. Restore the current constraint on the branch shared between the two meshes. Verify load and source readings at full and 85% drive.
 
 #### 6 · Delta to star
 
@@ -992,7 +992,7 @@ Simplify the three-way junction in the power harness.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-06/delta-to-star.svg) · AB Ω = 15 · BC Ω = 112.5
 
-**Assessment**  Diagnose RB Ω, predict RA Ω at the test point and tune RA Ω to 10 and RB Ω to 15 within 4%.
+**Assessment**  Diagnose RB Ω, predict RA Ω at the test point and tune RA Ω to 10 and RB Ω to 15 within 4%. Required circuit. Verify a delta conversion with a finite load across the third arm. Verify load and source readings at full and 85% drive.
 
 #### 7 · Bridge balance
 
@@ -1002,7 +1002,7 @@ Isolate a cable fault with a Wheatstone bridge.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-07/bridge-balance.svg) · A Ω = 225 · B Ω = 225
 
-**Assessment**  Diagnose Right V, predict Left V at the test point and tune Left V to 6 and Right V to 6 within 4%.
+**Assessment**  Diagnose Right V, predict Left V at the test point and tune Left V to 6 and Right V to 6 within 4%. Required circuit. Null the bridge detector while maintaining the intended two arm currents. Verify load and source readings at full and 85% drive.
 
 #### 8 · Capacitor startup
 
@@ -1012,7 +1012,7 @@ Predict the charging transient when the backup bus connects.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-08/capacitor-startup.svg) · R Ω = 50 · C µF = 37.5
 
-**Assessment**  Diagnose After 5 ms V, predict Inrush mA at the test point and tune Inrush mA to 120 and After 5 ms V to 7.5854 within 4%.
+**Assessment**  Diagnose After 5 ms V, predict Inrush mA at the test point and tune Inrush mA to 120 and After 5 ms V to 7.5854 within 4%. Required circuit. Limit startup current without delaying backup power. Include a finite parallel load. Verify load and source readings at full and 85% drive.
 
 #### 9 · Relay shutdown
 
@@ -1022,7 +1022,7 @@ Estimate current decay in an inductive coil.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-02/level-09/relay-shutdown.svg) · R Ω = 15 · L mH = 31.25
 
-**Assessment**  Diagnose Current A, predict Initial V at the test point and tune Initial V to 10 and Current A to 0.44933 within 4%.
+**Assessment**  Diagnose Current A, predict Initial V at the test point and tune Initial V to 10 and Current A to 0.44933 within 4%. Required circuit. Reconstruct the switched coil circuit and check both decay and peak demand. Verify load and source readings at full and 85% drive.
 
 ### Chapter 3 · Space Expedition · Intermediate to advanced
 
@@ -1034,7 +1034,7 @@ Combine two solar sources and match the rescue load for maximum power.
 
 [Interactive chapter instrument](diagrams/network-theory/chapter-03/level-01/the-energy-recovery-mission.svg) · 12 V via 200 Ω + 6 V via 200 Ω → load → ground
 
-**Assessment**  Compare the two panel contributions, then enable both and transfer at least 202 mW to the transmitter. With both panel voltages zeroed, what is the equivalent resistance in ohms of the two 200 Ω branches?
+**Assessment**  Compare the two panel contributions, then enable both and transfer at least 202 mW to the transmitter. With both panel voltages zeroed, what is the equivalent resistance in ohms of the two 200 Ω branches? Required circuit. Restore the solar combiner. Compare load transfer and reverse current as the stronger panel dims. Verify load and source readings at full and 85% drive.
 
 #### 2 · Eclipse reserve
 
@@ -1044,7 +1044,7 @@ Calculate how long stored charge can sustain the radio.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-02/eclipse-reserve.svg) · C mF = 20 · Monitor Ω = 225
 
-**Assessment**  Diagnose Peak mA, predict After 1 s V at the test point and tune After 1 s V to 8.5984 and Peak mA to 160 within 1.5%.
+**Assessment**  Diagnose Peak mA, predict After 1 s V at the test point and tune After 1 s V to 8.5984 and Peak mA to 160 within 1.5%. Required circuit. After eclipse entry the charged reservoir supplies two loads. Restore the monitor feed and check decay with a weak backup supply. Verify load and source readings at full and 85% drive.
 
 #### 3 · Cross-feed fault
 
@@ -1054,7 +1054,7 @@ Locate a reverse current using superposition.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-03/cross-feed-fault.svg) · A Ω = 90 · B Ω = 30
 
-**Assessment**  Diagnose Reverse mA, predict Bus V at the test point and tune Bus V to 14.182 and Reverse mA to 136.36 within 1.5%.
+**Assessment**  Diagnose Reverse mA, predict Bus V at the test point and tune Bus V to 14.182 and Reverse mA to 136.36 within 1.5%. Required circuit. Prevent excessive reverse current into the shaded panel. Account for both feeder losses and transmitter demand. Verify load and source readings at full and 85% drive.
 
 #### 4 · Terminal testing
 
@@ -1064,7 +1064,7 @@ Identify a damaged supply from two external measurements.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-04/terminal-testing.svg) · E V = 9 · R Ω = 31.25
 
-**Assessment**  Diagnose 200 Ω V, predict 50 Ω V at the test point and tune 50 Ω V to 12 and 200 Ω V to 16 within 1.5%.
+**Assessment**  Diagnose 200 Ω V, predict 50 Ω V at the test point and tune 50 Ω V to 12 and 200 Ω V to 16 within 1.5%. Required circuit. Identify the pack behind a shared cable. Verify the parallel test loads without ignoring contact resistance. Verify load and source readings at full and 85% drive.
 
 #### 5 · Load priority
 
@@ -1074,7 +1074,7 @@ Trade peak transfer against energy efficiency.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-05/load-priority.svg) · Cable Ω = 7.5 · Load Ω = 15
 
-**Assessment**  Diagnose Useful W, predict Efficiency % at the test point and tune Efficiency % to 80 and Useful W to 12.8 within 1.5%.
+**Assessment**  Diagnose Useful W, predict Efficiency % at the test point and tune Efficiency % to 80 and Useful W to 12.8 within 1.5%. Required circuit. Prioritize the transmitter when cabin load competes for the same cable. Verify line loss and power transfer. Verify load and source readings at full and 85% drive.
 
 #### 6 · Pulse response
 
@@ -1084,7 +1084,7 @@ Trace an RC sensor after a short pulse.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-06/pulse-response.svg) · Pulse ms = 1.5 · C µF = 1.5
 
-**Assessment**  Diagnose Residual V, predict Peak V at the test point and tune Peak V to 3.8843 and Residual V to 1.429 within 1.5%.
+**Assessment**  Diagnose Residual V, predict Peak V at the test point and tune Peak V to 3.8843 and Residual V to 1.429 within 1.5%. Required circuit. Recover the optical pulse through a loaded RC ladder. Measure peak response and memory between slots. Verify load and source readings at full and 85% drive.
 
 #### 7 · Inductive recovery
 
@@ -1094,7 +1094,7 @@ Track stored energy through an RL switching event.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-07/inductive-recovery.svg) · R Ω = 18 · L mH = 37.5
 
-**Assessment**  Diagnose Heat mJ, predict Peak V at the test point and tune Peak V to 24 and Heat mJ to 33.04 within 1.5%.
+**Assessment**  Diagnose Heat mJ, predict Peak V at the test point and tune Peak V to 24 and Heat mJ to 33.04 within 1.5%. Required circuit. Restore coil energy recovery after interruption. Check both the first peak and the residual load voltage. Verify load and source readings at full and 85% drive.
 
 #### 8 · Resonance warning
 
@@ -1104,7 +1104,7 @@ Measure damping in the RLC distribution filter.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-08/resonance-warning.svg) · R Ω = 10 · L mH = 7.5
 
-**Assessment**  Diagnose Damping, predict Natural Hz at the test point and tune Natural Hz to 503.29 and Damping to 0.31623 within 1.5%.
+**Assessment**  Diagnose Damping, predict Natural Hz at the test point and tune Natural Hz to 503.29 and Damping to 0.31623 within 1.5%. Required circuit. Suppress bus ringing under pulsed excitation. Restore the damping path and check the load transient at two drive amplitudes. Verify load and source readings at full and 85% drive.
 
 #### 9 · Return to sunlight
 
@@ -1114,4 +1114,4 @@ Sequence the restart of the ship’s power networks.
 
 [Interactive two-parameter model](diagrams/network-theory/chapter-03/level-09/return-to-sunlight.svg) · A Ω = 150 · B Ω = 225
 
-**Assessment**  Diagnose Gap ms, predict Computer ms at the test point and tune Computer ms to 6.9315 and Gap ms to 13.863 within 1.5%.
+**Assessment**  Diagnose Gap ms, predict Computer ms at the test point and tune Computer ms to 6.9315 and Gap ms to 13.863 within 1.5%. Required circuit. Recover two separate startup delays. Retain a finite shared feeder and account for interaction between both storage branches. Verify load and source readings at full and 85% drive.

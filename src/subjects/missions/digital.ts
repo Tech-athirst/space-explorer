@@ -30,7 +30,10 @@ const designs=[
  ['A B C','VOTE WARN','AND A B;AND B C;AND A C;OR G1 G2;OR G4 G3;XOR A B;XOR B C;OR G6 G7','G5 G8','Dust obscures one landing sensor. A single bad contact must neither authorize touchdown nor prevent a valid two-sensor vote.','Combine pairwise agreements for the majority. Compare adjacent bits independently to flag a dissenting sensor.','VOTE=AB+BC+AC, WARN=(A⊕B)+(B⊕C)']
 ]
 export function design(i:number){
-  const [ins,outs,net,taps,story,theory,equation]=designs[i]
+  return build(designs[i],i===2)
+}
+export function build(row:string[],simplify:boolean){
+  const [ins,outs,net,taps,story,theory,equation]=row
   const inputs=ins.split(' '),outputs=outs.split(' ')
   const palette=Object.keys({...gates,...devices}) as Gate[]
   const blocks:Part[]=net.split(';').map((line,j)=>{
@@ -39,7 +42,7 @@ export function design(i:number){
   })
   const sequential=blocks.some(isClocked)
   const spec:Spec={inputs,outputs,palette:palette.filter(k=>sequential||!devicesClock(k)),
-    target:(...bits)=>simulate(parts,spec,bits,{},true).actual,limit:i===2?2:Math.min(16,blocks.length+4)}
+    target:(...bits)=>simulate(parts,spec,bits,{},true).actual,limit:simplify?2:Math.min(16,blocks.length+4)}
   function devicesClock(k:Gate){return 'edge' in {...gates,...devices}[k]}
   const parts=[...terminals(spec),...blocks]
   parts.filter(p=>p.kind==='led').forEach((p,j)=>p.sources=[taps.split(' ')[j]])

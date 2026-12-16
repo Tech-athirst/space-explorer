@@ -1,3 +1,5 @@
+import {lazy} from 'react'
+const Practical=lazy(()=>import('../Labs/Practical'))
 import {checkpoints,questions} from '../../subjects/missions/checkpoints'
 import {NetworkBench} from './NetworkBench'
 import type {ChapterTrack} from '../../simulations/experiment'
@@ -28,6 +30,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   const [earned,setEarned]=useState(0)
   const [demo,preview]=useState<number[]|null>(null)
   const {current:c,view,completed,drafts}=path
+  const [qualifying,qualify]=useState(false)
   const [answer,predict]=useState('')
   const [formula,question,expected]=checkpoints[track][c]
   const correct=answer!==''&&+answer===expected
@@ -42,6 +45,8 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   function check(){
     const result=finishChapter(track,path)
     if(!correct||!result){fail(true);return}
+    if(c&& !qualifying){qualify(true);window.scrollTo(0,0);return}
+    qualify(false)
     sfx.playClick()
     setEarned(result.xp)
     save(result.path,result.xp)
@@ -49,6 +54,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   const back=()=>save({...path,view:'map'})
   if(view==='map')return <ChapterMap progress={progress} subject={track} subjects={subjects} open={i=>{
     fail(false)
+    qualify(false)
     predict('')
     preview(null)
     listen(false)
@@ -60,7 +66,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
       <strong>{completed.includes(c)?'✓ Complete':reward(c*3)+' XP'}</strong>
     </div>
     <h1>{levels(track,c)[0].title}</h1>
-    {view==='success'?<article className="fieldResult arrive">
+    {qualifying?<Practical subject={track} index={c*9} pass={check}/>:view==='success'?<article className="fieldResult arrive">
       <Environment subject={track} c={c}/>
       <h2>Level 1 complete {earned>0&&'· +'+earned+' XP'}</h2>
       <p>{lab.why}</p>
@@ -106,5 +112,6 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
         {failed&&<p role="alert">{correct?'Outside the target. '+lab.tip:'Recheck the prediction and use the specified units. '+formula}</p>}
       </article>
     </div>}
+    {c===0&&view==='lab'&&<Practical subject={track} index={0}/>}
   </main>
 }

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="852" viewBox="0 0 960 852" role="img">
 <title>01 / 04   Rectification</title>
-<rect width="960" height="390" fill="#12262d"/>
+<rect width="960" height="852" fill="#12262d"/>
 <g font-family="monospace" fill="#fff4dc" font-size="21">
 <text x="38" y="57" fill="#fac47a" font-size="26">01 / 04   Rectification</text>
 <g transform="translate(38 86)">
@@ -22,5 +22,40 @@
 <rect width="884" height="52" rx="7" fill="#203e47"/>
 <text x="18" y="34" fill="#86dbcb">04</text>
 <text x="69" y="34">Measure → Peak V and Pulse Hz</text>
+</g>
+<g transform="translate(38 350)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">05</text>
+<text x="69" y="34">Electrical bench · 0.04 s</text>
+</g>
+<g transform="translate(38 416)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">06</text>
+<text x="69" y="34">AC1 Sine source · +→a, −→b · Peak V=10 Hz=50 Offset V=0</text>
+</g>
+<g transform="translate(38 482)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">07</text>
+<text x="69" y="34">D2 Diode · A→a, K→c · Forward V=0.7 Slope Ω=5 Reverse Ω=100000000</text>
+</g>
+<g transform="translate(38 548)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">08</text>
+<text x="69" y="34">D3 Diode · A→b, K→c · Forward V=0.7 Slope Ω=5 Reverse Ω=100000000</text>
+</g>
+<g transform="translate(38 614)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">09</text>
+<text x="69" y="34">D4 Diode · A→0, K→a · Forward V=0.7 Slope Ω=5 Reverse Ω=100000000</text>
+</g>
+<g transform="translate(38 680)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">10</text>
+<text x="69" y="34">D5 Diode · A→0, K→b · Forward V=0.7 Slope Ω=5 Reverse Ω=100000000</text>
+</g>
+<g transform="translate(38 746)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">11</text>
+<text x="69" y="34">R6 Resistor · +→c, −→0 · Ω=500</text>
 </g>
 </g></svg>

@@ -1,3 +1,7 @@
+import {flightDesign} from '../src/subjects/missions/flight.ts'
+import {fixture} from '../src/subjects/missions/electrical.ts'
+import {rig} from '../src/subjects/missions/guidance.ts'
+import {catalog} from '../src/simulations/analog/solver.ts'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {subjects,titles} from '../src/subjects/academy.ts'
 import {chapters,chapterNames,digitalGroups,levels} from '../src/subjects/chapters.ts'
@@ -26,7 +30,7 @@ ${rows.map((line,j)=>`<g transform="translate(38 ${86+j*66})">
 </g>`).join('\n')}
 </g></svg>\n`
 }
-const out=['# Flight curriculum','','Four subjects, twelve chapters and 108 interactive activities. Each chapter starts with an instrument or digital lab sequence. Later levels use the logic editor or equation models. The linked SVGs are signal paths and functional block diagrams. Digital port suffixes start at zero, with the first output written as the bare ID.','','Simulation status describes the model used. Automated checks cover reference configurations and rejection cases. The index does not certify independent educational review of each lesson.']
+const out=['# Flight curriculum','','Four subjects, twelve chapters and 108 interactive activities. Each chapter starts with an instrument or digital lab sequence. Chapter 1 adds optional visual exercises for field subjects. Chapters 2 and 3 require a second design qualification. Electrical pin lists use SI units and node 0 for chassis. Control inputs are listed top to bottom. The linked SVGs are signal paths and functional block diagrams. Digital port suffixes start at zero, with the first output written as the bare ID.','','Simulation status describes the model used. Automated checks cover reference configurations and rejection cases. The index does not certify independent educational review of each lesson.']
 for(const s of subjects){
  const name=titles[s]
  const models=s==='digital'?null:(await import('../src/subjects/missions/'+s+'.ts')).missions
@@ -60,6 +64,21 @@ for(const s of subjects){
     lines=[m.knobs.map((k,j)=>k+' = '+pretty(start[j])).join(' · '),m.path,m.equation,'Measure → '+m.outputs.join(' and ')]
     assessment='Diagnose '+m.outputs[1]+', predict '+m.outputs[0]+' at the test point and tune '+m.outputs.map((k,j)=>k+' to '+pretty(goal[j])).join(' and ')+' within '+[8,4,1.5][c]+'%.'
     status='Interactive two-parameter model'
+   }
+   const index=c*9+l-1
+   if(s==='digital'&&c){
+     const d=flightDesign(index-9)
+     lines.push('Clocked build · '+d.title,'Inputs · '+d.spec.inputs.join(', '),...d.blocks.map(b=>b.sources.join(', ')+' → '+b.id+' ['+b.kind+']'),...d.spec.outputs.map((o,j)=>d.taps.split(' ')[j]+' → LED '+o),d.equation)
+     assessment+=' '+d.story+' Predict ten samples and pass reachable-state verification.'
+     status+=' + '+d.title
+   }else if(s==='control'){
+     const {brief,items}=rig(index)
+     lines.push('Control bench · 8 seconds',...items.map(b=>b.id+' '+b.kind+' ← '+(b.inputs.join(', ')||'source')+' · '+Object.entries(b.params).map(([k,v])=>k+'='+v).join(' ')))
+     assessment+=(c?' Required diagram. ':' Optional diagram. ')+brief+' Compare output and effort at full and 60% command.'
+   }else if(s!=='digital'){
+     const {brief,parts,window}=fixture(s,index)
+     lines.push('Electrical bench · '+window+' s',...parts.map(t=>t.id+' '+catalog[t.k][0]+' · '+catalog[t.k][1].split(' ').map((p,j)=>p+'→'+t.n[j]).join(', ')+' · '+t.p.map((v,j)=>catalog[t.k][2+j*2]+'='+v).join(' ')+(t.initial?' · initial '+t.initial:' ')))
+     assessment+=(c?' Required circuit. ':' Optional circuit. ')+brief+' Verify load and source readings at full and 85% drive.'
    }
    const dir='diagrams/'+slug(name)+'/chapter-0'+(c+1)+'/level-0'+l
    const path=dir+'/'+slug(title)+'.svg'

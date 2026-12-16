@@ -1,3 +1,6 @@
+import {lazy} from 'react'
+const Practical=lazy(()=>import('../Labs/Practical'))
+import {Flight} from './Flight'
 import {useMemo,useState} from 'react'
 import {activityXP,titles,type Activity} from '../../subjects/academy'
 import {levels,chapterNames} from '../../subjects/chapters'
@@ -19,12 +22,14 @@ export default function Mission({activity,close,complete,best}:Props){
   const entry=levels(s,c)[l-1]
   const task=useMemo(()=>s==='digital'?design(i):{analog,network,control}[s][i],[s,i])
   const [line,showLine]=useState(0)
+  const [advanced,next]=useState(false)
   const [score,mark]=useState(0)
   const [feedback,say]=useState('')
   const [cost,charge]=useState(0)
   const review:Review={hint:()=>charge(n=>n+3),submit:(ok,why)=>{
     say(why)
     if(!ok){charge(n=>n+5);return}
+    if(c>0&&!advanced){next(true);window.scrollTo(0,0);return}
     const grade=Math.max(65,100-cost)
     mark(grade);complete(activity,grade);window.scrollTo(0,0)
   }}
@@ -41,7 +46,8 @@ export default function Mission({activity,close,complete,best}:Props){
       {(line===0||score>0)&&<p>{task.theory}</p>}<div className="signalChain">{task.equation}</div>
       {score>0&&<><p>{feedback}</p><button className="primary" onClick={close}>Return to chapters</button></>}
     </article>
-    {!score&&<>{'spec' in task?<Logic d={task} {...review}/>:<Tune m={task} i={i} {...review}/>}
+    {!score&&<>{advanced&&s!=='digital'?<Practical index={c*9+l-1} subject={s} pass={()=>review.submit(true,feedback+' The second load case confirms the design remains within tolerance. Compare a less sensitive setting before the next flight.')} fail={why=>review.submit(false,why)} hint={review.hint}/>:advanced?<Flight index={(c-1)*9+l-1} hint={review.hint} fail={()=>review.submit(false,'Check the first divergent cycle.')} pass={()=>review.submit(true,'Both builds verified. Your output and state transitions match across reachable input sequences. Compare enabled registers with feedback multiplexers when optimizing area.')}/>: 'spec' in task?<Logic d={task} {...review}/>:<Tune m={task} i={i} {...review}/>}
+      {c===0&&s!=='digital'&&<Practical index={l-1} subject={s}/>}
       <p role="status">{feedback}</p><small>Both the prediction and design must pass. Each failed submission costs 5 marks and each hint costs 3, down to 65. Your best score stays saved.</small></>}
   </main>
 }
@@ -56,7 +62,7 @@ function Logic({d,submit,hint}:Review&{d:ReturnType<typeof design>}){
   const count=cases.filter(({bits,expected})=>sequential?simulate(parts,spec,bits,simulate(parts,spec,bits).next).actual[0]:expected[0]).length
   return <>
     <p>Build {spec.outputs.join(' and ')} from {spec.inputs.join(', ')} with at most {spec.limit} blocks. Check all {cases.length} words.
-      {sequential&&' The table shows reset values. Every pair of input words is also tested over six clock samples. All registers start at zero and sample together.'}</p>
+      {sequential&&' The table shows reset values. Every reachable state is checked against all input words. All registers start at zero and sample together.'}</p>
     <label>How many input words make {spec.outputs[0]} HIGH {sequential?'after one rising edge from reset with the input held':'in the table'}? <input type="number" value={answer} onChange={e=>set(e.target.value)}/></label>
     <CircuitLab lesson={lesson} draft={draft} save={save} restart={()=>save(initial())} onHint={hint} onFail={()=>submit(false,'Follow the first failed row from the switches to the indicated output.')}
       pass={()=>submit(answer!==''&&+answer===count,answer!==''&&+answer===count?
@@ -95,7 +101,7 @@ function Tune({m,i,submit,hint}:Review&{m:Model,i:number}){
       <label>Predict {m.outputs[0]} within 1% <input value={answer} type="number" step="any" onChange={e=>predict(e.target.value)}/></label>
       <div className="tools"><button disabled={tips===2} onClick={()=>{show(tips+1);hint()}}>Hint {tips}/2</button></div>
       {tips>0&&<p>Hold {m.knobs[1]} fixed. Follow the sweep to see how {m.knobs[0]} affects {m.outputs[0]}.</p>}
-      {tips>1&&<p>Try {m.knobs[0]} = {pretty(m.design[0])}. Substitute that into the equations and solve for {m.knobs[1]}.</p>}
+      {tips>1&&<p>Compare a small increase in {m.knobs[0]} with the same percentage change in {m.knobs[1]}. Use the output that changes most to narrow the search.</p>}
     </article>
     <article><strong>Live test bench</strong>
       {m.knobs.map((k,j)=><label key={k} className="dial">{k} ({pretty(m.design[j]/4)} – {pretty(m.design[j]*3)})

@@ -1,3 +1,4 @@
+import {Flight} from '../Academy/Flight'
 import {Environment,ChapterMap} from '../Academy/ChapterMap'
 import {digitalGroups,digitalChapter,chapterNames} from '../../subjects/chapters'
 import {titles,subjects,stories,chapterScores,type Subject} from '../../subjects/academy'
@@ -35,6 +36,7 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
   const group=digitalGroups[c]
   const passed=(i:number)=>completed.includes(lessons[i].id)
   const remaining=group.filter(i=>i!==current&&!passed(i))
+  const [qualifying,qualify]=useState(-1)
   const [earned,setEarned]=useState(false)
   const [replay,setReplay]=useState(0)
   const draft=drafts[l.id]??blank(current)
@@ -47,6 +49,8 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
     update({stage:n===3?'lab':'story',step:Math.min(n,2)})
   }
   function pass(){
+    if(current>=8&&qualifying!==current){qualify(current);return}
+    qualify(-1)
     setEarned(!done)
     if(!done)award(l.xp)
     update({stage:'success',completed:done?completed:[...completed,l.id]})
@@ -75,7 +79,7 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
         <h2>{String(current+1).padStart(2,'0')} / {l.title} <small>+{l.xp}&nbsp;XP</small></h2>
         {stage==='briefing'&&<MissionBriefing lesson={l} start={()=>story(0)}/>}
         {stage==='story'&&<StoryIntro lesson={l} step={step} go={story} animated={animated}/>}
-        {stage==='lab'&&<><p>{l.objective}</p><CircuitLab lesson={l} draft={draft}
+        {stage==='lab'&&qualifying===current?<Flight index={current===8?0:9} pass={pass}/>:stage==='lab'&&<><p>{l.objective}</p><CircuitLab lesson={l} draft={draft}
           save={d=>update({drafts:{...drafts,[l.id]:d}})} restart={()=>update({drafts:{...drafts,[l.id]:blank(current)}})}
           pass={pass} replay={()=>story(0)}/></>}
         {stage==='success'&&<MissionSuccessAnimation lesson={l} draft={draft} earned={earned} final={current===lessons.length-1&&completed.length===lessons.length} end={!remaining.length}

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="456" viewBox="0 0 960 456" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="984" viewBox="0 0 960 984" role="img">
 <title>03 / 01   Signal Recovery</title>
-<rect width="960" height="456" fill="#12262d"/>
+<rect width="960" height="984" fill="#12262d"/>
 <g font-family="monospace" fill="#fff4dc" font-size="21">
 <text x="38" y="57" fill="#fac47a" font-size="26">03 / 01   Signal Recovery</text>
 <g transform="translate(38 86)">
@@ -27,5 +27,45 @@
 <rect width="884" height="52" rx="7" fill="#203e47"/>
 <text x="18" y="34" fill="#86dbcb">05</text>
 <text x="69" y="34">Ic = 100 Ib, Vc = 10 − Ic Rc</text>
+</g>
+<g transform="translate(38 416)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">06</text>
+<text x="69" y="34">Electrical bench · 0.02 s</text>
+</g>
+<g transform="translate(38 482)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">07</text>
+<text x="69" y="34">DC1 DC supply · +→a, −→0 · V=10</text>
+</g>
+<g transform="translate(38 548)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">08</text>
+<text x="69" y="34">AC2 Sine source · +→b, −→0 · Peak V=0.01 Hz=200 Offset V=0.755</text>
+</g>
+<g transform="translate(38 614)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">09</text>
+<text x="69" y="34">R3 Resistor · +→b, −→d · Ω=1000</text>
+</g>
+<g transform="translate(38 680)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">10</text>
+<text x="69" y="34">NPN4 NPN · C→c, E→0, B→d · β=100 Knee V=0.7 Saturation V=0.2</text>
+</g>
+<g transform="translate(38 746)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">11</text>
+<text x="69" y="34">R5 Resistor · +→a, −→c · Ω=1000</text>
+</g>
+<g transform="translate(38 812)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">12</text>
+<text x="69" y="34">C6 Capacitor · +→c, −→e · F=0.00001</text>
+</g>
+<g transform="translate(38 878)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">13</text>
+<text x="69" y="34">R7 Resistor · +→e, −→0 · Ω=10000</text>
 </g>
 </g></svg>
