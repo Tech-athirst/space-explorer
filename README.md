@@ -1,32 +1,80 @@
-# React + TypeScript + Vite
+# Space Explorer — Electronics Learning Academy
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Build a docking interlock, repair a power supply and stabilize a spacecraft. Space Explorer teaches electronics through a narrated adventure with interactive circuits, live measurements and engineering challenges. Everything runs in the browser.
 
-Currently, two official plugins are available:
+![Space Explorer homepage with the academy crew and flight computer](docs/artforms/screenshots/homepage.webp)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+[Quick start](#quick-start) · [Courses](docs/subjects-and-levels.md) · [Architecture](docs/architecture.md) · [Cloudflare Pages](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
 
-## React Compiler
+## Inside the academy
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**The Academy** introduces a concept at the workbench. **Spaceship Construction** applies it to an onboard system. **Space Expedition** asks the student to diagnose a problem in flight. Students can enter any chapter directly.
 
-## Expanding the Oxlint configuration
+| Subject | The Academy | Spaceship Construction | Space Expedition |
+| --- | --- | --- | --- |
+| Digital Electronics | Signals and gates | Flight computer | Orbital docking |
+| Analog Electronics | Lamp circuit | Regulated supply | Signal recovery |
+| Control Systems | Autonomous robot | Navigation control | Ship stabilization |
+| Network Theory | Circuit investigation | Power distribution | Energy recovery |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Each chapter has nine level slots. **Level 1 is playable in all 12 chapters.** The other 96 slots are locked previews. The ten graded digital labs are grouped inside the three digital levels.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+| Digital Electronics · docking logic | Analog Electronics · lamp circuit |
+| --- | --- |
+| ![Connected gates driving independent clearance and fault outputs](docs/artforms/screenshots/digital-docking.webp) | ![Professor Vega explains a closed circuit with an adjustable resistor](docs/artforms/screenshots/analog-lamp.webp) |
+
+- Connect switches, gates and LEDs, then verify every row of a truth table.
+- Explore sequential logic in Free Lab with a pannable grid, adjustable clock and single stepping.
+- Compare waveforms, test feedback and measure voltage, current and power in guided simulations.
+- Listen to local dialogue and explanations with pause, replay and volume controls.
+- Resume graded work in the same browser. [Rankings](docs/leaderboard.md) shows one local profile. There are no student accounts or shared scores.
+
+## Quick start
+
+Use Node.js 26.15.0 as pinned in [.node-version](.node-version), with npm. From the repository root, run
+
+```sh
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the address Vite prints. Choose **Start Learning → The Academy → Open Level 1** for the introduction. Use **Subjects** to switch paths or **Explore Circuit Lab** for independent practice. Free Lab boards are temporary.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run the Node test suite for simulations, recordings and saves |
+| `npm run lint` | Check source with Oxlint |
+| `npm run build` | Type-check and bundle the static site into `dist/` |
+| `npm run preview` | Serve that production build locally |
+
+## Technology and repository
+
+React 19 and TypeScript 7 provide the interface and simulation code. Vite 8 bundles the application. SVG, Canvas, CSS, Web Audio and local Ogg recordings handle the presentation. The game needs no backend, API keys or environment file.
+
+```text
+public/
+  artforms/      Characters, backgrounds, chapter covers, animation atlas and icon
+  audio/         Music, narration, dialogue and sound effects
+src/
+  App.tsx        Screen selection, course state and XP awards
+  audio/         Mixer, score and effects
+  components/    Screens, editor, instruments, story and controls
+  game/          Opening script and initial game data
+  services/      Browser saves and migrations
+  simulations/   Digital, analog, control systems, network theory and legacy models
+  styles/        Shared interface and presentation styles
+  subjects/      Chapter catalog, digital lessons, scripts and scoring
+  types/         Shared TypeScript definitions
+docs/            Guides, credits and documentation-only artforms
+tests/           Independent circuit fixtures and automated checks
+```
+
+See the [project overview](docs/project-overview.md) and [simulation guide](docs/simulations.md) for implementation details.
+
+## Cloudflare Pages
+
+When ready to publish, connect the repository to Pages and build from its root with `npm run build`. Set the output directory to `dist`. No Functions, secrets, database or paid service are required. See the [deployment checklist](docs/deployment.md) for routing, asset checks and the limits of local progress.
+
+## Roadmap and contributions
+
+Planned work includes more playable levels, deeper experiments, physical-device performance checks and an optional shared leaderboard. These items have no release dates. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, [LICENSE](LICENSE) for project licensing status and [credits](docs/credits.md) for media sources.

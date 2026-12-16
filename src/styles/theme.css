@@ -471,6 +471,21 @@ body,
 }
 
 [data-animations='false'] * {
-  animation-duration: 0.001ms !important;
+  animation: none !important;
   transition-duration: 0.001ms !important;
+}
+
+.starfield {position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.starfield canvas {position:absolute;left:0;top:0}
+@keyframes drift {to{transform:translateX(-160px)}}
+.paused * {animation-play-state:paused!important}
+.app-shell:not([data-quality="High Quality"]) :is(.cyber-panel,header) {backdrop-filter:none!important}
+.app-shell:not([data-quality="High Quality"]) svg [filter] {filter:none}
+[data-quality="Performance"] {--glow-mult:0}
+[data-quality="Performance"] :is(.cyber-panel,.cyber-btn,.metallic-bezel,header){box-shadow:none!important}
+[data-quality="Performance"] .tactical-grid-bg {background:none}
+@media(max-width:900px){
+  .app-content>header {position:relative!important;padding:8px!important}
+  .app-content>header nav {order:3;width:100%;flex-wrap:nowrap!important;overflow:auto}
+  .app-content>header nav button {flex-shrink:0}
 }

@@ -1,0 +1,161 @@
+.academy {
+  width:min(1310px,96%);margin:20px auto 70px;line-height:1.45;
+  font-size:clamp(16px,1.3vw,19px);color:var(--text-primary)
+}
+.academy h1,.academy h2,.academy h3 {font-family:var(--font-display);line-height:1.3;margin:.7em 0}
+.academy h1 {font-size:clamp(1.6rem,3vw,2.6rem)}
+.academy h2 {font-size:clamp(1.15rem,2vw,1.6rem)}
+.academy p {margin:10px 0 16px;color:#c1dcea}
+.academy small,.academy strong {font:600 .83rem var(--font-mono);letter-spacing:.08em;color:var(--cyan-bright)}
+.academy strong {color:var(--green-soft)}
+.academy :is(article,.assignment,.course,aside,.celebrate) {
+  background:linear-gradient(135deg,#0c2437f5,#05111ff5);border:1px solid var(--cyan-border);
+  border-radius:12px;padding:clamp(14px,2vw,26px);min-width:0
+}
+.tools {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.academy button {
+  cursor:pointer; font:600 .93rem var(--font-ui);letter-spacing:.04em;
+  color:var(--cyan-bright);background:#0a2739;border:1px solid var(--cyan-border);
+  border-radius:6px;padding:10px 15px;transition:border-color .15s,background-color .15s
+}
+.academy button:disabled {cursor:default;color:#94aebb}
+.academy button:hover:enabled,.academy button:focus-visible {border-color:var(--cyan);outline:1px solid var(--cyan)}
+.academy button.primary {background:var(--cyan);color:#001720;padding:13px 24px;font-weight:800}
+.academy button.primary:hover {background:#e2ffff}
+.programs,.catalog,.course,.brief,.labGrid,.celebrate {display:grid;gap:16px;align-items:center}
+.programs {grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));align-items:stretch}
+.programs article {display:flex;flex-direction:column;align-items:flex-start}
+.programs article p {flex:1}
+.catalog {grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));align-items:stretch}
+.catalog button.assignment {text-align:left;color:white;font-size:1rem;display:flex;flex-direction:column}
+.assignment h3 {flex:1}
+.assignment strong {margin-top:14px}
+.catalog .assignment:disabled {background:#081524ed;border-color:#243b4e}
+.assignment:disabled strong {color:var(--amber)}
+.course,.brief {grid-template-columns:1fr 1fr;margin-bottom:20px}
+.arrive,.enter {animation:enter .48s ease-out both}
+.cinema {max-width:920px;margin:auto}
+.room {position:relative;animation:focus .8s ease-out}
+.blackboard {position:absolute;top:21%;left:22%;width:49%;height:50%;display:flex;align-items:center;justify-content:space-evenly;
+  font:600 clamp(10px,1.24vw,16px) var(--font-mono);color:#dcfcff}
+.blackboard button {display:block;padding:4px 8px;margin:3px;font:inherit}
+.blackboard strong {font-size:inherit;letter-spacing:0}
+.celebrate {position:relative;overflow:hidden;grid-template-columns:1.5fr 1fr}
+@keyframes enter {from{opacity:0;transform:translateX(-22px)}}
+@keyframes focus {from{transform:scale(.93)}}
+
+.labGrid {grid-template-columns:minmax(0,1fr) minmax(280px,340px);align-items:start}
+.labGrid aside {padding:14px;font-size:1rem}
+.scrollBoard {overflow:auto;border:1px solid #256179;border-radius:10px;background:#030d1b}
+.board {position:relative;width:880px;height:440px;transform-origin:top left;
+  background:radial-gradient(circle,#25506b 1px,transparent 1.4px) 0 0/20px 20px}
+.part {position:absolute;width:108px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:600 14px var(--font-mono);background:linear-gradient(#143a50,#082436);border:1px solid #54bcd7;
+  border-radius:9px;cursor:grab;user-select:none;touch-action:none;gap:4px}
+.part small {font-size:12px}
+.academy .part button {padding:0;font:inherit}
+.part .pin {position:absolute;width:20px;height:20px;border:3px solid #a2efff;border-radius:50%;background:#11364c}
+.part .chosen,.part .pin:hover {background:var(--amber)}
+.part .delete {position:absolute;top:-13px;right:-6px;width:24px;height:24px;color:#ffa8ae}
+.part .switch {width:70px;height:30px}
+.part .switch[aria-pressed=true] {background:var(--green);color:#052128}
+.part i,.blackboard i {display:inline-block;width:12px;height:12px;border:1px solid #67939e;background:#09212d;border-radius:50%;margin-right:4px}
+.academy i.lit {background:#7aff50;box-shadow:0 0 10px #72fa54}
+.wires {position:absolute;inset:0;fill:none}
+.wires g {cursor:crosshair}
+.low,.flow {stroke:#558fb1;stroke-width:3}
+.flow {stroke:var(--green);stroke-dasharray:10 4;animation:signal .8s linear infinite}
+@keyframes signal {to{stroke-dashoffset:-28}}
+[data-quality="Performance"] .flow {animation:none;stroke-dasharray:none}
+[data-quality="High Quality"] .flow {filter:drop-shadow(0 0 3px #42db87)}
+.academy .bad {border:2px solid #ff6079}
+.truth {width:100%;border-collapse:collapse;font:14px var(--font-mono);text-align:center}
+.truth caption {color:var(--cyan);padding:6px}
+.truth td,.truth th {padding:7px 3px;border-bottom:1px solid #224559}
+.truth .current {background:#1c4153}
+.truth .target {color:var(--green-soft)}
+.academy .wrong {color:#ff8491}
+@media(max-width:960px){
+  .labGrid,.course,.brief,.celebrate {grid-template-columns:1fr}
+  .labGrid aside {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .labGrid aside>* {flex:1 1 255px}
+  .tools {gap:7px}
+  .tools button {padding:9px}
+}
+@media(max-width:650px){
+  .blackboard {position:static;width:100%;height:auto;font-size:13px;background:#083445;padding:8px}
+  .blackboard button {padding:8px}
+  .academy .brief {gap:6px}
+  .academy .tools small {font-size:11px}
+  .academy {margin-top:8px}
+}
+.diagram {width:40%;max-height:100%}
+.blackboard .low {stroke:#68a6be}
+.academy .part .switch {font-size:12px;white-space:nowrap}
+@media(max-width:650px){
+  .part .pin::after {content:'';position:absolute;inset:-8px}
+  .academy .tools small {order:3}
+}
+.part .pin {touch-action:none;z-index:2}
+.part .pin::after {content:'';position:absolute;inset:-7px}
+.part .pin.in {border-radius:5px;border-color:#ffd581}
+.part .pin.valid {border-color:#68ffba;background:#176452;box-shadow:0 0 8px #45ffc876}
+.part .pin.chosen {background:var(--amber);border-color:white}
+.wires .drawing {stroke:var(--cyan);stroke-width:3;stroke-dasharray:6 4;pointer-events:none}
+.wires .picked {stroke:var(--amber);stroke-width:5}
+.wires g:hover path:first-child,.wires g:hover .halo[display="none"] + path {stroke:var(--amber)}
+
+/* Signal controls and single-bit ports */
+.lab .tools {gap:7px}
+.lab .tools button {font-size:14px;padding:8px 12px}
+.controls {padding:10px;border-block:1px solid #224960;background:#071929}
+.controls strong {padding:0 8px}
+.pausedLab .flow {animation-play-state:paused}
+.pausedLab .controls strong {color:var(--amber)}
+.part .pin span {position:absolute;top:50%;transform:translateY(-50%);font:10px var(--font-mono);pointer-events:none}
+.part .pin.in span {left:18px;color:#ffde95}
+.part .pin.out span {right:18px;color:#9ae7fc}
+.part .pin span:empty {display:none}
+.lab .part .switch {width:74px;height:51px;display:grid;justify-items:center;align-content:center;
+  gap:4px;background:#061727;border:none;color:#b8cbda;font:600 11px var(--font-mono)}
+.switch .rail {width:60px;height:23px;position:relative;display:flex;align-items:center;justify-content:space-between;
+  border:1px solid #345268;border-radius:6px;background:#020b15;padding-inline:9px;box-shadow:inset 0 2px 5px #010814}
+.rail::after {content:"";position:absolute;left:1px;top:1px;width:27px;height:19px;border-radius:4px;
+  background:linear-gradient(#e0eef7,#72889b);transition:transform .15s ease-out}
+.switch[aria-pressed=true] .rail::after {transform:translateX(29px);background:linear-gradient(#bcffca,#2ad68d)}
+.lab .part .switch[aria-pressed=true] {color:#93ffcb}
+.part i.lamp {width:24px;height:24px;border:3px solid #445e71;margin:0;
+  background:radial-gradient(circle at 35% 27%,#8b9db2,#243842 27%,#050d14 70%);
+  transition:box-shadow .16s,border-color .16s}
+.part i.lamp.lit {background:radial-gradient(circle at 35% 27%,white,#bfff97 24%,#42ff75 60%,#1a954d);
+  border-color:#65eb97;box-shadow:0 0 12px #46fa8caa}
+.part .lamp+span {font-size:11px;letter-spacing:0}
+.readings {max-height:325px;overflow:auto}
+.guide p {font-size:14px}
+.lab .part .delete {top:-14px;right:10px;width:20px;height:20px}
+.lab .part small {font-size:10px}
+.lab .part {font-size:12px}
+[data-quality="Performance"] .lab .flow {filter:none}
+.lab .linkNotice {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:62;
+  width:max-content;max-width:96vw;display:flex;gap:10px;align-items:center;border:1px solid #4bd3cf;
+  background:#072032;color:#cefcff;padding:6px 12px;border-radius:9px;font-size:15px;pointer-events:none}
+.lab .linkNotice button {pointer-events:auto;white-space:nowrap;padding:6px 10px}
+
+/* Keep motion on the foreground instruments while the learner is working. */
+[data-quality="Performance"] .starfield canvas {animation-play-state:paused!important}
+[data-quality="Balanced"] .flow {animation-timing-function:steps(10)}
+.room {contain:paint}
+.wires .halo {stroke:#64ffad38;stroke-width:7;pointer-events:none}
+[data-quality="Performance"] .halo {display:none}
+
+.lab .scrollBoard.infinite {
+  height:clamp(340px,59vh,700px);overflow:clip;touch-action:none;cursor:grab;
+  background-image:radial-gradient(circle,#416174 1px,transparent 1.5px);
+  background-size:20px 20px;user-select:none
+}
+.lab .infinite:active {cursor:grabbing}
+.lab .infinite .board {background:transparent}
+.lab .infinite .wires {overflow:visible}
+.lab .guided {max-height:72vh}
+.lab select {border:1px solid #41678a;background:#112e49;color:#dcf4ff;border-radius:5px;padding:7px;font:inherit}
+.lab .clockState {font-variant-numeric:tabular-nums;min-width:145px}

@@ -1,0 +1,125 @@
+import {chapters,chapterNames,digitalGroups,isChapter,type Chapter} from './chapters.ts'
+import type {ChapterTrack} from '../simulations/experiment.ts'
+import {validDraft,experiments,defaults} from '../simulations/chapterLabs.ts'
+import {labs,type Track} from '../simulations/legacy/fieldLabs.ts'
+import {lessons} from './digital/lessons.ts'
+
+const legacySubjects=['digital','analog','control'] as const
+export const subjects=[...legacySubjects,'network'] as const
+export type Subject=typeof subjects[number]
+export const titles={digital:'Digital Electronics',analog:'Analog Electronics',control:'Control Systems',network:'Network Theory'}
+export const stories={analog:'The Signal Recovery Mission',control:'Project Autonomous Guardian',network:'The Energy Network Crisis'}
+export const stages={
+  digital:['Digital signals','Logic gates','Arithmetic and control'],
+  analog:['The Awakening of Signals','The Amplifier Core','The Signal Master'],
+  control:['Understanding the System','The Stability Crisis','Master of Feedback']
+}
+export const digitalBounds=[0,1,6,10]
+export type PathSave={
+  passed:number
+  current:number
+  view:'map'|'intro'|'lab'|'success'|'end'
+  drafts:Record<number,number[]>
+}
+export type ChapterSave={
+  current:Chapter
+  completed:Chapter[]
+  view:'map'|'lab'|'success'
+  drafts:Partial<Record<Chapter,number[]>>
+}
+const newChapter=():ChapterSave=>({current:0,completed:[],view:'map',drafts:{}})
+const newJourney=()=>({analog:newChapter(),control:newChapter(),network:newChapter()})
+export type Academy={
+  journey:Record<ChapterTrack,ChapterSave>
+  version:1
+  analog:PathSave
+  control:PathSave
+  last:Subject
+  name:string
+  history:{at:number,xp:number,subject:Subject,mission:number}[]
+}
+const newPath=():PathSave=>({passed:0,current:0,view:'map',drafts:{}})
+export const newAcademy=():Academy=>({version:1,journey:newJourney(),analog:newPath(),control:newPath(),last:'digital',name:'',history:[]})
+export const reward=(i:number)=>[100,150,200][Math.floor(i/3)]
+export const initialValues=(track:Track,i:number)=>labs[track][i].controls.map(c=>c[4])
+
+export function validateAcademy(a:Academy){
+  if(a?.version!==1||!subjects.includes(a.last)||typeof a.name!=='string'||a.name.length>32||
+    !Array.isArray(a.history)||a.history.some(e=>!Number.isSafeInteger(e.at)||e.at<0||e.at>8.64e15||
+    !Number.isSafeInteger(e.xp)||e.xp<0||!subjects.includes(e.subject)||!Number.isInteger(e.mission)||
+    e.mission<0||e.mission>=(e.subject==='digital'?lessons.length:e.subject==='network'?chapters.length:labs[e.subject].length)))throw Error('Invalid academy record')
+  // Retain earlier course records, XP and instrument settings as a separate archive.
+  if(a.journey===undefined)a={...a,journey:newJourney()}
+  else if(a.journey.network===undefined)a={...a,journey:{...a.journey,network:newChapter()}}
+  for(const track of ['analog','control','network'] as const){
+    const j=a.journey[track]
+    if(!isChapter(j.current)||!Array.isArray(j.completed)||!j.completed.every(isChapter)||
+      new Set(j.completed).size!==j.completed.length||!['map','lab','success'].includes(j.view)||
+      (j.view==='success'&&!j.completed.includes(j.current))||typeof j.drafts!=='object'||!j.drafts||Array.isArray(j.drafts)||
+      Object.entries(j.drafts).some(([key,v])=>{
+        const c=Number(key)
+        return !isChapter(c)||String(c)!==key||!validDraft(track,c,v)
+      }))throw Error('Invalid chapter progress')
+    if(track==='network')continue
+    const p=a[track],list=labs[track]
+    if(!Number.isInteger(p.passed)||p.passed<0||p.passed>list.length||
+       !Number.isInteger(p.current)||p.current<0||p.current>=list.length||p.current>p.passed||
+       !['map','intro','lab','success','end'].includes(p.view)||
+       (p.view==='end'&&p.passed!==list.length)||(p.view==='success'&&p.current>=p.passed))throw Error('Invalid stage')
+    for(const [i,values] of Object.entries(p.drafts)){
+      const lab=list[Number(i)]
+      if(!lab||!Array.isArray(values)||values.length!==lab.controls.length||values.some((n,j)=>{
+        const [,min,max,step]=lab.controls[j],ticks=(n-min)/step
+        return !Number.isFinite(n)||n<min||n>max||Math.abs(ticks-Math.round(ticks))>1e-6
+      }))throw Error('Invalid instrument settings')
+    }
+  }
+  return a
+}
+
+export function scoreRows(completed:string[],a:Academy){
+  return legacySubjects.flatMap(subject=>stages[subject].map((name,stage)=>{
+    const start=subject==='digital'?digitalBounds[stage]:stage*3
+    const end=subject==='digital'?digitalBounds[stage+1]:start+3
+    const rewards=Array.from({length:end-start},(_,i)=>subject==='digital'?lessons[start+i].xp:reward(start+i))
+    const count=subject==='digital'?completed.length:a[subject].passed
+    const passed=Math.max(0,Math.min(count,end)-start)
+    const sum=(values:number[])=>values.reduce((total,n)=>total+n,0)
+    return {subject,stage,name,passed,total:end-start,xp:sum(rewards.slice(0,passed)),max:sum(rewards)}
+  }))
+}
+export function totals(rows:{total:number,passed:number,xp:number,max:number}[]){
+  const total=rows.reduce((n,r)=>n+r.total,0)
+  const passed=rows.reduce((n,r)=>n+r.passed,0)
+  return {passed,total,percent:Math.round(100*passed/total),stages:rows.filter(r=>r.passed===r.total).length,
+    xp:rows.reduce((n,r)=>n+r.xp,0),max:rows.reduce((n,r)=>n+r.max,0)}
+}
+
+export function attempt(track:Track,path:PathSave){
+  const i=path.current
+  if(path.view!=='lab'||i>path.passed||!labs[track][i].measure(path.drafts[i]??initialValues(track,i)).pass)return null
+  return {path:{...path,passed:Math.max(path.passed,i+1),view:'success' as const},xp:i===path.passed?reward(i):0}
+}
+
+export function chapterScores(completed:string[],a:Academy){
+  return subjects.flatMap(subject=>chapters.map(stage=>{
+    const base={subject,stage,name:chapterNames[stage],total:1}
+    if(subject==='digital'){
+      const group=digitalGroups[stage].map(i=>lessons[i])
+      const earned=group.filter(l=>completed.includes(l.id))
+      const points=(list:typeof group)=>list.reduce((sum,l)=>sum+l.xp,0)
+      return {...base,passed:Number(earned.length===group.length),xp:points(earned),max:points(group)}
+    }
+    const passed=Number(a.journey[subject].completed.includes(stage))
+    const points=reward(stage*3)
+    const legacy=subject==='network'?0:points*Math.max(0,Math.min(3,a[subject].passed-stage*3))
+    return {...base,passed,xp:legacy+passed*points,max:legacy+points}
+  }))
+}
+
+export function finishChapter(track:ChapterTrack,path:ChapterSave){
+  const c=path.current
+  if(path.view!=='lab'||!experiments[track][c].measure(path.drafts[c]??defaults(track,c)).pass)return null
+  const done=path.completed.includes(c)
+  return {path:{...path,completed:done?path.completed:[...path.completed,c],view:'success' as const},xp:done?0:reward(c*3)}
+}

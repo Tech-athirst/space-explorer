@@ -173,13 +173,13 @@ export function SpaceshipSchematic({
           <stop offset="100%" stopColor="#16262c" />
         </linearGradient>
         <linearGradient id="canopyGlow" x1="290" y1="88" x2="385" y2="130" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#5cf2ff" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="#bfe0d9" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#0094a8" stopOpacity="0.55" />
         </linearGradient>
         <linearGradient id="thrusterPlume" x1="20" y1="130" x2="108" y2="130" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#00e5ff" stopOpacity="0" />
-          <stop offset="65%" stopColor="#00e5ff" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="#39ff14" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#91c5bd" stopOpacity="0" />
+          <stop offset="65%" stopColor="#91c5bd" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#97c7a2" stopOpacity="0.95" />
         </linearGradient>
         <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -192,9 +192,9 @@ export function SpaceshipSchematic({
 
       {/* Holographic targeting reticle rings behind ship */}
       <g opacity="0.55">
-        <circle cx="265" cy="130" r="110" stroke="#00e5ff" strokeWidth="1" strokeDasharray="8 6" />
-        <circle cx="265" cy="130" r="92" stroke="#39ff14" strokeWidth="0.9" strokeDasharray="3 7" opacity="0.65" />
-        <path d="M125 130H152M378 130H405M265 12V34M265 226V248" stroke="#00e5ff" strokeWidth="1.2" />
+        <circle cx="265" cy="130" r="110" stroke="#91c5bd" strokeWidth="1" strokeDasharray="8 6" />
+        <circle cx="265" cy="130" r="92" stroke="#97c7a2" strokeWidth="0.9" strokeDasharray="3 7" opacity="0.65" />
+        <path d="M125 130H152M378 130H405M265 12V34M265 226V248" stroke="#91c5bd" strokeWidth="1.2" />
       </g>
 
       {/* Engine plasma exhaust */}
@@ -210,17 +210,17 @@ export function SpaceshipSchematic({
       <polygon
         points="155,96 225,52 295,62 275,104"
         fill="#16252b"
-        stroke="#00e5ff"
+        stroke="#91c5bd"
         strokeOpacity="0.55"
         strokeWidth="1.4"
       />
-      <line x1="205" y1="68" x2="275" y2="78" stroke="#39ff14" strokeWidth="1.2" strokeOpacity="0.6" />
+      <line x1="205" y1="68" x2="275" y2="78" stroke="#97c7a2" strokeWidth="1.2" strokeOpacity="0.6" />
 
       {/* Main fuselage body */}
       <polygon
         points="102,114 148,86 290,78 418,118 456,134 410,158 265,176 132,164 102,144"
         fill="url(#hullTop)"
-        stroke="#5cf2ff"
+        stroke="#bfe0d9"
         strokeWidth="1.8"
       />
 
@@ -228,7 +228,7 @@ export function SpaceshipSchematic({
       <polygon
         points="146,108 274,90 364,116 346,142 246,154 140,142"
         fill="url(#hullArmor)"
-        stroke="#00e5ff"
+        stroke="#91c5bd"
         strokeOpacity="0.72"
         strokeWidth="1.3"
       />
@@ -245,34 +245,34 @@ export function SpaceshipSchematic({
       <polygon
         points="152,148 278,154 240,212 138,194 118,166"
         fill="#1b2f36"
-        stroke="#00e5ff"
+        stroke="#91c5bd"
         strokeWidth="1.6"
       />
       <polygon
         points="162,160 248,164 226,196 150,184"
         fill="#101f24"
-        stroke="#39ff14"
+        stroke="#97c7a2"
         strokeOpacity="0.6"
         strokeWidth="1"
       />
 
       {/* Nacelle / Engine pods */}
-      <rect x="94" y="109" width="38" height="22" rx="3" fill="#122127" stroke="#5cf2ff" strokeWidth="1.4" />
-      <rect x="104" y="137" width="36" height="20" rx="3" fill="#122127" stroke="#5cf2ff" strokeWidth="1.4" />
-      <rect x="106" y="92" width="30" height="14" rx="2" fill="#122127" stroke="#00e5ff" strokeWidth="1.2" />
+      <rect x="94" y="109" width="38" height="22" rx="3" fill="#122127" stroke="#bfe0d9" strokeWidth="1.4" />
+      <rect x="104" y="137" width="36" height="20" rx="3" fill="#122127" stroke="#bfe0d9" strokeWidth="1.4" />
+      <rect x="106" y="92" width="30" height="14" rx="2" fill="#122127" stroke="#91c5bd" strokeWidth="1.2" />
 
       {/* Glowing digital circuit traces on hull */}
-      <g stroke="#39ff14" strokeWidth="1.3" strokeLinecap="round" opacity="0.85">
+      <g stroke="#97c7a2" strokeWidth="1.3" strokeLinecap="round" opacity="0.85">
         <path d="M168 124H224L238 114H284" />
-        <path d="M174 138H248L264 146H316" stroke="#00e5ff" />
-        <circle cx="284" cy="114" r="2.5" fill="#39ff14" />
-        <circle cx="316" cy="146" r="2.5" fill="#00e5ff" />
-        <circle cx="224" cy="124" r="2" fill="#ffbe0b" stroke="none" />
+        <path d="M174 138H248L264 146H316" stroke="#91c5bd" />
+        <circle cx="284" cy="114" r="2.5" fill="#97c7a2" />
+        <circle cx="316" cy="146" r="2.5" fill="#91c5bd" />
+        <circle cx="224" cy="124" r="2" fill="#efbf79" stroke="none" />
       </g>
 
       {/* Nose sensor emitter */}
-      <circle cx="446" cy="133" r="3" fill="#39ff14" filter="url(#cyanGlow)" />
-      <path d="M406 122L448 133L404 146" stroke="#5cf2ff" strokeWidth="1.2" />
+      <circle cx="446" cy="133" r="3" fill="#97c7a2" filter="url(#cyanGlow)" />
+      <path d="M406 122L448 133L404 146" stroke="#bfe0d9" strokeWidth="1.2" />
     </svg>
   );
 }

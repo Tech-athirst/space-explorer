@@ -1,0 +1,40 @@
+.opening{background:radial-gradient(ellipse at top,#162f45,#040b16 76%)}
+.mix{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:4px;color:#c9dfef}
+.mix strong,.caption strong{color:#8ee8f4}
+.mix strong{margin-right:auto}
+.mix button{border:1px solid #456481;background:#142438;color:#dfecf3;padding:8px 11px;border-radius:5px;text-transform:capitalize;cursor:pointer}
+.mix button:hover,.mix button[aria-pressed=true]{background:#193c51;color:#99eeff}
+.mix input{width:88px;accent-color:#87ddec}
+.mix span{display:flex;align-items:center;gap:6px}
+.mix input{width:clamp(60px,6vw,96px)}
+.mix button,.unlock{font:600 .8rem var(--font-ui)}
+.unlock {background:#102f4c;color:#adeaff;border:1px solid #46bee7;padding:10px 18px;border-radius:6px}
+.app-content>.unlock{position:fixed;bottom:12px;right:15px;z-index:12}
+.reel{width:min(100%,calc((100svh - 268px)*1.7778),1440px)}
+.reel .slate{padding-block:8px;color:#8adff9}
+.reel .subtitles{border-top:3px solid #51cae9}
+.reel .mix{padding:12px 0}
+.app-shell{--cyan:#5fdafa;--cyan-bright:#98ebff;--bg-void:#050d1c;--cyan-border:#265578;background:radial-gradient(ellipse at 36% 0,#112e4a,transparent 64%),#060f1e}
+.mast{background:linear-gradient(110deg,#08152a,#0c243d);border-bottom:1px solid #215577}
+.mast [aria-current]{color:#8ce6ff;box-shadow:inset 0 -2px #61dfff}
+.app-content .cyber-panel,.app-content .metallic-bezel__inner,.academy :is(article,.course,aside,.celebrate,.brief),.catalog button.assignment:not(:disabled){
+ background:linear-gradient(126deg,#122e49,#0b1b32 80%);border:1px solid #265172;box-shadow:inset 0 1px #81cbf51a,0 6px 14px #0002}
+.app-content .metallic-bezel{background:#10273c}
+.app-content .cyber-btn:not(.cyber-btn--primary):not(:hover),.academy .tools button:not(.primary):not(:hover){
+ background:#102843;color:#caecff;border-color:#345c80}
+.academy :is(h1,h2,h3),.mast .wordmark{font-family:var(--font-ui);font-weight:650;letter-spacing:-.02em}
+.academy .catalog button.assignment:not(:disabled){border-left:3px solid #58d3ff;color:#b2cde6}
+.catalog .assignment:not(:disabled) h3{color:#f1f8ff}
+.catalog .assignment:not(:disabled) small{color:#87e6ff}
+.catalog .assignment:not(:disabled) strong{color:#ffd197}
+.catalog button.assignment:disabled{background:#0e1c30;border:1px solid #1a334d}
+.academy .catalog button.assignment:hover:enabled{border-color:#7deaff}
+.academy .lab .scrollBoard{border:1px solid #357097;border-radius:8px}
+.lab .controls{background:#0c1d32;border:1px solid #214361;padding:12px;border-radius:8px}
+.lab .truth tr.current{background:#164266}
+.academy progress{accent-color:#65d6ff;width:min(200px,40vw);height:9px}
+@media(max-width:680px){.mix{display:grid;grid-template-columns:repeat(2,1fr)}.mix span{justify-content:center}.mix button{padding:8px 5px}}
+.academy .lectureVoice{padding:10px 14px;margin:10px 0;background:#0c1d32;border:1px solid #265172;border-radius:7px;gap:8px}
+.lectureVoice label{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--cyan-bright)}
+.academy .lectureVoice button{font-size:.83rem;padding:8px 10px}
+.lectureVoice input{accent-color:var(--cyan);width:110px}
