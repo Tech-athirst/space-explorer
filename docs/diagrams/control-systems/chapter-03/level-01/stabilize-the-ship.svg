@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" role="img">
+<title>03 / 01   Stabilize the Ship</title>
+<rect width="960" height="390" fill="#12262d"/>
+<g font-family="monospace" fill="#fff4dc" font-size="21">
+<text x="38" y="57" fill="#fac47a" font-size="26">03 / 01   Stabilize the Ship</text>
+<g transform="translate(38 86)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">01</text>
+<text x="69" y="34">Level target → proportional correction → tilt sensor ↺</text>
+</g>
+<g transform="translate(38 152)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">02</text>
+<text x="69" y="34">Feedback sign · Positive / Negative · start Positive</text>
+</g>
+<g transform="translate(38 218)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">03</text>
+<text x="69" y="34">Proportional gain · 0.1 to 1.5 · start 0.2</text>
+</g>
+<g transform="translate(38 284)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">04</text>
+<text x="69" y="34">θ[n+1] = (1−K)θ[n] with negative feedback</text>
+</g>
+</g></svg>

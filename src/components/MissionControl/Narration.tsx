@@ -3,21 +3,22 @@ import {useContext,useLayoutEffect,useRef,useState} from 'react'
 import {applyDialogueSettings,DialogueContext,type DialogueSettings} from '../../audio/dialogue'
 
 export type Line={speaker:Actor,clip:string,text:string,smiling?:boolean}
-type Sequence={clips:(string|Line)[]}
+type Sequence={advance?:(index:number)=>void,finish?:()=>void,clips:(string|Line)[]}
 const name=(item:string|Line)=>typeof item==='string'?item:item.clip
 
 // One transport owns the whole exchange. A new script unmounts the old player.
-export function Narration({clips}:Sequence){
+export function Narration({clips,advance,finish}:Sequence){
   const context=useContext(DialogueContext)
   if(!context||context.suspended)return null
-  return <Player key={clips.map(name).join('/')} clips={clips} {...context}/>
+  return <Player key={clips.map(name).join('/')} clips={clips} advance={advance} finish={finish} {...context}/>
 }
 
-function Player({clips,settings,update}:Sequence&DialogueSettings){
+function Player({clips,settings,update,advance,finish}:Sequence&DialogueSettings){
   const player=useRef<HTMLAudioElement>(null)
   const [playing,setPlaying]=useState(false)
   const [failed,setFailed]=useState('')
-  const [index,setIndex]=useState(0)
+  const [index,select]=useState(0)
+  function setIndex(i:number){select(i);advance?.(i)}
   const item=clips[index]
   const line=typeof item==='string'?undefined:item
   const clip=name(item)
@@ -69,6 +70,7 @@ function Player({clips,settings,update}:Sequence&DialogueSettings){
       onEnded={()=>{
         setPlaying(false)
         if(index+1<clips.length)setIndex(index+1)
+        else finish?.()
       }}/>
     {line&&<span>{index+1} / {clips.length}</span>}
     <button onClick={()=>{

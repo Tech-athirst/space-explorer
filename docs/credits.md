@@ -25,3 +25,5 @@ Narration uses Michael Hansen / Rhasspy’s [LibriTTS high Piper model](https://
 ## Chapter illustrations
 
 The nine original Space Explorer covers in `public/artforms/chapter-covers/` were generated with OpenAI image generation for the subject maps and encoded locally as WebP.
+
+The 16 subject prologue lines, nine opening questions and 192 mission lines in `public/audio/dialogues/` use the same offline LibriTTS Piper model and corpus credits above. Cast and speaker assignments are in `src/subjects/prologues.ts`. These synthetic performances use original project scripts.

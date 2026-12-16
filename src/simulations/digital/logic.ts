@@ -3,7 +3,8 @@ import { driver, sourcePort } from './wires.ts'
 export { gates,arity,type Part,type Gate } from './components.ts'
 
 export type Spec = {
-  inputs:string[], outputs:string[], palette:Gate[], target:(a:number,b:number,c:number)=>number[]
+  inputs:string[], outputs:string[], palette:Gate[], target:(...bits:number[])=>number[]
+  reference?:Part[]
   limit?:number
 }
 export function terminals(spec:Spec):Part[] {
@@ -16,7 +17,7 @@ export function terminals(spec:Spec):Part[] {
 export function vectors(spec:Spec) {
   return Array.from({length:2**spec.inputs.length},(_,i)=>{
     const bits=spec.inputs.map((_,j)=>(i>>(spec.inputs.length-j-1))&1)
-    return {bits,expected:spec.target(bits[0],bits[1],bits[2])}
+    return {bits,expected:spec.target(...bits)}
   })
 }
 
@@ -88,6 +89,23 @@ export function verify(parts:Part[],spec:Spec){
     const bad=row.expected.findIndex((v,i)=>v!==actual[i])
     return {...row,actual,error,bad}
   })
+  if(spec.reference){
+    // Sample repeat, transition and hold cases from reset, including counter wrap.
+    const cases=vectors(spec)
+    transitions: for(const first of cases)for(const second of cases){
+      let memory:Memory={},reference:Memory={}
+      for(const [step,{bits}] of [first,second,first,first,second,second].entries()){
+        const result=simulate(parts,spec,bits,memory,true)
+        const oracle=simulate(spec.reference,spec,bits,reference,true)
+        const bad=oracle.actual.findIndex((v,i)=>v!==result.actual[i])
+        if(result.error||bad!==-1){
+          rows.push({bits,actual:result.actual,expected:oracle.actual,bad,error:result.error||'After '+step+' clock edges with words '+first.bits.join('')+' and '+second.bits.join('')+', check stored state.'})
+          break transitions
+        }
+        memory=result.next;reference=oracle.next
+      }
+    }
+  }
   const failed=rows.find(r=>r.error||r.bad>=0)
   return {rows,failed}
 }

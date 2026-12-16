@@ -38,8 +38,8 @@ Cloudflare documents the [React build settings](https://developers.cloudflare.co
 - Pages provides [SPA fallback](https://developers.cloudflare.com/pages/configuration/serving-pages/) when the build has no root `404.html`. Keep that default. No `_redirects` rule is needed.
 - React chooses screens from state and saved progress. A nested URL reloads the application shell. There is no path-to-lesson mapping or shareable lesson URL.
 - Serve at the site root. The Vite entry assets use `/assets/`. Images and recordings use `/artforms/` and `/audio/`. These stay valid under nested paths. A subdirectory deployment would require a separate base-path review.
-- The [Free plan limits](https://developers.cloudflare.com/pages/platform/limits/) include 20,000 files and 25 MiB per file. The verified build had 171 files totaling 11,399,528 bytes. Its largest file was `audio/music/story.ogg` at 889,997 bytes.
-- The production media set has 17 WebP images, one SVG icon and 150 Ogg Opus recordings. The opening uses illustrations and browser animation. There are no video files. Verify Opus playback on the target browsers, especially older mobile browsers. Autoplay blocking may require the existing sound control.
+- The [Free plan limits](https://developers.cloudflare.com/pages/platform/limits/) include 20,000 files and 25 MiB per file. Check the build with `find dist -type f | wc -l` and `find dist -type f -size +25M`. Verify that the generated solver worker and all lazy chunks are included.
+- The production media set has 17 WebP images, one SVG icon and 367 Ogg Opus recordings. The opening uses illustrations and browser animation. There are no video files. Verify Opus playback on the target browsers, especially older mobile browsers. Autoplay blocking may require the existing sound control.
 
 ## Progress and release checks
 

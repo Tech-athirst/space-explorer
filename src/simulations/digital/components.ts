@@ -20,6 +20,8 @@ const clocked=(inputs:string,outputs:string,description:string,edge:Device['edge
   ({inputs:inputs.split(' '),outputs:outputs.split(' '),description,edge})
 
 export const devices={
+  HS:chip('A B','D Bo','Half subtractor • difference and borrow',([a,b])=>[a^b,Number(a<b)]),
+  FS:chip('A B Bi','D Bo','Full subtractor • difference and borrow out',([a,b,c])=>[a^b^c,Number(a<b+c)]),
   HA:chip('A B','S C','Half adder • sum and carry',([a,b])=>pair(a+b)),
   FA:chip('A B Ci','S Co','Full adder • sum and carry out',([a,b,c])=>pair(a+b+c)),
   MUX:chip('D0 D1 S','Y','Select D0 when S is 0, D1 when S is 1',([a,b,s])=>[s?b:a]),

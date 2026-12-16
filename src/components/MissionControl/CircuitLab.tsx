@@ -25,8 +25,8 @@ export function TruthTable({lesson,report,active}:{lesson:Spec,report?:ReturnTyp
     </tr>)}</tbody></table>
 }
 
-export function CircuitLab({lesson,draft,save,restart,pass,replay,free=false}:{
-  lesson:Spec & {id?:string,hints:string[]},draft:Draft,save:(d:Draft)=>void,restart:()=>void,pass?:()=>void,replay?:()=>void,free?:boolean
+export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,free=false}:{
+  lesson:Spec & {id?:string,hints:string[]},draft:Draft,save:(d:Draft)=>void,restart:()=>void,pass?:()=>void,replay?:()=>void,free?:boolean,onHint?:()=>void,onFail?:()=>void
 }){
   const {parts,bits}=draft
   const sim=useSimulation(draft,lesson,free)
@@ -110,6 +110,7 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,free=false}:{
   function run(){
     const result=verify(parts,lesson)
     if(!result.failed){sfx.playBoot();pass?.();return}
+    onFail?.()
     save({parts,bits:result.failed.bits})
     test(true)
     hint(Math.max(1,hints))
@@ -125,7 +126,7 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,free=false}:{
     edit(parts.filter(q=>q.id!==id).map(q=>({...q,sources:q.sources.map(s=>driver(s)===id?'':s)})))
   }
   return <section className={sim.paused?'lab pausedLab':'lab'}>
-    {!free&&hints>0&&<div className="tools">
+    {!free&&lesson.id&&hints>0&&<div className="tools">
       <label>Listen to <select value={spokenHint} onChange={e=>selectHint(Number(e.target.value))}>
         <option value={0}>Lab instructions</option>
         {lesson.hints.slice(0,hints).map((h,i)=><option key={h} value={i+1}>Hint {i+1}</option>)}
@@ -178,8 +179,8 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,free=false}:{
             return <div key={p.id} className={'part '+(wrong===p.id?'bad':'')} style={{left:p.x,top:p.y,height:height(p)}} title={library[p.kind].description}
               onPointerDown={e=>start(e,p)} onPointerMove={e=>dragPart(e,p)}
               onPointerCancel={()=>{drag.current=undefined;move(undefined)}} onPointerUp={e=>dragPart(e,p,true)}>
-              {p.sources.map((_,i)=>wiring.socket(p,i,free&&p.kind!=='led'?library[p.kind].inputs[i]:undefined))}
-              {library[p.kind].outputs.map((label,i)=>wiring.socket(p,-1-i,free&&p.kind!=='switch'?label:undefined))}
+              {p.sources.map((_,i)=>wiring.socket(p,i,(free||!lesson.id)&&p.kind!=='led'?library[p.kind].inputs[i]:undefined))}
+              {library[p.kind].outputs.map((label,i)=>wiring.socket(p,-1-i,(free||!lesson.id)&&p.kind!=='switch'?label:undefined))}
               {p.kind==='switch'?<button className="switch" aria-label={'Toggle '+p.id} aria-pressed={!!bits[lesson.inputs.indexOf(p.id)]}
                 onClick={()=>{sfx.playClick();save({parts,bits:bits.map((b,i)=>lesson.inputs[i]===p.id?1-b:b)})}}>
                 <span className="rail"><span>0</span><span>1</span></span>
@@ -206,9 +207,9 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,free=false}:{
     </div>
     <div className="tools">
       {!free&&<><button className="primary" disabled={sim.paused} onClick={run}>Run all tests</button>
-      <button disabled={hints===lesson.hints.length} onClick={()=>hint(hints+1)}>Hint {hints}/{lesson.hints.length}</button></>}
+      <button disabled={hints===lesson.hints.length} onClick={()=>{onHint?.();hint(hints+1)}}>Hint {hints}/{lesson.hints.length}</button></>}
       <button onClick={()=>{restart();sim.reset();wiring.cancel();hint(0);test(false)}}>{free?'Clear workspace':'Reset / Restart Mission'}</button>
-      {!free&&<button onClick={replay}>Replay Story</button>}
+      {!free&&replay&&<button onClick={replay}>Replay Story</button>}
     </div>
   </section>
 }

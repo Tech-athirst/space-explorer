@@ -10,16 +10,17 @@ The browser stores the profile, XP, completion IDs and award history in localSto
 
 | Subject | Academy | Construction | Expedition | Available XP |
 | --- | ---: | ---: | ---: | ---: |
-| Digital Electronics | 550 | 550 | 300 | 1,400 |
-| Analog Electronics | 100 | 150 | 200 | 450 |
-| Control Systems | 100 | 150 | 200 | 450 |
-| Network Theory | 100 | 150 | 200 | 450 |
+| Digital Electronics | 1,350 | 1,750 | 1,900 | 5,000 |
+| Analog Electronics | 900 | 1,350 | 1,800 | 4,050 |
+| Control Systems | 900 | 1,350 | 1,800 | 4,050 |
+| Network Theory | 900 | 1,350 | 1,800 | 4,050 |
 
-The table lists award rules for a fresh save, never student results. The available total is **2,750 XP**.
+The table lists award rules for a fresh save, never student results. The available total is **17,150 XP**.
 
 - A digital lab awards its configured XP on the first passing submission. [Lab requirements](subjects-and-levels.md) list the individual amounts. The chapter’s Level 1 counts as complete when all its labs pass. Partial digital progress can earn XP before that level counts.
 - A field challenge awards XP the first time its model accepts the saved circuit or settings. Demonstrations and replays earn no additional points.
-- Completion is the rounded percentage of passed playable levels in the current selection. The denominator is 12 overall, three per subject or one per chapter. Locked previews do not count.
+- Completion is the rounded percentage of passed playable levels in the current selection. The denominator is 108 overall, 27 per subject or nine per chapter.
+- Each Level 2–9 mission awards 100, 150 or 200 XP on its first pass in Chapters 1, 2 or 3 respectively. A passing design and knowledge check are required. Grades start at 100 per attempt, with deductions of 5 per failed submission and 3 per requested hint down to 65. A better grade replaces the earlier mark without changing XP.
 - The overall heading reads the saved XP counter. Subject and chapter totals use recorded completions. Legacy analog and control awards are carried into the corresponding bars and their maximums, without granting new level completions. Older totals with no matching breakdown can differ from the bar total. The screen reports the difference.
 - The trend uses recorded award times and cumulative XP. It needs two entries and does not reconstruct missing history.
 

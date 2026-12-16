@@ -15,12 +15,12 @@ export function Campaigns({progress,enter}:{progress:Progress,enter:(s:Subject)=
     <h1>Choose a subject</h1><div className="programs subjectGrid">
       {subjects.map((subject,i)=>{
         const digital=subject==='digital'
-        const passed=chapterScores(progress.completed,progress.academy).filter(r=>r.subject===subject&&r.passed).length
+        const passed=chapterScores(progress.completed,progress.academy).filter(r=>r.subject===subject).reduce((sum,r)=>sum+r.passed,0)
         return <article key={subject}>
           <Environment subject={subject} c={0}/>
           <strong>Path 0{i+1} / Three chapters</strong>
           <h2>{titles[subject]}</h2><p>{digital?'Learn digital logic through ten practical labs.':stories[subject]}</p>
-          <button className="primary" onClick={()=>enter(subject)}>{digital?'Enter classroom':'Open '+titles[subject]} · {passed}/3</button>
+          <button className="primary" onClick={()=>enter(subject)}>{digital?'Enter classroom':'Open '+titles[subject]} · {passed}/27</button>
         </article>
       })}
     </div></main>
