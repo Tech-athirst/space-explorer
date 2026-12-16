@@ -31,3 +31,20 @@
 .modelPath{display:flex;gap:1.7rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}
 .modelPath span{background:#10262d;border-radius:5px;padding:.65rem .8rem;color:#9fdfce;position:relative}
 .modelPath span+span::before{content:'→';position:absolute;left:-1.35rem;color:#fac47a}
+.drawing{margin:1rem 0;min-width:0}
+.drawer{display:flex;gap:.38rem;flex-wrap:wrap;align-items:center;margin:.4rem 0}
+.drawer strong{width:8rem}
+.academy .drawer button{font-size:.9rem;padding:.4rem .7rem;cursor:grab}
+.draftGrid{display:block;width:100%;background:#081b24;touch-action:none;user-select:none;border-radius:8px;cursor:move;overscroll-behavior:contain}
+.draftGrid text{fill:#f3e8cf;font:15px system-ui;paint-order:stroke;stroke:#081b24;stroke-width:3px}
+.draftGrid .lead{color:#68d2bc;fill:none;cursor:crosshair}
+.draftGrid .lead:hover{color:#ff9b7b}
+.socketDot,.partTile{cursor:pointer}
+.socketDot:hover circle:last-of-type{fill:#ffbc72}
+.partTile{color:#f7ddae;cursor:grab}
+.draftGrid .socketDot text{font-size:13px}
+.academy .drawing .tools{margin:.85rem 0}
+@media(max-width:720px){.draftGrid{height:390px}.drawer strong{width:100%}}
+.qualification{margin:1.3rem auto;max-width:1320px}
+.qualification fieldset{border:0;padding:0;margin:0;min-width:0}
+.qualification [role=status]{color:#ffd49a}

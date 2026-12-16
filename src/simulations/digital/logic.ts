@@ -89,20 +89,26 @@ export function verify(parts:Part[],spec:Spec){
     const bad=row.expected.findIndex((v,i)=>v!==actual[i])
     return {...row,actual,error,bad}
   })
-  if(spec.reference){
-    // Sample repeat, transition and hold cases from reset, including counter wrap.
-    const cases=vectors(spec)
-    transitions: for(const first of cases)for(const second of cases){
-      let memory:Memory={},reference:Memory={}
-      for(const [step,{bits}] of [first,second,first,first,second,second].entries()){
-        const result=simulate(parts,spec,bits,memory,true)
-        const oracle=simulate(spec.reference,spec,bits,reference,true)
-        const bad=oracle.actual.findIndex((v,i)=>v!==result.actual[i])
-        if(result.error||bad!==-1){
-          rows.push({bits,actual:result.actual,expected:oracle.actual,bad,error:result.error||'After '+step+' clock edges with words '+first.bits.join('')+' and '+second.bits.join('')+', check stored state.'})
-          break transitions
+  if(spec.reference&&!rows.some(r=>r.error||r.bad>=0)){
+    // Explore the product automaton, merging histories only if both memories match.
+    const queue:[Memory,Memory,string[]][]=[[{},{},[]]]
+    const visited=new Set<string>()
+    search: for(const [state,oracle,history] of queue){
+      for(const {bits} of rows){
+        const result=simulate(parts,spec,bits,state,true)
+        const target=simulate(spec.reference,spec,bits,oracle,true)
+        const bad=target.actual.findIndex((v,j)=>v!==result.actual[j])
+        const key=JSON.stringify([result.next,target.next])
+        if(result.error||bad>=0||visited.size>=512){
+          const problem=visited.size>=512?'Over 512 paired states. Simplify the stored history.':
+            'After '+(history.join(' → ')||'reset')+', apply '+bits.join('')+' before the next edge. Check '+spec.outputs[bad]+'.'
+          rows.push({bits,actual:result.actual,expected:target.actual,bad,error:result.error||problem})
+          break search
         }
-        memory=result.next;reference=oracle.next
+        if(!visited.has(key)){
+          visited.add(key)
+          queue.push([result.next,target.next,[...history,bits.join('')]])
+        }
       }
     }
   }

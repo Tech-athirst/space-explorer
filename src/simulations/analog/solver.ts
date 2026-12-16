@@ -6,6 +6,8 @@ export const catalog={
  Pulse:['Pulse source','+ −','High V',5,'Hz',50,'Low V',0],
  I:['Current source','+ −','A',.001],R:['Resistor','+ −','Ω',1000],
  C:['Capacitor','+ −','F',.000001],L:['Inductor','+ −','H',.01],
+ LED:['LED','A K','Forward V',1.9,'Slope Ω',12,'Reverse Ω',1e8],
+ VR:['Variable resistor','+ −','Maximum Ω',10000,'Position (0–1)',.5],
  D:['Diode','A K','Forward V',.7,'Slope Ω',5,'Reverse Ω',1e8],
  Z:['Zener','A K','Forward V',.7,'Slope Ω',5,'Breakdown V',5.1],
  NPN:['NPN','C E B','β',100,'Knee V',.7,'Saturation V',.2],
@@ -14,17 +16,17 @@ export const catalog={
  PMOS:['PMOS','D S G','Threshold V',1,'k (A/V²)',.002,'λ (1/V)',.01]
 } as const
 export type Kind=keyof typeof catalog
-export type Element={id:string,k:Kind,n:string[],p:number[]}
+export type Element={id:string,k:Kind,n:string[],p:number[],x?:number,y?:number,angle?:number,initial?:number}
 export function part(k:Kind,id:string,n:string[],...values:number[]):Element{
   const p=catalog[k].slice(2).filter(x=>typeof x==='number').map(Number)
   return {k,id,n,p:p.map((v,i)=>values[i]??v)}
 }
 export function device(e:Element,v:number,g:number){
   const [a,b,c]=e.p
-  if(e.k==='D'||e.k==='Z'){
+  if(e.k==='D'||e.k==='LED'||e.k==='Z'){
     if(v>a)return {i:(v-a)/b,base:0,state:'Forward'}
     if(e.k==='Z'&&v< -c)return {i:(v+c)/b,base:0,state:'Breakdown'}
-    return {i:v/(e.k==='D'?c:1e9),base:0,state:'Blocking'}
+    return {i:v/(e.k==='Z'?1e9:c),base:0,state:'Blocking'}
   }
   const sign=e.k==='PNP'||e.k==='PMOS'?-1:1
   const x=sign*v,u=sign*g
@@ -66,21 +68,23 @@ export function analyze(parts:Element[],t=0,dt=0,prev?:Frame):Frame{
   const dim=names.length+vs.length
   const pins=parts.map(e=>{
     if(!Object.hasOwn(catalog,e.k)||e.n.length!==catalog[e.k][1].split(' ').length||e.n.some(n=>!/^\w{1,12}$/.test(n))||e.n[0]===e.n[1])throw Error(e.id+' needs valid nodes and two distinct endpoints.')
+    if(e.initial!==undefined&&!Number.isFinite(e.initial))throw Error('Invalid initial energy setting.')
     if(e.p.length!==part(e.k,'',[]).p.length||e.p.some((v,i)=>!Number.isFinite(v)||Math.abs(v)>1e12||
-      (e.k==='AC'||e.k==='Pulse'?i===1&&v<=0:voltage(e.k)||e.k==='I'?false:i===2&&e.k.endsWith('MOS')?v<0:v<=0)))throw Error('Check component values on '+e.id)
+      (e.k==='VR'&&i===1?v<0||v>1:e.k==='AC'||e.k==='Pulse'?i===1&&v<=0:voltage(e.k)||e.k==='I'?false:i===2&&e.k.endsWith('MOS')?v<0:v<=0)))throw Error('Check component values on '+e.id)
     return e.n.map(n=>names.indexOf(n))
   })
   if(new Set(parts.map(e=>e.id)).size!==parts.length)throw Error('Duplicate component identifier.')
-  const nonlinear=parts.some(e=>catalog[e.k][1].length>3||e.k==='D'||e.k==='Z')
+  const nonlinear=parts.some(e=>catalog[e.k][1].length>3||e.k==='D'||e.k==='LED'||e.k==='Z')
   const val=(x:number[],j:number)=>j>=0?x[j]:0
-  let guess=[...names.map(n=>prev?.nodes[n]??0),...vs.map(e=>prev?.amps[e.id]??0)]
+  let guess=[...names.map(n=>prev?.nodes[n]??0),...vs.map(e=>prev?.amps[e.id]??e.initial??0)]
   function branch(e:Element,v:number,g:number){
     const [a]=e.p,old=(prev?.nodes[e.n[0]]??0)-(prev?.nodes[e.n[1]]??0)
     let i=0
     if(e.k==='R')i=v/a
+    else if(e.k==='VR')i=v/Math.max(.001,a*e.p[1])
     else if(e.k==='I')i=a
-    else if(e.k==='C')i=dt?a*(v-old)/dt:0
-    else if(e.k==='L')i=dt?(prev?.amps[e.id]??0)+v*dt/a:v/1e-6
+    else if(e.k==='C')i=dt?a*(v-(prev?old:e.initial??0))/dt:0
+    else if(e.k==='L')i=dt?(prev?.amps[e.id]??e.initial??0)+v*dt/a:v/1e-6
     else return device(e,v,g)
     return {i,base:0,state:''}
   }

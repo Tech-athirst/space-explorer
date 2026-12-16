@@ -38,6 +38,7 @@ export const devices={
   TFF:clocked('T','Q','T flip-flop • toggle when T is HIGH',([t],[q])=>[q^t]),
   JK:clocked('J K','Q','JK flip-flop • set, clear, hold at 00, toggle at 11',([j,k],[q])=>[q?1-k:j]),
   REG:clocked('D0 D1 EN','Q0 Q1','Two-bit register • load when EN is HIGH',([a,b,en],old)=>en?[a,b]:old),
+  RIPPLE:clocked('EN','Q0 Q1','Ripple divider • second stage toggles on a falling low bit, sampled after settling',([en],[a,b])=>{const low=a^en;return [low,b^(a& (1-low))]}),
   COUNT:clocked('EN','Q0 Q1','Two-bit binary counter • increments modulo four when enabled',([en],[a,b])=>pair(a+2*b+en))
 }
 export type Gate=keyof typeof gates | keyof typeof devices

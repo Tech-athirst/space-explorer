@@ -1,3 +1,4 @@
+import Blocks from './Blocks'
 import {useMemo,useState} from 'react'
 import {initial,response,type Settings} from '../../simulations/control-systems/transfer'
 import {pretty} from '../../subjects/missions/model'
@@ -5,6 +6,13 @@ import {Plot,Storage} from './Shared'
 const presets={Servo:initial,Integrator:{...initial,num:'1',den:'s',closed:true},Resonance:{...initial,num:'16',den:'s^2 + 0.8s + 16'}}
 const format=(roots:number[][])=>roots.map(([x,y])=>pretty(x)+(Math.abs(y)>1e-7?(y>0?' + ':' − ')+pretty(Math.abs(y))+'j':'')).join(', ')||'none'
 export default function Control(){
+  const [graph,toggle]=useState(true)
+  return <>
+    <div className="tools"><button aria-pressed={graph} onClick={()=>toggle(true)}>Block diagram</button><button aria-pressed={!graph} onClick={()=>toggle(false)}>Transfer function editor</button></div>
+    <div hidden={!graph}><Blocks/></div><div hidden={graph}><TransferEditor/></div>
+  </>
+}
+function TransferEditor(){
   const [draft,set]=useState(initial)
   const [held,hold]=useState<Settings>()
   const model=held??draft

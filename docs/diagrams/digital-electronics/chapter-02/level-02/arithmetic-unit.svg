@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1314" viewBox="0 0 960 1314" role="img">
 <title>02 / 02   Arithmetic unit</title>
-<rect width="960" height="720" fill="#12262d"/>
+<rect width="960" height="1314" fill="#12262d"/>
 <g font-family="monospace" fill="#fff4dc" font-size="21">
 <text x="38" y="57" fill="#fac47a" font-size="26">02 / 02   Arithmetic unit</text>
 <g transform="translate(38 86)">
@@ -47,5 +47,50 @@
 <rect width="884" height="52" rx="7" fill="#203e47"/>
 <text x="18" y="34" fill="#86dbcb">09</text>
 <text x="69" y="34">BIT=A⊕B, FLAG=S ? ¬A·B : A·B</text>
+</g>
+<g transform="translate(38 680)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">10</text>
+<text x="69" y="34">Clocked build · Registered ALU</text>
+</g>
+<g transform="translate(38 746)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">11</text>
+<text x="69" y="34">Inputs · A, B, S, E</text>
+</g>
+<g transform="translate(38 812)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">12</text>
+<text x="69" y="34">A, B → G1 [HA]</text>
+</g>
+<g transform="translate(38 878)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">13</text>
+<text x="69" y="34">A, B → G2 [HS]</text>
+</g>
+<g transform="translate(38 944)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">14</text>
+<text x="69" y="34">G1:1, G2:1, S → G3 [MUX]</text>
+</g>
+<g transform="translate(38 1010)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">15</text>
+<text x="69" y="34">G1, G3, E → G4 [REG]</text>
+</g>
+<g transform="translate(38 1076)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">16</text>
+<text x="69" y="34">G4 → LED BIT</text>
+</g>
+<g transform="translate(38 1142)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">17</text>
+<text x="69" y="34">G4:1 → LED FLAG</text>
+</g>
+<g transform="translate(38 1208)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">18</text>
+<text x="69" y="34">BIT⁺=A⊕B, FLAG⁺=S ? ¬A·B : A·B when E</text>
 </g>
 </g></svg>

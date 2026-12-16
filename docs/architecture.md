@@ -23,3 +23,7 @@
 Storytime uses the shared dialogue transport and per-subject seen flags. On a subject map, Open Free Lab selects the digital editor or a lazy field laboratory. Electrical edits debounce a worker request and discard the worker on cleanup. Control uses a bounded response calculation memoized by the active settings. Each free lab has one manual save key prefixed with `academy-workbench-`. These are independent of the XP record.
 
 The mission view selects either a reference netlist for the existing editor or a parameter model with a calibration fault. Passing records a best mark. The diagram generator imports these same definitions. See [simulations](simulations.md) for numerical limits.
+
+## Visual laboratories
+
+The [advanced lab report](advanced-labs.md) covers the visual editors. `components/Labs/Canvas.tsx` shares gestures and geometry. Electrical nets and directed control signals use distinct connection models. Electrical, block and qualification workers run independently of React and terminate on cleanup. The flight verifier uses the existing digital snapshot engine.

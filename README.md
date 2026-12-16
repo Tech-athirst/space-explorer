@@ -24,6 +24,8 @@ Build a docking interlock, repair a power supply and stabilize a spacecraft. Spa
 | ![Connected gates driving independent clearance and fault outputs](docs/artforms/screenshots/digital-docking.webp) | ![Professor Vega explains a closed circuit with an adjustable resistor](docs/artforms/screenshots/analog-lamp.webp) |
 
 - Connect switches, gates and LEDs, then verify every row of a truth table.
+- Qualify 18 clocked designs, from registered arithmetic and data conversion to an overlapping detector, pipeline and flight controller.
+- Drag, wire and probe electrical parts or assemble multi-input feedback diagrams. See the [advanced laboratory report](docs/advanced-labs.md).
 - Explore sequential logic in Free Lab with a pannable grid, adjustable clock and single stepping.
 - Compare waveforms, test feedback and measure voltage, current and power in guided simulations.
 - Listen to local dialogue and explanations with pause, replay and volume controls.
