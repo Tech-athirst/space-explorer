@@ -1,5 +1,6 @@
 import type { GameSettings, HudColorProfile } from '../../types/game';
-import { sfx } from '../../utils/audio';
+import { Mixer } from '../Opening'
+import { sfx } from '../../audio/effects';
 import { MetallicConsole } from '../HUD/MetallicConsole';
 import { SciFiFrame } from '../HUD/SciFiFrame';
 
@@ -12,21 +13,21 @@ interface SettingsScreenProps {
 const HUD_PROFILES: Array<{ id: HudColorProfile; label: string; color: string; desc: string }> = [
   {
     id: 'cyber-cyan',
-    label: 'CYBER CYAN + PHOSPHOR',
-    color: '#00e5ff',
-    desc: 'Default deep-navy & electric turquoise bridge OS profile.',
+    label: 'Sea glass',
+    color: '#95c9c4',
+    desc: 'Cool blue-green instrument markings.',
   },
   {
     id: 'phosphor-green',
-    label: 'RETRO PHOSPHOR GREEN',
-    color: '#39ff14',
-    desc: 'Classic monochrome terminal phosphor vector styling.',
+    label: 'Sage',
+    color: '#a1cda6',
+    desc: 'A softer green for long sessions.',
   },
   {
     id: 'amber-tactical',
-    label: 'AMBER TACTICAL ALERT',
-    color: '#ffbe0b',
-    desc: 'High-contrast amber command telemetry profile.',
+    label: 'Brass',
+    color: '#e2b376',
+    desc: 'Warm amber instrument markings.',
   },
 ];
 
@@ -48,24 +49,32 @@ export function SettingsScreen({
         gap: '18px',
       }}
     >
-      <MetallicConsole label="SHIP OS CONFIGURATION" subLabel="AUDIO // DISPLAY // MEMORY">
+      <SciFiFrame title="Graphics quality">
+        <div className="tools">
+          {(['High Quality','Balanced','Performance'] as const).map(quality=>
+            <button key={quality} aria-pressed={quality===settings.quality}
+              className={'cyber-btn '+(quality===settings.quality?'cyber-btn--primary':'')}
+              onClick={()=>onUpdateSettings({quality})}>{quality}</button>)}
+        </div>
+      </SciFiFrame>
+      <MetallicConsole label="Settings" subLabel="">
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
             gap: '18px',
           }}
         >
           {/* Audio Synthesizer Settings */}
-          <SciFiFrame title="WEB AUDIO SYNTHESIZER" tag="SFX ENGINE" accent="cyan">
+          <SciFiFrame title="Sound" tag="" accent="cyan">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div className="font-display" style={{ fontSize: '0.88rem', color: '#ffffff' }}>
-                    UI & TELEMETRY SFX
+                    Master audio
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Synthesized tactile clicks, scans, and alert tones.
+                    Mute all channels together.
                   </div>
                 </div>
                 <button
@@ -76,7 +85,6 @@ export function SettingsScreen({
                     const next = !settings.audioEnabled;
                     onUpdateSettings({ audioEnabled: next });
                     if (next) {
-                      sfx.configure(true, settings.sfxVolume);
                       sfx.playConfirm();
                     }
                   }}
@@ -85,10 +93,11 @@ export function SettingsScreen({
                 </button>
               </div>
 
+              <Mixer settings={settings} update={onUpdateSettings} compact/>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                    MASTER SFX GAIN
+                    MASTER VOLUME
                   </span>
                   <span className="font-mono" style={{ fontSize: '0.8rem', color: 'var(--cyan-bright)' }}>
                     {Math.round(settings.sfxVolume * 100)}%
@@ -102,7 +111,6 @@ export function SettingsScreen({
                   onChange={(e) => {
                     const vol = Number(e.target.value) / 100;
                     onUpdateSettings({ sfxVolume: vol });
-                    sfx.configure(settings.audioEnabled, vol);
                   }}
                   style={{ accentColor: 'var(--cyan)', cursor: 'pointer' }}
                 />
@@ -138,12 +146,12 @@ export function SettingsScreen({
           </SciFiFrame>
 
           {/* Holographic Visual Settings */}
-          <SciFiFrame title="HOLOGRAPHIC INTERFACE" tag="RENDERER" accent="green">
+          <SciFiFrame title="Display" tag="" accent="green">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div className="font-display" style={{ fontSize: '0.88rem', color: '#ffffff' }}>
-                    CRT SCANLINE OVERLAY
+                    Instrument scanlines
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Retro-futuristic horizontal raster lines and vignette.
@@ -165,10 +173,10 @@ export function SettingsScreen({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div className="font-display" style={{ fontSize: '0.88rem', color: '#ffffff' }}>
-                    STARFIELD & HUD ANIMATIONS
+                    Animation
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Toggle drifting stars, radar sweep, and floating ship motion.
+                    Camera movement, dialogue, characters and instruments.
                   </div>
                 </div>
                 <button
@@ -187,10 +195,10 @@ export function SettingsScreen({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div className="font-display" style={{ fontSize: '0.88rem', color: '#ffffff' }}>
-                    NEON GLOW INTENSITY
+                    Button emphasis
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Boost border luminance across tactical frames.
+                    Highlight primary controls on the bridge.
                   </div>
                 </div>
                 <button
@@ -213,7 +221,7 @@ export function SettingsScreen({
 
         {/* HUD Accent Profile Selector */}
         <div style={{ marginTop: '18px' }}>
-          <SciFiFrame title="HUD SPECTRUM PROFILE" tag="COLOR MATRIX" accent="cyan">
+          <SciFiFrame title="Instrument palette" tag="" accent="cyan">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
               {HUD_PROFILES.map((profile) => {
                 const selected = settings.hudProfile === profile.id;
@@ -272,17 +280,17 @@ export function SettingsScreen({
           }}
         >
           <div className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-            LOCAL STORAGE PERSISTENCE: ACTIVE // AUTO-SAVES TELEMETRY & MISSION SELECTION
+            LOCAL STORAGE // AUTO-SAVES TELEMETRY & MISSION SELECTION
           </div>
           <button
             type="button"
             className="cyber-btn cyber-btn--amber"
             onClick={() => {
               sfx.playAlert();
-              onResetProgress();
+              if(window.confirm('Permanently reset lesson progress, XP, rewards and saved circuits? Your settings will be kept. This cannot be undone.')) onResetProgress();
             }}
           >
-            RESET SHIP MEMORY
+            RESET COURSE PROGRESS
           </button>
         </div>
       </MetallicConsole>

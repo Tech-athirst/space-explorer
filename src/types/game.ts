@@ -1,4 +1,4 @@
-export type ScreenId = 'menu' | 'dashboard' | 'navigation' | 'missions' | 'settings';
+export type ScreenId = 'campaigns' | 'menu' | 'dashboard' | 'navigation' | 'rankings' | 'analog' | 'control' | 'network' | 'missions' | 'settings';
 
 export type SubsystemId =
   | 'power'
@@ -65,7 +65,7 @@ export interface Mission {
   code: string;
   title: string;
   subsystem: SubsystemId;
-  difficulty: MissionDifficulty;
+  difficulty: string;
   electronicsTopic: string;
   componentsRequired: string[];
   xpReward: number;
@@ -108,7 +108,12 @@ export interface SpaceRegion {
 }
 
 export interface GameSettings {
+  quality: 'High Quality' | 'Balanced' | 'Performance';
   audioEnabled: boolean;
+  dialogueLevel:number; musicLevel:number; effectsLevel:number;
+  dialogue:boolean;
+  music:boolean;
+  effects:boolean;
   sfxVolume: number;
   scanlinesEnabled: boolean;
   glowIntensity: 'standard' | 'overdrive';

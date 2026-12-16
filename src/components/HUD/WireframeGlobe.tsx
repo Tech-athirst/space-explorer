@@ -1,7 +1,7 @@
 export function WireframeGlobe({
   size = 94,
-  color = '#39ff14',
-  secondaryColor = '#00e5ff',
+  color = '#97c7a2',
+  secondaryColor = '#91c5bd',
 }: {
   size?: number;
   color?: string;

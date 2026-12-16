@@ -1,0 +1,163 @@
+.workshop {
+  --edge:clamp(26px,5.4vw,120px);--ice:#68eeff;--grid:#233759;
+  background:#050b1d;color:#f0f7ff;font:16px var(--font-ui);overflow:clip
+}
+.workshop button,.workshop a {border:0;background:none;color:inherit;font:600 1rem var(--font-ui);padding:12px 0;text-decoration:none}
+.workshop :is(button,a):hover {color:var(--ice)}
+.workshop small,.workshop .imprint,.workshop .lensControls a {
+  font:700 clamp(11px,.9vw,16px) var(--font-mono);letter-spacing:.14em;color:var(--ice);text-transform:uppercase
+}
+.workshop p {color:#c3d4ee;line-height:1.55;font-size:clamp(16px,1.17vw,22px)}
+.nightLab {position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:max(56.28vw,86svh);overflow:hidden}
+.nightLab::before {content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,#050918e8 0%,#060d20cb 22%,#060e2466 37%,transparent 51%),
+  linear-gradient(0deg,#050b1d,transparent 21%,transparent 87%,#02081acc)}
+.labLens {position:absolute;width:100%;top:50%;right:0;transform:translateY(-50%);z-index:-2}
+.labLens img {display:block;width:100%;aspect-ratio:1672/941}
+.facesLayer {position:absolute;inset:0;width:100%;height:100%}
+.projection {position:absolute;right:0;top:calc(50800% / 941);width:calc(96200% / 1672);font-family:var(--font-mono);contain:paint}
+.panelDepth {transition:transform .35s ease-out}
+.clockTrace {animation:clockTrace .9s 2.85s linear infinite}
+@keyframes clockTrace {to{transform:translateX(-36px)}}
+.nightLab header,.lensControls {display:flex;align-items:center;padding:1.1vw var(--edge);gap:2em}
+.nightLab header {background:#02081c66;border-bottom:1px solid #a3cbff38}
+.workshop .imprint,.nightLab header button {display:flex;align-items:center;gap:10px;color:white}
+.workshop .imprint {margin-right:auto;letter-spacing:.2em}
+.workshop .imprint svg {width:36px;color:var(--ice)}
+.nightLab header button svg {width:20px;stroke:var(--ice);stroke-width:1.7;fill:none}
+.gameTitle {width:38vw;margin:auto 0 auto var(--edge);padding:3vw 0}
+.gameTitle small {display:flex;align-items:center;gap:14px}
+.gameTitle small::before {content:"";width:34px;height:2px;background:currentColor}
+.workshop h1 {margin:1.6vw 0 1.35vw;width:100%}
+.workshop h1 svg {width:100%;display:block}
+.gameTitle h2 {font:700 clamp(22px,2.05vw,42px)/1.22 var(--font-ui);letter-spacing:-.02em;max-width:17em;text-wrap:balance;margin:0}
+.gameTitle p {max-width:43ch;margin:1em 0 1.65em}
+.gameTitle nav {display:flex;gap:12px;flex-wrap:wrap}
+.gameTitle nav button,.workshop .labLink {padding:16px clamp(16px,1.55vw,32px);font-size:clamp(15px,1.14vw,21px);background:#0b2140;border:1px solid #5fbbf3;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.gameTitle nav button:first-child,.workshop .labLink {background:var(--ice);font-weight:800;color:#03142d}
+.gameTitle nav span {margin-left:16px}
+.gameTitle nav button:hover,.workshop .labLink:hover {background:white;color:#071332}
+.gameTitle .resumeCourse {color:#bdccff;margin-top:8px}
+.lensControls {gap:22px;background:#050b1d99;border-bottom:1px solid var(--grid)}
+.lensControls a {margin-right:auto}
+.lensControls button {font-size:.91rem}
+.workshop :is(button,a):focus-visible {outline:2px solid #ffca7d;outline-offset:-4px}
+
+/* Projector timing. The artwork is stationary inside the camera, so all tracks share its origin. */
+.rotor {animation:orbitCore 20s linear infinite}
+.rotor.reverse {animation:orbitCore 31s linear infinite reverse}
+.boardPiece,.die,.gateModel,.ignite {transform-box:fill-box;transform-origin:center}
+.boardPiece {animation:dockBoard 1.5s cubic-bezier(.25,.7,.24,1.12) both}
+.die {animation:seatCore 1.4s ease-out both}
+.gateModel {animation:turnGate 1.35s .42s both}
+.copper {stroke:#acffff;stroke-width:3;fill:none;stroke-dasharray:200;animation:printTrace 1s 1.3s both}
+.projectionPanels {fill:#041b41db;stroke:#71fbff;stroke-width:2;animation:panelLock .8s 1.65s both}
+.projectionPanels text {fill:#b8ffff;stroke:none}
+.ignite {fill:#20e8ff;animation:powerUp .6s 2.25s both}
+.touchPoint {transform-origin:1104px 643px;animation:contact 2.4s 2.4s infinite}
+.binaryRain {animation:driftBits 3.8s linear infinite}
+.binaryRain text:nth-child(2) {animation:driftBits 2.1s linear infinite}
+.glassGlint {animation:reflection 8s ease-in-out infinite}
+.lid {opacity:0;animation:blinkCel 6.8s 2s infinite}
+.lid path+path {fill:none;stroke:#4a2927;stroke-width:4;stroke-linecap:round}
+.miraLid {animation-duration:5.2s;animation-delay:.45s}
+@keyframes orbitCore {to{transform:rotate(360deg)}}
+@keyframes dockBoard {from{transform:translate(460px,-180px) rotate(38deg);opacity:0}75%{opacity:1}}
+@keyframes seatCore {from{transform:translateY(320px) rotate(-135deg);opacity:0}80%{transform:translateY(-10px)}}
+@keyframes turnGate {from{transform:perspective(220px) rotateY(-250deg);opacity:0}}
+@keyframes printTrace {from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes panelLock {from{opacity:0;transform:translateY(92px) skewX(-4deg)}}
+@keyframes powerUp {from{fill:#163466}55%{fill:white;transform:scale(1.25)}}
+@keyframes contact {0%,100%{opacity:0;transform:scale(.6)}40%{opacity:.9;transform:scale(1.45)}}
+@keyframes driftBits {0%,100%{opacity:0}40%{opacity:.88}to{transform:translateY(-150px)}}
+@keyframes reflection {0%,65%,90%,100%{opacity:0}75%{opacity:.7}85%{transform:translateX(10px)}}
+@keyframes blinkCel {0%,45%,48%,100%{opacity:0}46%,47%{opacity:1}}
+.experiment {padding:5vw var(--edge);background:linear-gradient(#090f26,#050c1d)}
+.experimentHeading,.patch,.scopeRow {display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.workshop :is(.experiment,.flightRoute) h2 {font:700 clamp(38px,4.5vw,88px)/1.08 var(--font-ui);letter-spacing:-.045em;margin:12px 0}
+.clockTools,.patch>div {display:flex;gap:6px}
+.experiment :is(.clockTools,.patch) button {border:1px solid #43567e;border-radius:4px;padding:11px 14px;background:#112043;font:600 15px var(--font-mono)}
+.experiment :is(.clockTools,.patch) button:hover {border-color:var(--ice)}
+.experiment .patch button[aria-pressed=true] {background:#10495c;color:white;border-color:var(--ice)}
+.experiment .operations button[aria-pressed=true] {border-color:#bb93ff;background:#3c286d}
+.patch {margin:20px 0;gap:10px}
+.patch b {color:var(--ice);margin-left:4px}
+.logicSheets {display:flex;border-block:1px solid #3b5884;background-color:#07132e;
+  background-image:linear-gradient(#3273c11c 1px,transparent 1px),linear-gradient(90deg,#3273c11c 1px,transparent 1px);background-size:24px 24px;padding:1.5vw}
+.logicSheets svg {width:50%}
+.experiment svg {font:600 16px var(--font-mono);fill:#eef5ff}
+.silicon {stroke:#9085ec;stroke-width:1.5;fill:#181d48}
+.logicSheets .digits {fill:#83ffec;font-size:34px}
+.scopePlot path {fill:none}
+.liveNet,.coldNet {fill:none;stroke:#445c86;stroke-width:2.5}
+.liveNet {stroke:#67faff;stroke-dasharray:12 4;animation:netFlow .8s linear infinite}
+@keyframes netFlow {to{stroke-dashoffset:-32}}
+.scopeRow {padding-top:40px}
+.scopeRow>div {flex:1;min-width:min(100%,330px)}
+.scopeRow h3 {font-size:clamp(24px,2.2vw,42px);margin:12px 0}
+.scopePlot {width:44%;background:#081b33;border-left:2px solid #606dd4;padding:16px}
+.flightRoute {position:relative;isolation:isolate;overflow:hidden;border-top:1px solid #43567e}
+.flightRoute .painting {position:absolute;inset:0 0 0 auto;width:72%;height:100%;z-index:-2}
+.flightRoute .camera {animation:approach 1.2s ease-out both}
+@keyframes approach {from{transform:translateX(5%) scale(1.14);opacity:.2}}
+.flightRoute::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#050c1d 28%,#050c1def 36%,#07153255 75%,transparent)}
+.missionText {padding:6vw var(--edge);max-width:50%}
+.missionText>div {display:flex;gap:20px;margin:16px 0 28px}
+.missionText button[aria-pressed] {color:#a7b6dc;border-bottom:2px solid #324363}
+.missionText button[aria-pressed=true] {color:var(--ice);border-color:currentColor}
+.workshop [data-active=false] * {animation-play-state:paused!important}
+.workshop [data-motion=false] * {animation:none!important}
+@media(min-width:901px){
+  .labLens {width:max(100%,1120px);right:min(0px,calc(70% - 784px))}
+  .nightLab {min-height:max(56.28vw,630px)}
+  .labLens {mask-image:linear-gradient(0deg,transparent,black 9%,black 95%,transparent)}
+  .gameTitle {width:40vw}
+  .gameTitle p {width:94%}
+}
+@media(max-width:1100px){
+  .gameTitle nav button {padding:14px 12px}
+  .gameTitle nav span {margin-left:6px}
+  .patch {justify-content:center}
+  .missionText {max-width:64%}
+}
+@media(max-width:900px){
+  .nightLab {min-height:auto}
+  .nightLab header {order:-1;background:#060c20;padding-block:8px;gap:16px}
+  .nightLab::before {display:none}
+  .labLens {position:relative;width:134%;right:34%;top:auto;transform:none;mask-image:linear-gradient(0deg,transparent,black 18%)}
+  .gameTitle {width:auto;margin:-3vw var(--edge) 0;padding:0;position:relative}
+  .gameTitle h1 {max-width:435px;width:88%;margin:16px 0}
+  .gameTitle h2 {max-width:none}
+  .gameTitle p {max-width:62ch}
+  .lensControls {flex-wrap:wrap;gap:6px 20px;padding-block:12px}
+  .logicSheets {display:block;padding:12px}
+  .logicSheets svg {width:100%;max-width:560px;display:block;margin:auto}
+  .logicSheets svg+svg {border-top:1px dashed #455276;margin-top:10px;padding-top:10px}
+  .scopePlot {width:100%;max-width:540px}
+  .experiment {padding-block:40px}
+  .missionText {max-width:none;padding-top:220px}
+  .flightRoute .painting {width:100%;height:350px}
+  .flightRoute::before {background:linear-gradient(0deg,#050c1d calc(100% - 340px),transparent calc(100% - 100px))}
+}
+@media(max-width:600px){
+  .workshop {--edge:5vw}
+  .workshop .imprint {font-size:10px;gap:5px;letter-spacing:.1em}
+  .workshop .imprint svg {width:25px}
+  .nightLab header {gap:12px}
+  .nightLab header button {font-size:13px;gap:4px}
+  .nightLab header button svg {display:none}
+  .gameTitle nav {gap:8px}
+  .gameTitle nav button {padding:14px 4px;flex:1;font-size:14px}
+  .gameTitle nav span {display:none}
+  .gameTitle small {font-size:10px;gap:8px;letter-spacing:.09em}
+  .lensControls a {width:100%}
+  .experiment :is(.clockTools,.patch) button {padding:12px 6px;font-size:14px;flex:1;white-space:nowrap}
+  .patch>div,.clockTools {width:100%}
+  .patch .operations {display:grid;grid-template-columns:repeat(3,1fr)}
+  .logicSheets {margin-inline:calc(-1 * var(--edge));padding:8px}
+  .logicSheets svg {font-size:18px}
+  .missionText>div {gap:14px}
+  .missionText button[aria-pressed] {font-size:14px}
+}
+@media(min-width:901px){.continuedNet {display:none}}
+@media(prefers-reduced-motion:reduce){.panelDepth {transition:none}}

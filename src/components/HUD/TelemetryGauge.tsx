@@ -23,9 +23,9 @@ export function TelemetryGauge({
 
   const colorMap = {
     cyan: 'var(--cyan)',
-    green: '#39ff14',
-    amber: '#ffbe0b',
-    critical: '#ff3b5c',
+    green: '#97c7a2',
+    amber: '#efbf79',
+    critical: '#ef907b',
   };
   const barColor = colorMap[resolvedAccent];
   const filledCount = Math.round((clamped / 100) * segments);
@@ -90,95 +90,12 @@ export function TelemetryGauge({
               style={{
                 height: 8,
                 background: active ? barColor : 'rgba(131, 184, 201, 0.12)',
-                transform: 'skewX(-16deg)',
+                borderRadius: 1,
                 transition: 'background 0.25s ease',
               }}
             />
           );
         })}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Circular + angled pill loading indicator directly inspired by the "50% LOADING.." element in the reference image.
- */
-export function CyberLoadingGauge({
-  percent,
-  label = 'SYSTEM SYNC',
-}: {
-  percent: number;
-  label?: string;
-}) {
-  const clamped = Math.max(0, Math.min(100, percent));
-  const r = 24;
-  const circumference = 2 * Math.PI * r;
-  const dashOffset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-      <svg width="64" height="64" viewBox="0 0 64 64" style={{ flexShrink: 0 }}>
-        <circle cx="32" cy="32" r="29" stroke="#00e5ff" strokeOpacity="0.28" strokeWidth="1.2" fill="none" strokeDasharray="5 3" />
-        <circle cx="32" cy="32" r={r} stroke="rgba(0, 229, 255, 0.16)" strokeWidth="5" fill="rgba(4, 18, 30, 0.8)" />
-        <circle
-          cx="32"
-          cy="32"
-          r={r}
-          stroke="#00e5ff"
-          strokeWidth="5"
-          fill="none"
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-          strokeLinecap="butt"
-          transform="rotate(-90 32 32)"
-        />
-        <text
-          x="32"
-          y="36"
-          textAnchor="middle"
-          fill="#d8f8ff"
-          fontSize="12"
-          fontWeight="700"
-          fontFamily="Share Tech Mono, monospace"
-        >
-          {clamped}%
-        </text>
-      </svg>
-
-      <div style={{ flex: 1, minWidth: 140 }}>
-        <div
-          className="font-mono"
-          style={{
-            fontSize: '0.72rem',
-            letterSpacing: '0.16em',
-            color: 'var(--cyan-bright)',
-            marginBottom: '4px',
-          }}
-        >
-          {label}..
-        </div>
-        <div
-          style={{
-            height: 14,
-            border: '1px solid rgba(0, 229, 255, 0.6)',
-            background: 'rgba(2, 12, 22, 0.88)',
-            padding: '2px',
-            clipPath: 'polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%)',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              width: `${clamped}%`,
-              height: '100%',
-              background:
-                'repeating-linear-gradient(-55deg, #00e5ff, #00e5ff 6px, #39ff14 6px, #39ff14 10px)',
-              boxShadow: '0 0 10px rgba(0, 229, 255, 0.55)',
-              transition: 'width 0.35s ease',
-            }}
-          />
-        </div>
       </div>
     </div>
   );

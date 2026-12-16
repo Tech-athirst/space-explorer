@@ -1,14 +1,25 @@
+import { Painting } from '../Storybook'
 import { useState } from 'react';
-import { CELESTIAL_BODIES, SPACE_REGIONS } from '../../data/gameData';
+import { CELESTIAL_BODIES, SPACE_REGIONS } from '../../game/gameData';
 import type { CelestialBody, GameState } from '../../types/game';
-import { sfx } from '../../utils/audio';
+import { sfx } from '../../audio/effects';
 import { MetallicConsole } from '../HUD/MetallicConsole';
 import { SciFiFrame } from '../HUD/SciFiFrame';
 import { CelestialVectorIcon } from '../HUD/TechIcons';
-import { CyberLoadingGauge, TelemetryGauge } from '../HUD/TelemetryGauge';
+import { TelemetryGauge } from '../HUD/TelemetryGauge';
 import { WireframeGlobe } from '../HUD/WireframeGlobe';
 
+const exercises:Record<string,[string,string]>={
+  'aether-prime':['signals','Use a single indicator to show whether the solar array is supplying power.'],
+  'gatekeeper-stn':['and','Test a docking interlock. Both clearance signals must be HIGH before the airlock opens.'],
+  'andromeda-belt':['xor','Compare two sensor readings. Raise a warning when their bits disagree.'],
+  'karnaugh-iv':['boolean','Simplify a noisy receiver circuit by finding the input that never changes its output.'],
+  'chronos-pulsar':['half','Add two timing pulses and track the carry when both arrive together.'],
+  'omega-rift':['graduation','Check the enable key and both sensors before granting docking clearance.']
+}
+
 interface NavigationScreenProps {
+  onSelectMission: (id:string) => void;
   gameState: GameState;
   onSelectBody: (bodyId: string) => void;
   onJumpToBody: (body: CelestialBody) => void;
@@ -18,6 +29,7 @@ export function NavigationScreen({
   gameState,
   onSelectBody,
   onJumpToBody,
+  onSelectMission,
 }: NavigationScreenProps) {
   const [regionFilter, setRegionFilter] = useState<string>('all');
   const [jumpMessage, setJumpMessage] = useState<string | null>(null);
@@ -33,6 +45,13 @@ export function NavigationScreen({
   const isCurrentLocation =
     Math.abs(gameState.telemetry.coordinates.x - selectedBody.coords.x) < 0.2 &&
     Math.abs(gameState.telemetry.coordinates.y - selectedBody.coords.y) < 0.2;
+
+  const [labId,exercise]=exercises[selectedBody.id] ?? exercises['aether-prime']
+  const labs=gameState.missions
+  const next=labs.findIndex(m=>m.status!=='completed')
+  const target=labs.findIndex(m=>m.id===labId)
+  const locked=next>=0 && target>next
+  const lab=labs[locked?next:target]
 
   const canJump = selectedBody.unlocked && !isCurrentLocation && gameState.telemetry.fuel >= selectedBody.fuelCost;
 
@@ -101,7 +120,7 @@ export function NavigationScreen({
         }}
         className="nav-grid"
       >
-        <MetallicConsole label="ASTROGATION SECTOR MAP" subLabel="CLICK CELESTIAL NODE TO PLOT COURSE">
+        <MetallicConsole label="Sector map" subLabel="Select a destination">
           <div
             style={{
               position: 'relative',
@@ -109,8 +128,8 @@ export function NavigationScreen({
               aspectRatio: '16 / 10',
               minHeight: 340,
               background:
-                'radial-gradient(circle at 26% 36%, rgba(0, 229, 255, 0.14), transparent 44%), radial-gradient(circle at 75% 65%, rgba(57, 255, 20, 0.08), transparent 40%), #031119',
-              border: '1px solid rgba(0, 229, 255, 0.35)',
+                'radial-gradient(circle at 26% 36%, rgba(145, 197, 189, 0.14), transparent 44%), radial-gradient(circle at 75% 65%, rgba(151, 199, 162, 0.08), transparent 40%), #031119',
+              border: '1px solid rgba(145, 197, 189, 0.35)',
               overflow: 'hidden',
             }}
           >
@@ -121,9 +140,9 @@ export function NavigationScreen({
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
             >
               {/* Concentric range arcs */}
-              <circle cx="18" cy="28" r="22" stroke="#00e5ff" strokeOpacity="0.16" strokeWidth="0.25" fill="none" strokeDasharray="1.5 1.5" />
-              <circle cx="18" cy="28" r="44" stroke="#00e5ff" strokeOpacity="0.12" strokeWidth="0.25" fill="none" />
-              <circle cx="18" cy="28" r="68" stroke="#00e5ff" strokeOpacity="0.1" strokeWidth="0.25" fill="none" strokeDasharray="2 2" />
+              <circle cx="18" cy="28" r="22" stroke="#91c5bd" strokeOpacity="0.16" strokeWidth="0.25" fill="none" strokeDasharray="1.5 1.5" />
+              <circle cx="18" cy="28" r="44" stroke="#91c5bd" strokeOpacity="0.12" strokeWidth="0.25" fill="none" />
+              <circle cx="18" cy="28" r="68" stroke="#91c5bd" strokeOpacity="0.1" strokeWidth="0.25" fill="none" strokeDasharray="2 2" />
 
               {/* Plotted vector line from Aether / current origin to selected target */}
               {visibleBodies.map((b, idx) => {
@@ -136,7 +155,7 @@ export function NavigationScreen({
                     y1={(prev.y / 100) * 64}
                     x2={b.x}
                     y2={(b.y / 100) * 64}
-                    stroke="#00e5ff"
+                    stroke="#91c5bd"
                     strokeOpacity="0.18"
                     strokeWidth="0.25"
                     strokeDasharray="1 1"
@@ -150,7 +169,7 @@ export function NavigationScreen({
                 y1={(44 / 100) * 64}
                 x2={selectedBody.x}
                 y2={(selectedBody.y / 100) * 64}
-                stroke={selectedBody.unlocked ? '#39ff14' : '#ff3b5c'}
+                stroke={selectedBody.unlocked ? '#97c7a2' : '#ef907b'}
                 strokeWidth="0.45"
                 strokeDasharray="1.5 1"
               />
@@ -162,10 +181,10 @@ export function NavigationScreen({
               const nodeColor = !body.unlocked
                 ? '#64748b'
                 : body.hasEmergency
-                  ? '#ffbe0b'
+                  ? '#efbf79'
                   : body.type === 'station'
-                    ? '#00e5ff'
-                    : '#39ff14';
+                    ? '#91c5bd'
+                    : '#97c7a2';
 
               return (
                 <button
@@ -242,12 +261,12 @@ export function NavigationScreen({
                 fontSize: '0.68rem',
                 background: 'rgba(2, 10, 18, 0.82)',
                 padding: '4px 10px',
-                border: '1px solid rgba(0, 229, 255, 0.28)',
+                border: '1px solid rgba(145, 197, 189, 0.28)',
               }}
             >
-              <span style={{ color: '#39ff14' }}>● SAFE ORBIT</span>
-              <span style={{ color: '#00e5ff' }}>● RELAY STATION</span>
-              <span style={{ color: '#ffbe0b' }}>● EMERGENCY SIGNAL</span>
+              <span style={{ color: '#97c7a2' }}>● SAFE ORBIT</span>
+              <span style={{ color: '#91c5bd' }}>● RELAY STATION</span>
+              <span style={{ color: '#efbf79' }}>● EMERGENCY SIGNAL</span>
               <span style={{ color: '#64748b' }}>● LOCKED REGION</span>
             </div>
           </div>
@@ -264,8 +283,8 @@ export function NavigationScreen({
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                 <WireframeGlobe
                   size={74}
-                  color={selectedBody.hasEmergency ? '#ffbe0b' : '#39ff14'}
-                  secondaryColor="#00e5ff"
+                  color={selectedBody.hasEmergency ? '#efbf79' : '#97c7a2'}
+                  secondaryColor="#91c5bd"
                 />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
@@ -306,7 +325,7 @@ export function NavigationScreen({
                   gap: '10px',
                   padding: '10px',
                   background: 'rgba(2, 10, 20, 0.72)',
-                  border: '1px solid rgba(0, 229, 255, 0.25)',
+                  border: '1px solid rgba(145, 197, 189, 0.25)',
                 }}
               >
                 <div>
@@ -345,8 +364,8 @@ export function NavigationScreen({
                   className="font-mono"
                   style={{
                     padding: '8px 10px',
-                    background: 'rgba(57, 255, 20, 0.12)',
-                    border: '1px solid rgba(57, 255, 20, 0.5)',
+                    background: 'rgba(151, 199, 162, 0.12)',
+                    border: '1px solid rgba(151, 199, 162, 0.5)',
                     color: 'var(--green-soft)',
                     fontSize: '0.76rem',
                   }}
@@ -373,11 +392,18 @@ export function NavigationScreen({
             </div>
           </SciFiFrame>
 
-          <SciFiFrame title="FLIGHT ENGINE BAY" tag="STAGE 02 MODULE" accent="green">
-            <CyberLoadingGauge percent={100} label="PHASER ENGINE STANDBY" />
-            <p style={{ margin: '10px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-              2D real-time Phaser 3 space flight, asteroid maneuvering, and planetary docking will deploy directly from this terminal in Stage 2.
-            </p>
+          <SciFiFrame title="Flight training" tag={labs[target].code}>
+            <div style={{display:'grid',gap:10}}>
+              <strong>{labs[target].title}</strong>
+              <p style={{color:'var(--text-secondary)',lineHeight:1.45}}>{exercise}</p>
+              {locked&&<small>Pass labs through {labs[target-1].code} to unlock this exercise.</small>}
+              <button className="cyber-btn" onClick={()=>{sfx.playClick();onSelectMission(lab.id)}}>
+                {locked?'Next prerequisite':lab.status==='completed'?'Review lab':'Open lab'} · {lab.title}
+              </button>
+            </div>
+          </SciFiFrame>
+          <SciFiFrame title="Flight deck" tag="Training simulator">
+            <Painting shot="orbit"/>
           </SciFiFrame>
         </div>
       </div>

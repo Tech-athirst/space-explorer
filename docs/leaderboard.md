@@ -1,0 +1,30 @@
+# Rankings, completion and XP
+
+## What #1 means today
+
+The Rankings screen shows **one local profile**. The component prints #1 beside the saved display name, or “Local player” when the name is empty. It never compares students, sorts scores or breaks ties. Changing the name edits this same profile.
+
+The browser stores the profile, XP, completion IDs and award history in localStorage under `space-explorer-v3`. The previous snapshot uses the same key with `-backup` appended. No student account, shared database or synchronization service exists. Anyone using the same browser profile and site origin shares that save. A different domain, port, device or browser profile has separate storage. Clearing site data can erase the record.
+
+## How credit is earned
+
+| Subject | Academy | Construction | Expedition | Available XP |
+| --- | ---: | ---: | ---: | ---: |
+| Digital Electronics | 550 | 550 | 300 | 1,400 |
+| Analog Electronics | 100 | 150 | 200 | 450 |
+| Control Systems | 100 | 150 | 200 | 450 |
+| Network Theory | 100 | 150 | 200 | 450 |
+
+The table lists award rules for a fresh save, never student results. The available total is **2,750 XP**.
+
+- A digital lab awards its configured XP on the first passing submission. [Lab requirements](subjects-and-levels.md) list the individual amounts. The chapter’s Level 1 counts as complete when all its labs pass. Partial digital progress can earn XP before that level counts.
+- A field challenge awards XP the first time its model accepts the saved circuit or settings. Demonstrations and replays earn no additional points.
+- Completion is the rounded percentage of passed playable levels in the current selection. The denominator is 12 overall, three per subject or one per chapter. Locked previews do not count.
+- The overall heading reads the saved XP counter. Subject and chapter totals use recorded completions. Legacy analog and control awards are carried into the corresponding bars and their maximums, without granting new level completions. Older totals with no matching breakdown can differ from the bar total. The screen reports the difference.
+- The trend uses recorded award times and cumulative XP. It needs two entries and does not reconstruct missing history.
+
+See [scoring](../src/subjects/academy.ts), [awards](../src/App.tsx), [persistence](../src/services/save.ts) and [display](../src/components/Academy/Rankings.tsx).
+
+## Future multi-student design
+
+A possible future service would authenticate students, separate cohorts, validate submissions on the server and store one award per student and versioned activity. It would aggregate verified XP overall or by subject, rank highest totals first and give equal totals equal rank. A class should see only permitted display names. A migration would need an explicit policy for older, editable local records. None of this service is deployed or required for the current game.

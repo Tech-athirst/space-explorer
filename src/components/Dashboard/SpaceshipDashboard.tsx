@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CELESTIAL_BODIES } from '../../data/gameData';
+import { CELESTIAL_BODIES } from '../../game/gameData';
 import type { GameState, ScreenId, SubsystemId } from '../../types/game';
-import { sfx } from '../../utils/audio';
+import { sfx } from '../../audio/effects';
 import { MetallicConsole } from '../HUD/MetallicConsole';
 import { RadarScope } from '../HUD/RadarScope';
 import { SciFiFrame } from '../HUD/SciFiFrame';
@@ -10,7 +10,7 @@ import {
   SubsystemVectorIcon,
   WarningTriangleIcon,
 } from '../HUD/TechIcons';
-import { CyberLoadingGauge, TelemetryGauge } from '../HUD/TelemetryGauge';
+import { TelemetryGauge } from '../HUD/TelemetryGauge';
 import { WireframeGlobe } from '../HUD/WireframeGlobe';
 
 interface SpaceshipDashboardProps {
@@ -26,17 +26,24 @@ export function SpaceshipDashboard({
   onSelectBody,
   onSelectMission,
 }: SpaceshipDashboardProps) {
-  const [selectedSubsystemId, setSelectedSubsystemId] = useState<SubsystemId>('navigation');
-  const { telemetry, subsystems, warnings, missions, activeMissionId, selectedBodyId } = gameState;
+  const { telemetry, subsystems, warnings, missions, selectedBodyId } = gameState;
 
+  const passed = missions.filter(m => m.status === 'completed').length;
+  const graduated = passed === missions.length;
+  const activeMission = missions[graduated ? passed - 1 : passed];
+  const [selectedSubsystemId, setSelectedSubsystemId] = useState<SubsystemId>(
+    subsystems.some(s => s.id === activeMission.subsystem) ? activeMission.subsystem : 'power'
+  );
   const selectedSubsystem =
     subsystems.find((s) => s.id === selectedSubsystemId) ?? subsystems[0];
-  const activeMission = missions.find((m) => m.id === activeMissionId) ?? missions[0];
+  const related = missions.find(m => m.subsystem === selectedSubsystem.id && m.status !== 'completed')
+    ?? missions.find(m => m.subsystem === selectedSubsystem.id);
+  const locked = related && missions.indexOf(related) > passed;
   const selectedBody =
     CELESTIAL_BODIES.find((b) => b.id === selectedBodyId) ?? CELESTIAL_BODIES[0];
 
   const statusColor = (status: string) =>
-    status === 'CRITICAL' ? '#ff3b5c' : status === 'FAULT' ? '#ffbe0b' : '#39ff14';
+    status === 'CRITICAL' ? '#ef907b' : status === 'FAULT' ? '#efbf79' : '#97c7a2';
 
   return (
     <main
@@ -64,14 +71,7 @@ export function SpaceshipDashboard({
         {/* LEFT COLUMN: VITAL SYSTEMS & DIAGNOSTICS */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <SciFiFrame
-            title="VITAL TELEMETRY"
-            tag="SYS-01"
-            accent="cyan"
-            headerRight={
-              <span className="tag-badge tag-badge--green" style={{ fontSize: '0.62rem' }}>
-                LIVE
-              </span>
-            }
+            title="Ship readings"
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>
               <TelemetryGauge label="HEALTH / HULL" code="HLTH" value={telemetry.hull} statusText="ARMOR OK" />
@@ -94,7 +94,7 @@ export function SpaceshipDashboard({
             </div>
           </SciFiFrame>
 
-          <SciFiFrame title="ACTIVE DIRECTIVE" tag={activeMission.code} accent="green">
+          <SciFiFrame title={graduated ? 'Course complete' : 'Next classroom lab'} tag={activeMission.code} accent="green">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                 <span className="font-display" style={{ fontSize: '0.9rem', fontWeight: 700, color: '#ffffff' }}>
@@ -104,7 +104,8 @@ export function SpaceshipDashboard({
               </div>
 
               <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--green-soft)' }}>
-                TOPIC: {activeMission.electronicsTopic}
+                {passed} / {missions.length} labs passed · {graduated ? telemetry.xp+' XP earned' : '+'+activeMission.xpReward+' XP'}
+                <progress aria-label="Labs passed" max={missions.length} value={passed} style={{width:'100%',accentColor:'var(--cyan)'}}/>
               </div>
 
               <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
@@ -119,10 +120,10 @@ export function SpaceshipDashboard({
                   onMouseEnter={() => sfx.playHover()}
                   onClick={() => {
                     sfx.playClick();
-                    onNavigate('missions');
+                    onSelectMission(activeMission.id);
                   }}
                 >
-                  MISSION BRIEFING
+                  {graduated ? 'Review final lab' : 'Open '+activeMission.code}
                 </button>
               </div>
             </div>
@@ -131,14 +132,14 @@ export function SpaceshipDashboard({
 
         {/* CENTER COLUMN: METALLIC HOLOGRAPHIC VESSEL CONSOLE (matches bottom reference image) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <MetallicConsole label="USSV LOGIC-09 // HOLOGRAPHIC DIAGNOSTIC" subLabel="SELECT SUBSYSTEM MODULE">
+          <MetallicConsole label="Logic-09  /  Systems" subLabel="Select a subsystem">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {/* Ship Blueprint + Interactive Subsystem Hotspots */}
               <div
                 style={{
                   position: 'relative',
-                  background: 'radial-gradient(circle at 48% 50%, rgba(0, 229, 255, 0.14), rgba(2, 16, 20, 0.6) 72%)',
-                  border: '1px solid rgba(0, 229, 255, 0.28)',
+                  background: 'radial-gradient(circle at 48% 50%, rgba(145, 197, 189, 0.14), rgba(2, 16, 20, 0.6) 72%)',
+                  border: '1px solid rgba(145, 197, 189, 0.28)',
                   padding: '10px',
                 }}
               >
@@ -195,7 +196,7 @@ export function SpaceshipDashboard({
                   display: 'grid',
                   gridTemplateColumns: '1fr',
                   gap: '12px',
-                  borderTop: '1px solid rgba(0, 229, 255, 0.25)',
+                  borderTop: '1px solid rgba(145, 197, 189, 0.25)',
                   paddingTop: '12px',
                 }}
               >
@@ -203,7 +204,7 @@ export function SpaceshipDashboard({
                   <span className="font-display" style={{ fontSize: '0.78rem', letterSpacing: '0.18em', color: 'var(--cyan-bright)' }}>
                     SUBSYSTEM MODULES
                   </span>
-                  <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(0,229,255,0.6), transparent)' }} />
+                  <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(145,197,189,0.6), transparent)' }} />
                   <span className="font-mono" style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
                     {selectedSubsystem.code} // {selectedSubsystem.integrity}%
                   </span>
@@ -234,11 +235,11 @@ export function SpaceshipDashboard({
                           cursor: 'pointer',
                           color: active ? '#041418' : c,
                           background: active
-                            ? 'linear-gradient(180deg, #8eff78 0%, #39ff14 100%)'
+                            ? 'linear-gradient(180deg, #bcd9bb 0%, #97c7a2 100%)'
                             : 'rgba(5, 30, 38, 0.78)',
-                          border: `1.5px solid ${active ? '#c8ffbd' : `${c}88`}`,
-                          boxShadow: active ? '0 0 18px rgba(57, 255, 20, 0.5)' : 'none',
-                          clipPath: 'polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)',
+                          border: `1.5px solid ${active ? '#a6c9b9' : `${c}88`}`,
+                          boxShadow: active ? '0 0 18px rgba(151, 199, 162, 0.5)' : 'none',
+                          borderRadius: 5,
                           transition: 'all 0.16s ease',
                         }}
                       >
@@ -255,7 +256,7 @@ export function SpaceshipDashboard({
                 <div
                   style={{
                     background: 'rgba(2, 16, 22, 0.8)',
-                    border: '1px solid rgba(0, 229, 255, 0.3)',
+                    border: '1px solid rgba(145, 197, 189, 0.3)',
                     padding: '12px 14px',
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -294,12 +295,11 @@ export function SpaceshipDashboard({
                     onMouseEnter={() => sfx.playHover()}
                     onClick={() => {
                       sfx.playConfirm();
-                      const match = missions.find((m) => m.subsystem === selectedSubsystem.id);
-                      if (match) onSelectMission(match.id);
-                      onNavigate('missions');
+                      if (related) onSelectMission(locked ? activeMission.id : related.id);
+                      else onNavigate('missions');
                     }}
                   >
-                    INSPECT REPAIR
+                    {locked ? 'Next prerequisite · '+activeMission.code : related ? 'Open '+related.code : 'View classroom'}
                   </button>
                 </div>
               </div>
@@ -307,7 +307,7 @@ export function SpaceshipDashboard({
           </MetallicConsole>
 
           {/* Navigation Quick Bar */}
-          <SciFiFrame title="NAVIGATION COORDINATES" tag={telemetry.coordinates.sector} accent="cyan">
+          <SciFiFrame title="Coordinates" tag={telemetry.coordinates.sector} accent="cyan">
             <div
               style={{
                 display: 'flex',
@@ -352,7 +352,7 @@ export function SpaceshipDashboard({
 
         {/* RIGHT COLUMN: RADAR & WARNING NOTIFICATIONS */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <SciFiFrame title="SECTOR RADAR" tag="120 LY" accent="cyan">
+          <SciFiFrame title="Sector radar" tag="120 LY" accent="cyan">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
               <RadarScope
                 bodies={CELESTIAL_BODIES}
@@ -366,7 +366,7 @@ export function SpaceshipDashboard({
               <div
                 style={{
                   width: '100%',
-                  borderTop: '1px solid rgba(0, 229, 255, 0.2)',
+                  borderTop: '1px solid rgba(145, 197, 189, 0.2)',
                   paddingTop: '8px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -397,14 +397,14 @@ export function SpaceshipDashboard({
           </SciFiFrame>
 
           <SciFiFrame
-            title="WARNING LOG"
+            title="Warning log"
             tag={`${warnings.length} ACTIVE`}
             accent="amber"
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {warnings.map((warn) => {
                 const isCrit = warn.severity === 'critical';
-                const color = isCrit ? '#ff3b5c' : '#ffbe0b';
+                const color = isCrit ? '#ef907b' : '#efbf79';
                 return (
                   <div
                     key={warn.id}
@@ -413,7 +413,7 @@ export function SpaceshipDashboard({
                       if (warn.relatedMissionId) {
                         onSelectMission(warn.relatedMissionId);
                       }
-                      onNavigate('missions');
+                      else onNavigate('missions');
                     }}
                     style={{
                       cursor: 'pointer',
@@ -450,9 +450,7 @@ export function SpaceshipDashboard({
                 );
               })}
 
-              <div style={{ paddingTop: '4px' }}>
-                <CyberLoadingGauge percent={68} label="DIAGNOSTIC SCAN" />
-              </div>
+
             </div>
           </SciFiFrame>
         </div>
