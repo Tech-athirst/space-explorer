@@ -1,0 +1,33 @@
+.crewFace.Ravi{background:url(/artforms/chapter-covers/network-0.webp) 26% 22%/380% auto}
+.storytime .cinema{padding-bottom:18px}
+.prologueShot{overflow:hidden;max-height:48vh;display:grid;align-content:center}
+.prologueShot .painting{max-height:48vh;object-fit:cover}
+.storytime :is(.lectureVoice,.primary){margin-inline:18px}
+.storytime details{margin:1em auto;max-width:960px}
+@media(prefers-reduced-motion:no-preference){
+[data-animations=true] .prologueShot .painting{animation:storyFocus 10s ease-out both}
+[data-animations=true] .storytime .crewFace{animation:replyNod .6s ease-out}
+}
+@keyframes storyFocus{from{opacity:.55;transform:scale(1.08)}12%{opacity:1}to{transform:none}}
+.academy .catalog .assignment:enabled{background:#203c46;color:#d8ebee}
+.academy .catalog .assignment:enabled h3{color:#fff4dc}
+.academy .catalog .assignment:enabled small{color:#ffca83}
+.academy .missionBrief{margin:1rem 0;padding:clamp(1rem,3vw,2rem)}
+.academy .workbench,.missionBrief,.academy .instruments article{overflow-wrap:anywhere;min-width:0}
+.academy.field input[type=number],.academy.field input[type=text],.academy.field select{
+  color:#fff1d8;background:#11242d;border:1px solid #57747c;border-radius:.35rem;padding:.55rem;max-width:100%;font:inherit
+}
+.academy.field input[type=number],.academy.field input[type=text]{width:10rem}
+.academy.field .workbench .dial,.academy.field .dial:has(input[type=number]){
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center
+}
+.terminalRow{display:flex;gap:.35rem;flex-wrap:wrap;margin:.75rem 0}
+.terminalRow button{font-variant-numeric:tabular-nums}
+.academy .workbench button[aria-pressed=true]{background:#f4c17a;color:#0e2330}
+.academy .fieldScope svg{display:block;width:100%;max-width:650px;color:#7addc1}
+.academy .fieldScope{margin:1rem 0}
+.academy.field :is(.instruments,.workbench) [role=alert]{color:#ffbe90}
+@media(max-width:760px){.academy.field .instruments{display:grid;grid-template-columns:minmax(0,1fr)}}
+.modelPath{display:flex;gap:1.7rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}
+.modelPath span{background:#10262d;border-radius:5px;padding:.65rem .8rem;color:#9fdfce;position:relative}
+.modelPath span+span::before{content:'→';position:absolute;left:-1.35rem;color:#fac47a}

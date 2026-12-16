@@ -10,7 +10,7 @@ Open **Digital → Open Free Lab** for independent practice, or **Start Mission 
 - Each destination pin accepts one driver. An occupied input rejects duplicate and conflicting wires. Select the wire or occupied input, then use Delete wire, Delete or Backspace. Reuse an output to branch a signal. The branch dot marks a shared signal. Crossings do not join.
 - Click a palette item or drag it onto the grid. Drag a block body to move it. Connections follow pin IDs, independent of screen coordinates. Use × to delete a part and its attached wiring. Zoom, Fit and scroll for larger circuits.
 - Simulation runs immediately. Pause holds the sampled switch bits and stops clock advancement. Switches can be staged while paused. Run applies them. Editing topology still changes connectivity. Reset signals clears switch bits and clock memory without removing wires. Restart Mission restores the lesson terminals. Free Lab has a separate Clear workspace button.
-- Classroom terminals are fixed in identity and the palette follows the lesson. Free Lab accepts additional switches, LEDs and gates without a preset part count. Its workspace is temporary and clears on exit. Combinational designs with up to six switches show measured truth tables. Clocked designs show a shared edge count and live outputs instead.
+- Classroom terminals are fixed in identity and the palette follows the lesson. Free Lab accepts additional switches, LEDs and gates without a preset part count. Use Save workspace to retain the board and switches across visits. The clock starts from reset. Combinational designs with up to six switches show measured truth tables. Clocked designs show a shared edge count and live outputs instead.
 - The engine treats disconnected signals as unknown (–). A missing pin, illegal combinational loop or unused classroom gate prevents a pass. An invalid circuit inhibits clock updates. The simulation is ideal single-bit logic with no analog voltages, high-impedance buses or propagation delays.
 
 ### Moving around the lab
@@ -39,7 +39,7 @@ All sequential parts share one virtual clock. Select 0.25–32 Hz after adding a
 
 The [Logisim Evolution repository](https://github.com/logisim-evolution/logisim-evolution), its [GPL-3.0 license](https://github.com/logisim-evolution/logisim-evolution/blob/main/LICENSE.md) and [Java propagation architecture](https://github.com/logisim-evolution/logisim-evolution/blob/main/src/main/java/com/cburch/logisim/circuit/Propagator.java) were reviewed. Logisim supports a timed event queue. Space Explorer independently implements a cached dependency walk and discrete shared clock edges for small classroom circuits. No Logisim source, assets or binaries were copied, translated or linked. Reassess licensing before any future incorporation of third-party code.
 
-The live display follows the switches. Run all tests checks every input combination regardless of the currently displayed row. Failures select the first failing vector, show measured and expected results and offer progressively more specific hints. Restart Mission clears only this circuit. New Game and Reset Ship Memory clear campaign progress after confirmation and retain preferences.
+The live display follows the switches. Run all tests checks every input combination regardless of the currently displayed row. Failures select the first failing vector, show measured and expected results and offer progressively more specific hints. Restart Mission clears only this circuit. The separate confirmed reset is in Settings.
 
 ## Subject models
 
@@ -53,3 +53,16 @@ The live display follows the switches. Run all tests checks every input combinat
 | [Network](../src/simulations/network-theory/level-01.ts) | Branch currents and voltage drops, equivalent sources and power transfer into a resistive load. |
 
 These are teaching models for the displayed circuits. The older [field models](../src/simulations/legacy/fieldLabs.ts) supply validation rules for previous saved instruments. Keep these rules until those records have a tested migration.
+
+## Free laboratories
+
+Each subject has an explicit browser save slot. The electrical labs use named nets. Tap a terminal and then another to merge their nets. Detach one pin to split it off. Ground is node 0. Positive current enters the first listed pin. Select the component to probe. Run recalculates a finite experiment after edits and Pause holds the last result.
+
+- **Analog** uses modified nodal analysis with voltage source currents, pivoting, a damped Newton iteration and a current residual check. DC approximates inductors by 1 µΩ. The transient starts with no stored energy and uses 400 backward Euler steps. Reduce the time window to resolve fast switching. Diode knees, bipolar saturation and square-law MOS currents are simplified. No breakdown outside the Zener model, temperature solver or reverse transistor operation is provided.
+- **Network** shares the linear solver. Select a load resistor to examine source contributions and equivalent sources. Voltage and current division use the equivalent resistance. The mesh readout is a fundamental cycle basis determined by wiring order. KCL and KVL use signed branch readings. Equivalents describe the DC operating point.
+- **Control** accepts descending coefficients or expanded polynomials in s. The combined transfer must be proper and order ≤ 10. Negative feedback uses CG/(1+CGH). State integration uses fourth-order Runge–Kutta with pole-based subdivision. A unit impulse jumps the final companion state. Direct feedthrough impulse area is reported separately. Roots are numerical and repeated roots can fail. No symbolic cancellation or nonlinear actuator limits are assumed. Check the simulation horizon before trusting peak or settling estimates.
+- **Digital** tests all reset words and, in clocked design missions, six samples for each pair of words. This finite regression suite does not prove state-machine equivalence for all possible histories. Free Lab also includes half and full subtractors.
+
+## Mission boundaries
+
+Levels 2–9 outside digital use interactive equation models with two adjustable values, independent predictions and output tolerances of 8%, 4% and 1.5% by chapter. They use predefined signal paths. The free laboratories provide custom circuit construction or transfer functions. See [the curriculum](subjects-and-levels.md) for the individual models.

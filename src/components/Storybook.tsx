@@ -10,7 +10,7 @@ export function Orbit(){
 }
 
 const actors=['Kai','Professor Vega','Mira'] as const
-const crew=['Nia','Sol','Tess','Pip'] as const
+const crew=['Nia','Sol','Tess','Pip','Ravi'] as const
 export type Actor=typeof actors[number]|typeof crew[number]
 const scenery={
   coast:'The launch tower and academy by the bay',

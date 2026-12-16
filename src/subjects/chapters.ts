@@ -17,12 +17,12 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
       ['Signals and logic gates','Join Kai and Mira for six bench exercises, from a switch to a mismatch detector.'],
       ['Binary messages','Translate crew messages between decimal and binary.'],
       ['Truth table design','Derive gate networks from required output rows.'],
-      ['Logic minimization','Group adjacent cells on a Karnaugh map.'],
+      ['Logic minimization','Factor a redundant expression to reduce gate count.'],
       ['Data selectors','Route sensor bits through multiplexers.'],
       ['Address decoding','Select one memory location from address bits.'],
       ['State storage','Capture a command in a flip-flop.'],
       ['Register transfers','Move a word between clocked registers.'],
-      ['Timing practical','Check setup and hold intervals on the scope.']
+      ['Timing practical','Compare the delays of two clocked samples.']
     ],[
       ['Flight computer','Simplify the flight display and build half and full adders in three practicals.'],
       ['Arithmetic unit','Select addition or subtraction for the navigation bus.'],
@@ -30,14 +30,14 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
       ['Sensor hub','Share a single bus between instruments.'],
       ['Memory bank','Connect register storage to the flight computer.'],
       ['Clock distribution','Coordinate timing across the command deck.'],
-      ['Launch counter','Design a synchronous countdown timer.'],
+      ['Launch counter','Design a synchronous count-up timer.'],
       ['Sequencer','Order the launch checks with a state machine.'],
       ['Integration test','Trace a corrupted word through the assembled ship.']
     ],[
       ['Orbital docking','Check the alignment sensors and the pilot’s key before authorizing docking.'],
       ['Telemetry fault','Find parity errors in a damaged transmission.'],
       ['Clock recovery','Synchronize an incoming stream with the ship clock.'],
-      ['Memory rescue','Locate a bad address decoder in orbit.'],
+      ['Memory rescue','Switch to spare storage on a read fault.'],
       ['Bus contention','Isolate conflicting instrument drivers.'],
       ['Range arithmetic','Detect overflow in the ranging computer.'],
       ['Beacon code','Recognize the station’s binary signature.'],
@@ -49,7 +49,7 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
     [
       ['The First Circuit','Wire a DC lamp and explore voltage, current, resistance and Ohm’s law.'],
       ['Inside a semiconductor','Explore charge carriers and a junction’s depletion region.'],
-      ['Diode curves','Measure forward conduction and reverse blocking.'],
+      ['Diode curves','Measure forward conduction and diode heating.'],
       ['Rectification','Turn alternating voltage into pulses with a bridge.'],
       ['Voltage references','Use a Zener diode to hold a reference voltage.'],
       ['Transistor bias','Find the active region of a bipolar transistor.'],
@@ -65,7 +65,7 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
       ['Noise suppression','Reject switching ripple with a passive filter.'],
       ['Pilot oscillator','Build a stable reference tone.'],
       ['Receiver stages','Match an amplifier to a detector.'],
-      ['Power acceptance','Check the supply at several crew-module loads.']
+      ['Power acceptance','Check regulator heating under load.']
     ],[
       ['Signal Recovery','Recover a faint beacon by biasing a transistor amplifier.'],
       ['Antenna matching','Transfer a weak signal into the receiver.'],
@@ -121,7 +121,7 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
       ['First-order response','Measure a time constant after a command step.'],
       ['Second-order response','Relate damping to oscillation and overshoot.'],
       ['Tracking accuracy','Compare steady errors for different commands.'],
-      ['Time-domain practical','Measure rise and settling times on the rover.']
+      ['Time-domain practical','Predict rise time and final speed on the rover.']
     ],[
       ['Navigation Control','Connect a heading sensor and tune steering gain on the test stand.'],
       ['Thruster model','Identify actuator lag from test data.'],
@@ -146,5 +146,5 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
   ]
 }
 export function levels(subject:Subject,chapter:Chapter){
-  return plans[subject][chapter].map(([title,description],i)=>({title,description,number:i+1,locked:i!==0}))
+  return plans[subject][chapter].map(([title,description],i)=>({title,description,number:i+1,locked:false}))
 }

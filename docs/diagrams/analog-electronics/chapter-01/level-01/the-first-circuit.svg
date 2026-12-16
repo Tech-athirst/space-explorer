@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="456" viewBox="0 0 960 456" role="img">
+<title>01 / 01   The First Circuit</title>
+<rect width="960" height="456" fill="#12262d"/>
+<g font-family="monospace" fill="#fff4dc" font-size="21">
+<text x="38" y="57" fill="#fac47a" font-size="26">01 / 01   The First Circuit</text>
+<g transform="translate(38 86)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">01</text>
+<text x="69" y="34">Battery → switch → resistor → 100 Ω lamp → 0 V</text>
+</g>
+<g transform="translate(38 152)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">02</text>
+<text x="69" y="34">Battery · V · 1 to 9 · start 6</text>
+</g>
+<g transform="translate(38 218)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">03</text>
+<text x="69" y="34">Resistor · Ω · 50 to 650 · start 100</text>
+</g>
+<g transform="translate(38 284)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">04</text>
+<text x="69" y="34">Switch · Open / Closed · start Open</text>
+</g>
+<g transform="translate(38 350)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">05</text>
+<text x="69" y="34">I = V/(R + 100 Ω)</text>
+</g>
+</g></svg>

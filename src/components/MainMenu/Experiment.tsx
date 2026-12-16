@@ -77,7 +77,7 @@ export function Experiment({animated,open}:{animated:boolean,open:()=>void}){
   }
   return <section className="experiment" id="experiment" ref={scene.ref} data-active={playing}>
     <div className="experimentHeading">
-      <div><small>01 &nbsp; / &nbsp; Circuit Lab preview</small><h2>Flight computer</h2></div>
+      <div><small>01 &nbsp; / &nbsp; Academy lab preview</small><h2>Flight computer</h2></div>
       <div className="clockTools">
         {scene.motion&&<button onClick={()=>run(!running)}>{running?'Pause':'Run'}</button>}
         <button onClick={benchStep}>Step cycle</button>
@@ -96,7 +96,7 @@ export function Experiment({animated,open}:{animated:boolean,open:()=>void}){
         <h3>Follow the signal</h3>
         <p>Choose a gate for the full adder’s carry input. NOT uses A alone. SEL picks the half sum (0) or full sum (1). The flip-flop samples it on the rising edge.</p>
         <p>EN lets the register store the previous flip-flop bit and the full carry. The counter advances when the previous register bit Q0 was high.</p>
-        <button className="labLink" onClick={open}>Open Circuit Lab ↗</button>
+        <button className="labLink" onClick={open}>Open digital workspace ↗</button>
       </div>
       <Scope samples={state.history}/>
     </div>

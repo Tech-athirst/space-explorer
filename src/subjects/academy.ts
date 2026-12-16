@@ -29,7 +29,14 @@ export type ChapterSave={
 }
 const newChapter=():ChapterSave=>({current:0,completed:[],view:'map',drafts:{}})
 const newJourney=()=>({analog:newChapter(),control:newChapter(),network:newChapter()})
+export type Activity={subject:Subject,chapter:Chapter,level:number}
+export const activityId=(a:Activity)=>a.subject+'-'+a.chapter+'-'+a.level
+export const activityXP=(chapter:Chapter)=>[100,150,200][chapter]
 export type Academy={
+  seen:Subject[]
+  marks:Record<string,number>
+  activity?:Activity
+  checkpoint?:Activity
   journey:Record<ChapterTrack,ChapterSave>
   version:1
   analog:PathSave
@@ -39,7 +46,7 @@ export type Academy={
   history:{at:number,xp:number,subject:Subject,mission:number}[]
 }
 const newPath=():PathSave=>({passed:0,current:0,view:'map',drafts:{}})
-export const newAcademy=():Academy=>({version:1,journey:newJourney(),analog:newPath(),control:newPath(),last:'digital',name:'',history:[]})
+export const newAcademy=():Academy=>({version:1,seen:[],marks:{},journey:newJourney(),analog:newPath(),control:newPath(),last:'digital',name:'',history:[]})
 export const reward=(i:number)=>[100,150,200][Math.floor(i/3)]
 export const initialValues=(track:Track,i:number)=>labs[track][i].controls.map(c=>c[4])
 
@@ -47,7 +54,12 @@ export function validateAcademy(a:Academy){
   if(a?.version!==1||!subjects.includes(a.last)||typeof a.name!=='string'||a.name.length>32||
     !Array.isArray(a.history)||a.history.some(e=>!Number.isSafeInteger(e.at)||e.at<0||e.at>8.64e15||
     !Number.isSafeInteger(e.xp)||e.xp<0||!subjects.includes(e.subject)||!Number.isInteger(e.mission)||
-    e.mission<0||e.mission>=(e.subject==='digital'?lessons.length:e.subject==='network'?chapters.length:labs[e.subject].length)))throw Error('Invalid academy record')
+    e.mission<0||e.mission>=(27)))throw Error('Invalid academy record')
+  a={...a,marks:a.marks??{},seen:a.seen??[]}
+  if(!Array.isArray(a.seen)||!a.seen.every(s=>subjects.includes(s))||
+     typeof a.marks!=='object'||Array.isArray(a.marks)||Object.entries(a.marks).some(([key,v])=>
+      !/^(digital|analog|control|network)-[012]-[2-9]$/.test(key)||!Number.isInteger(v)||v<0||v>100))throw Error('Invalid learning record')
+  for(const x of [a.activity,a.checkpoint])if(x&&(!subjects.includes(x.subject)||!isChapter(x.chapter)||!Number.isInteger(x.level)||x.level<2||x.level>9))throw Error('Invalid activity')
   // Retain earlier course records, XP and instrument settings as a separate archive.
   if(a.journey===undefined)a={...a,journey:newJourney()}
   else if(a.journey.network===undefined)a={...a,journey:{...a.journey,network:newChapter()}}
@@ -103,17 +115,19 @@ export function attempt(track:Track,path:PathSave){
 
 export function chapterScores(completed:string[],a:Academy){
   return subjects.flatMap(subject=>chapters.map(stage=>{
-    const base={subject,stage,name:chapterNames[stage],total:1}
+    const base={subject,stage,name:chapterNames[stage],total:9}
+    const extra=Object.keys(a.marks).filter(id=>id.startsWith(subject+'-'+stage+'-')).length
+    const credit=extra*activityXP(stage),available=8*activityXP(stage)
     if(subject==='digital'){
       const group=digitalGroups[stage].map(i=>lessons[i])
       const earned=group.filter(l=>completed.includes(l.id))
       const points=(list:typeof group)=>list.reduce((sum,l)=>sum+l.xp,0)
-      return {...base,passed:Number(earned.length===group.length),xp:points(earned),max:points(group)}
+      return {...base,first:earned.length===group.length,passed:extra+Number(earned.length===group.length),xp:credit+points(earned),max:available+points(group)}
     }
     const passed=Number(a.journey[subject].completed.includes(stage))
     const points=reward(stage*3)
     const legacy=subject==='network'?0:points*Math.max(0,Math.min(3,a[subject].passed-stage*3))
-    return {...base,passed,xp:legacy+passed*points,max:legacy+points}
+    return {...base,first:!!passed,passed:extra+passed,xp:credit+legacy+passed*points,max:available+legacy+points}
   }))
 }
 

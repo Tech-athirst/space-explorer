@@ -17,7 +17,7 @@ Build a docking interlock, repair a power supply and stabilize a spacecraft. Spa
 | Control Systems | Autonomous robot | Navigation control | Ship stabilization |
 | Network Theory | Circuit investigation | Power distribution | Energy recovery |
 
-Each chapter has nine level slots. **Level 1 is playable in all 12 chapters.** The other 96 slots are locked previews. The ten graded digital labs are grouped inside the three digital levels.
+**4 subjects × 3 chapters × 9 levels = 108 playable activities.** The table lists chapter openers. The digital openers contain ten original labs. Later levels add 24 logic design challenges and 72 parameter studies with fault diagnosis, a prediction and two performance targets. See the [curriculum and diagrams](docs/subjects-and-levels.md) for individual requirements and model types.
 
 | Digital Electronics · docking logic | Analog Electronics · lamp circuit |
 | --- | --- |
@@ -38,7 +38,7 @@ npm ci
 npm run dev
 ```
 
-Open the address Vite prints. Choose **Start Learning → The Academy → Open Level 1** for the introduction. Use **Subjects** to switch paths or **Explore Circuit Lab** for independent practice. Free Lab boards are temporary.
+Open the address Vite prints. Choose **Start Learning**, select a subject, then watch or skip its prologue. Pick a chapter and level or choose **Open Free Lab** on the subject map. Use **Save workspace** before leaving a free experiment. Each subject has one local slot.
 
 | Command | Purpose |
 | --- | --- |
@@ -65,7 +65,8 @@ src/
   styles/        Shared interface and presentation styles
   subjects/      Chapter catalog, digital lessons, scripts and scoring
   types/         Shared TypeScript definitions
-docs/            Guides, credits and documentation-only artforms
+scripts/         Curriculum generator and dialogue manifests
+docs/            Guides, level diagrams, credits and reference artwork
 tests/           Independent circuit fixtures and automated checks
 ```
 
@@ -77,4 +78,4 @@ When ready to publish, connect the repository to Pages and build from its root w
 
 ## Roadmap and contributions
 
-Planned work includes more playable levels, deeper experiments, physical-device performance checks and an optional shared leaderboard. These items have no release dates. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, [LICENSE](LICENSE) for project licensing status and [credits](docs/credits.md) for media sources.
+Planned work includes independent curriculum review, additional circuit construction tasks, physical-device performance checks and an optional shared leaderboard. These items have no release dates. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, [LICENSE](LICENSE) for project licensing status and [credits](docs/credits.md) for media sources.

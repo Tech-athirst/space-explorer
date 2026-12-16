@@ -1,6 +1,6 @@
 # Space Explorer — Orbital Academy
 
-Digital Electronics, Analog Electronics, Control Systems and Network Theory each have three independently accessible chapters. Each chapter has one playable level and eight locked previews.
+Digital Electronics, Analog Electronics, Control Systems and Network Theory each have three independently accessible chapters. Each chapter contains a guided opener and eight additional missions. Select a subject for Storytime and the chapter map. The original digital story remains inside the first exercise.
 
 ## Run and verify
 
@@ -39,4 +39,4 @@ See [the art guide](art-direction.md) and [character reference sheet](artforms/c
 - Graded labs allow up to 16 gates. Extended devices and shared-clock experiments are available in Free Lab. Wires can cross blocks and manual repositioning may be necessary. Small screens benefit from zoom and panning.
 - Ship telemetry and alerts are separate from classroom exercises. Map jumps still spend fuel without a refuel mechanism. Legacy navigation has a flight preview, not a running flight engine.
 - Verify changes against both independent circuit fixtures and browser interaction. Do not infer success from a screen, completion animation or active ID. Keep simulation independent of rendering. Avoid per-frame React state and clean up timers and listeners.
-- Before expanding, profile on the intended laptop and test touch input on hardware. Enable a preview only after adding its activity, narration, independent completion state and tests. Current chapter records hold a single playable level each.
+- Before expanding, profile on the intended laptop and test touch input on hardware. Enable a preview only after adding its activity, narration, independent completion state and tests. Keep chapter opener progress separate from the eight graded mission records.
