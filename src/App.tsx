@@ -1,3 +1,4 @@
+import {BeforeChallenge} from './components/Academy/BeforeChallenge'
 import {SectionIntro} from './components/Academy/SectionIntro'
 import {allowed,unlocked} from './subjects/academy'
 import {challengeCount} from './subjects/extensions'
@@ -250,7 +251,9 @@ export function App() {
             save={step=>train(subject+'-'+requested,step)} exit={leaveGate} finish={()=>{}}/>:
           <main className="academy"><h1>Level {requested+1} locked</h1><p>Complete the earlier tutorial and challenges first. Your existing results are saved.</p><button onClick={leaveGate}>View levels</button></main>:
           subject&&activity&&subject===activity.subject?
-          <ActiveMission key={activityId(activity)} activity={activity} close={close} complete={complete} best={progress.academy.marks[activityId(activity)]}/>:
+          <BeforeChallenge key={activityId(activity)} activity={activity} exit={close}>
+            <ActiveMission activity={activity} close={close} complete={complete} best={progress.academy.marks[activityId(activity)]}/>
+          </BeforeChallenge>:
           sandbox&&trackId?<Laboratory subject={trackId} close={close}/>:<>
         {trackId&&<DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:false}}>
           <FieldCourse key={trackId} track={trackId} progress={progress} path={progress.academy.journey[trackId]} save={savePath}

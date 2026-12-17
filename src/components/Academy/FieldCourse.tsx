@@ -1,3 +1,4 @@
+import {BeforeChallenge} from './BeforeChallenge'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {ChallengeComplete} from './ChallengeComplete'
 import {Problem} from '../Labs/Problem'
@@ -60,7 +61,8 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
     listen(false)
     save({...path,current:i,view:'lab',drafts:{...drafts,[i]:drafts[i]??defaults(track,i)}})
   }}/>
-  return <main className={'academy field '+track}>
+  return <BeforeChallenge key={track+c} activity={{subject:track,chapter:c,level:1}} exit={back} complete={view==='success'}>
+  <main className={'academy field '+track}>
     <div className="tools"><button onClick={back}>← All {track==='network'?'chapters':'levels'}</button>
       <small>{titles[track]} / {chapterNames[c]} / Challenge 1</small>
       <strong>{completed.includes(c)?'✓ Complete':reward(c*3)+' XP'}</strong>
@@ -117,5 +119,5 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
       </article>
     </div></section>}
     {c===0&&view==='lab'&&<Practical title={levels(track,c)[0].title} subject={track} index={0}/>}
-  </main>
+  </main></BeforeChallenge>
 }

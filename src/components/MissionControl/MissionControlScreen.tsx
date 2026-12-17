@@ -1,3 +1,4 @@
+import {BeforeChallenge} from '../Academy/BeforeChallenge'
 import {ChallengeComplete} from '../Academy/ChallengeComplete'
 import {Problem} from '../Labs/Problem'
 import {challengeCount} from '../../subjects/extensions'
@@ -66,7 +67,9 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
       const labs=digitalGroups[chapter]
       open(labs.find(i=>!passed(i))??labs[0])
     }}/>
-  return <main className="academy">
+  return <BeforeChallenge key={current} activity={{subject:'digital',chapter:c,level:1}}
+    lab={{lesson:l,index:current}} flight={c>0&&qualified!==c} complete={stage==='success'} exit={()=>update({stage:'list'})}>
+  <main className="academy">
     <div className="tools"><button onClick={()=>update({stage:'list'})}>← All levels</button>
       <small>{chapterNames[c]} / Challenge 1</small>
       <strong>{group.filter(passed).length} / {group.length} labs passed</strong>
@@ -95,5 +98,5 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
         {current===0&&progress.watched&&<button onClick={replayIntro}>Replay Introduction</button>}
     </StoryTransition>
     </>}
-  </main>
+  </main></BeforeChallenge>
 }

@@ -23,10 +23,10 @@ export const tutorials:Record<CourseSubject,LessonPlan[]>={
  ],
  analog:[
   {name:'Trace a current path',story:'Nia has one spare indicator for the rescue panel. Choose a safe current before testing it on the supply.',
-   concept:'Voltage is a potential difference. Current flows around a closed path. A resistor limits it, a capacitor stores charge, and a diode conducts mainly from anode to cathode. A small base current can control a larger BJT collector current until the load limits it.',
+   concept:'Voltage is a potential difference. Current flows around a closed path. A resistor limits it, a capacitor stores charge, and a diode conducts mainly from anode to cathode. A light-emitting diode (LED) lights when forward current flows. Its forward drop is the voltage across it while conducting.',
    formula:'V = IR · P = VI · LED current ≈ (supply − forward drop) / R',clip:1,
    steps:['For a 7 V source and a 2 V lamp drop, the resistor must absorb 5 V.','For 5 mA, divide 5 V by 0.005 A. Choose 1 kΩ. The resistor dissipates 25 mW.','Try the LED bench. Tap a terminal and its destination to wire them. Probe the LED, then double the resistance. Its forward current should drop.'],
-   practice:[['A 6 V source feeds 2 kΩ. Current in mA?',3,'Volts divided by kilo-ohms gives milliamps.'],['A 2 V diode carries 10 mA. Power in mW?',20,'Multiply volts by milliamps.'],['Active BJT with β = 80 and 25 µA base current. Collector current in mA?',2,'Multiply by beta, then convert microamps to milliamps.']]},
+   practice:[['A 6 V source feeds 2 kΩ. Current in mA?',3,'Volts divided by kilo-ohms gives milliamps.'],['A 2 V diode carries 10 mA. Power in mW?',20,'Multiply volts by milliamps.'],['A bipolar junction transistor (BJT) operates in its active region with current gain β = 80. If its base current is 25 µA, what is its collector current in mA?',2,'Multiply by beta, then convert microamps to milliamps.']]},
   {name:'Amplify without clipping',story:'The hangar microphone sends a distorted test call. Set a quiet operating point and find a gain that leaves room for both peaks.',
    concept:'Bias sets the no-signal collector voltage. The collector resistor converts current changes to inverted voltage changes. Negative feedback in an op-amp trades gain for predictable response. A first-order low-pass falls by about 3 dB at its corner.',
    formula:'Vc = Vcc − Ic Rc · noninverting gain = 1 + Rf/Rg · fc = 1/(2πRC)',clip:6,
@@ -53,6 +53,6 @@ export const tutorials:Record<CourseSubject,LessonPlan[]>={
    concept:'State space tracks internal variables with x′ = Ax + Bu and y = Cx + Du. State feedback u = r − Kx moves the poles of A − BK. Keep the inner loop faster than the outer loop. Integral action removes persistent error but can wind up. Filter derivative action to limit noise.',
    formula:'Velocity v′ = −av + bu · closed pole = −(a + bK) · position p′ = v',clip:21,
    steps:['Take a = 2 and b = 1. To place the inner pole at −8, choose K = 6.','The velocity time constant is 0.125 s. Start with an outer loop several times slower and compare effort with settling time.','Inject a disturbance. Increase damping if the response rings. Check that the control demand fits the actuator before increasing integral gain.'],
-   practice:[['Scalar plant a = 3, b = 2, K = 2. Closed pole?',-7,'Use −(a + bK).'],['A velocity pole is −5 per second. Time constant in seconds?',.2,'Take the reciprocal of the decay rate.'],['For p′ = v and constant v = 3 m/s, distance in 4 s?',12,'Integrate velocity over the interval.']]}
+   practice:[['For v′ = −av + bu and u = −Kv, with a = 3, b = 2 and K = 2, what is the closed-loop pole?',-7,'Use −(a + bK).'],['A velocity pole is −5 per second. Time constant in seconds?',.2,'Take the reciprocal of the decay rate.'],['For p′ = v and constant v = 3 m/s, distance in 4 s?',12,'Integrate velocity over the interval.']]}
  ]
 }

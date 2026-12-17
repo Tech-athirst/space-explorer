@@ -1,3 +1,4 @@
+import {PracticeLesson} from './PracticeLesson'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {Problem} from '../Labs/Problem'
 import {useRef,useState} from 'react'
@@ -20,6 +21,7 @@ export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
   const [line,reveal]=useState(0)
   const [answers,write]=useState(['','',''])
   const fields=useRef<(HTMLInputElement|null)[]>([])
+  const [prepared,prepare]=useState(false)
   const [checked,check]=useState(false)
   const valid=plan.practice.map(([,v],j)=>answers[j].trim()!==''&&Math.abs(Number(answers[j])-v)<1e-6)
   const theory=subject==='digital'?design(plan.clip).theory:({analog,control})[subject][plan.clip].theory
@@ -28,6 +30,7 @@ export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
   </ProfessorTutorial>
   function advance(){
     if(step!==4){go(step+1);return}
+    if(!prepared){prepare(true);window.scrollTo(0,0);return}
     const first=valid.indexOf(false)
     if(first!==-1){
       check(true)
@@ -63,7 +66,8 @@ export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
         <TutorialBench professor={professor} c={c} subject={subject} steps={step===3?plan.steps.slice(0,line+1):[]} done={()=>{if(!experiment)save(3)}} experiment={experiment}/>
         {step===3&&line<2&&<button onClick={()=>reveal(line+1)}>Next example step</button>}
       </>}
-      {step===4&&<section>
+      {step===4&&!prepared&&<PracticeLesson subject={subject} c={c}/>}
+      {step===4&&prepared&&<section>
         <Problem title={plan.name+' · Practice'}>{plan.practice.map(([q],i)=><p key={i}>{i+1}. {q}</p>)}</Problem>
         {professor}
         <article className="missionBrief"><strong role="status">{checked?valid.filter(Boolean).length+' / 3 correct':'Answer all three questions to finish the tutorial.'}</strong>
@@ -71,9 +75,9 @@ export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
           write(answers.map((x,j)=>i===j?e.target.value:x))
         }}/></label>{checked&&<p id={'feedback-'+i}>{valid[i]?'✓ Correct. ':answers[i].trim()?'Try again. ':'Enter a number. '}{why}</p>}</div>)}
         <button onClick={()=>check(true)}>Check practice</button></article></section>}
-      <div className="tools">{step>0&&<button onClick={()=>go(step-1)}>Back</button>}
+      <div className="tools">{step>0&&<button onClick={()=>{if(step===4&&prepared){prepare(false);window.scrollTo(0,0)}else go(step-1)}}>{step===4&&prepared?'Review examples':'Back'}</button>}
         <button className="primary" disabled={step===3&&(!experiment||line!==2)} onClick={advance}>
-          {step===4?saved===5?'Return to challenges':'Complete tutorial · Unlock 12 challenges':stages[step+1]+' →'}</button>
+          {step===4?!prepared?'Start practice →':saved===5?'Return to challenges':'Complete tutorial · Unlock 12 challenges':stages[step+1]+' →'}</button>
       </div>
     </section>
   </main>
