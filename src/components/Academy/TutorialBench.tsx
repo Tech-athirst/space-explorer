@@ -1,3 +1,4 @@
+import {bus} from '../../simulations/network-theory/level-01'
 import {Problem} from '../Labs/Problem'
 import {tutorials} from '../../subjects/tutorials'
 import {lazy,useMemo,useState} from 'react'
@@ -60,20 +61,36 @@ function LogicDemo({c,done}:Props){
 
 function AnalogDemo({c,done}:Props){
   const [x,set]=useState([330,40,10][c])
-  const parts=structuredClone(c?examples.BJT:examples.Lamp)
-  if(!c)parts[1].p[0]=x
-  if(c===1)parts[2].p[0]=x*1e-6
-  const f=analyze(parts),gain=100/(1+x),wave=Array.from({length:121},(_,i)=>Math.max(-3,Math.min(3,.5*gain*Math.sin(i*Math.PI/30))))
+  if(c===0){
+    const f=bus(6,x,1000,1000,true)
+    return <>
+      <p>6 V → feed resistor → two parallel 1 kΩ branches → ground</p>
+      <label className="dial">Feed resistance (Ω)
+        <input type="range" min="100" max="1200" step="10" value={x} onChange={e=>{
+          const v=+e.target.value
+          set(v)
+          if(bus(6,v,1000,1000,true).node===3)done()
+        }}/><b>{x} Ω</b>
+      </label>
+      <div aria-live="polite">
+        <p>KVL · {f.drop.toFixed(2)} V feed + {f.node.toFixed(2)} V branch = 6 V</p>
+        <p>KCL · {(f.input*1000).toFixed(2)} mA in = {(f.ia*1000).toFixed(2)} mA + {(f.ib*1000).toFixed(2)} mA out</p>
+      </div>
+      <meter aria-label="Branch voltage" min="0" max="6" value={f.node}/>
+    </>
+  }
+  const parts=examples.BJT.map(p=>p.id==='I1'?{...p,p:[x*1e-6]}:p)
+  const f=c===1?analyze(parts):null
+  const gain=100/(1+x),wave=Array.from({length:121},(_,i)=>Math.max(-3,Math.min(3,.5*gain*Math.sin(i*Math.PI/30))))
   return <>
-    <p>{['5 V → R → LED (1.9 V knee, 12 Ω slope) → ground','12 V → 1 kΩ → NPN collector · β = 100','0.5 V peak → amplifier A = 100 → feedback β → limiter'][c]}</p>
-    <label className="dial">{['Resistance Ω','Base current µA','Feedback %'][c]} <input type="range" min={[100,10,1][c]} max={[1200,130,40][c]} step={c?1:10} value={x} onChange={e=>{
+    <p>{f?'12 V → 1 kΩ → NPN collector · β = 100':'0.5 V peak → amplifier A = 100 → feedback β → limiter'}</p>
+    <label className="dial">{f?'Base current µA':'Feedback %'} <input type="range" min={f?10:1} max={f?130:40} value={x} onChange={e=>{
       const v=+e.target.value;set(v)
-      const current=3100/(12+v)
-      if(c===0?current>=4&&current<=6:c===1?v===60:50/(1+v)<=3&&50/(1+v)>=2.5)done()
+      if(c===1?v===60:50/(1+v)<=3&&50/(1+v)>=2.5)done()
     }}/><b>{x}</b></label>
-    {c===2?<><Plot samples={wave} label="Clamped output V"/><p>Gain {pretty(gain)} · {gain*.5>3?'Clipping':'Linear range'} · unclipped peak {pretty(.5*gain)} V</p></>:
-      <><p>{c?'Collector '+pretty(f.nodes.c)+' V · '+f.regions.Q1:'LED '+pretty(f.nodes.b)+' V'} · {pretty(f.amps.R1*1000)} mA</p>
-      <meter min="0" max={c?12:30} value={c?f.nodes.c:f.amps.R1*1000}/></>}
+    {f?<><p>Collector {pretty(f.nodes.c)} V · {f.regions.Q1} · {pretty(f.amps.R1*1000)} mA</p>
+      <meter min="0" max={12} value={f.nodes.c}/></>:
+      <><Plot samples={wave} label="Clamped output V"/><p>Gain {pretty(gain)} · {gain*.5>3?'Clipping':'Linear range'} · unclipped peak {pretty(.5*gain)} V</p></>}
   </>
 }
 
@@ -98,12 +115,12 @@ function ServoDemo({c,done}:Props){
 }
 const goals={
   digital:['Make the AND lamp light.','Set D and enable HIGH, then clock the bit into Q.','Hold READY for two edges without STOP to reach RUN.'],
-  analog:['Adjust R to keep the LED between 4 and 6 mA.','Center the collector at 6 V on a 12 V supply.','Reduce gain until the sine just fits the ±3 V rails. Aim for a peak of 2.5–3 V.'],
+  analog:['Adjust the feed resistor for 3 V across each parallel branch.','Center the collector at 6 V on a 12 V supply.','Reduce gain until the sine just fits the ±3 V rails. Aim for a peak of 2.5–3 V.'],
   control:['Close the loop and reduce final error to 0.25 or less.','Raise K until the poles become a complex pair.','Tune the inner pole to −8 while keeping outer position feedback.']
 }
 const instructions={
   digital:['Select AND and turn both A and B to 1.','Set D and Enable to 1, then press ↑ Clock edge.','Set Ready to 1 and Stop to 0, then press ↑ Clock edge twice.'],
-  analog:['Adjust Resistance until the meter reads 4–6 mA.','Adjust Base current until Collector reads 6 V.','Adjust Feedback until the unclipped peak is 2.5–3 V.'],
+  analog:['Adjust feed resistance until the branch voltage is 3 V.','Adjust Base current until Collector reads 6 V.','Adjust Feedback until the unclipped peak is 2.5–3 V.'],
   control:['Switch to Closed loop and increase Gain K until final error is at most 0.25.','Raise Gain K until the poles have an imaginary part.','Adjust Gain K until the inner velocity pole reads −8.']
 }
 export function TutorialBench({subject,c,done,steps,experiment,professor}:{professor:React.ReactNode,subject:CourseSubject,steps:string[],experiment:boolean}&Props){

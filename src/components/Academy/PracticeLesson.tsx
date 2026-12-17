@@ -1,14 +1,11 @@
-import {useState} from 'react'
-import {examples} from '../../simulations/analog/bench'
-import {analyze} from '../../simulations/analog/solver'
-import {transistor} from '../../subjects/preparation'
 import type {CourseSubject} from '../../subjects/academy'
 import type {Chapter} from '../../subjects/chapters'
 
 const examplesBySubject:Record<CourseSubject,[string[],string[],string[]]>={
   analog:[
     ['A kilo-ohm is 1000 Ω and a milliamp is 0.001 A. Using I = V/R, 8 V across 4 kΩ gives 8/4000 A = 2 mA.',
-     'Power is voltage across the device times current through it. Volts times milliamps gives milliwatts. A diode dropping 1.5 V at 6 mA dissipates 9 mW.'],
+     'Kirchhoff’s voltage law (KVL) balances a loop. If a 10 V supply drives two series resistors and one drops 4 V, the other drops 10 − 4 = 6 V.',
+     'Kirchhoff’s current law (KCL) balances a junction. If 12 mA enters and one branch takes 5 mA, the other carries 12 − 5 = 7 mA.'],
     ['For an active NPN bipolar transistor, β multiplies base current. At β = 100, 10 µA becomes 1 mA. A 2 kΩ collector resistor drops 2 V, leaving 7 V from a 9 V rail.',
      'An op-amp drives its output until the feedback tap matches the positive input. With 8 kΩ from output to tap and 2 kΩ from tap to ground, the tap sees one fifth of the output. Gain is 1 + 8/2 = 5.',
      'A capacitor takes longer to charge when resistance or capacitance increases. The corner frequency 1/(2πRC) moves inversely. Tripling R moves a 900 Hz corner to 300 Hz.'],
@@ -39,27 +36,9 @@ const examplesBySubject:Record<CourseSubject,[string[],string[],string[]]>={
   ]
 }
 
-function TransistorDemo(){
-  const [drive,setDrive]=useState(30)
-  const circuit=examples.BJT.map(part=>part.id==='I1'?{...part,p:[drive*1e-6]}:part)
-  const reading=analyze(circuit)
-  return <>
-    <h2>How a transistor controls current</h2>
-    <p>{transistor[0]}</p><p>{transistor[1]}</p>
-    <div className="signalChain">12 V → 1 kΩ → Collector → Emitter → Ground</div>
-    <label className="dial">Base current (µA)
-      <input type="range" min="0" max="150" step="5" value={drive} onChange={e=>setDrive(+e.target.value)}/>
-      <b>{drive} µA</b>
-    </label>
-    <output aria-live="polite">β = 100 · {reading.regions.Q1} · Collector current {(reading.amps.Q1*1000).toFixed(2)} mA · Collector voltage {reading.nodes.c.toFixed(2)} V</output>
-    <p>Slide to zero for cutoff. Increase the drive and watch the collector voltage fall. Above about 118 µA the resistor limits the current. This is saturation, where multiplying by β overestimates the current.</p>
-  </>
-}
-
 export function PracticeLesson({subject,c}:{subject:CourseSubject,c:Chapter}){
   return <article className="missionBrief">
     <strong>Professor Vega · Before practice</strong>
     {examplesBySubject[subject][c].map(text=><p key={text}>{text}</p>)}
-    {subject==='analog'&&c===0&&<TransistorDemo/>}
   </article>
 }

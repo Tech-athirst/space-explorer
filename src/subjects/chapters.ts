@@ -1,5 +1,5 @@
 import {expansion} from './extensions.ts'
-import type {Subject} from './academy'
+import type {Activity,Subject} from './academy'
 
 export const chapterNames=['The Academy','Spaceship Construction','Space Expedition'] as const
 export const chapterScenes=['classroom','hangar','orbit'] as const
@@ -48,12 +48,12 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
   ],
   analog:[
     [
-      ['The First Circuit','Wire a DC lamp and explore voltage, current, resistance and Ohm’s law.'],
+      ['Ohm’s law, KVL and KCL','Balance voltage drops and branch currents, then wire a DC lamp.'],
       ['Inside a semiconductor','Explore charge carriers and a junction’s depletion region.'],
       ['Diode curves','Measure forward conduction and diode heating.'],
       ['Rectification','Turn alternating voltage into pulses with a bridge.'],
       ['Voltage references','Use a Zener diode to hold a reference voltage.'],
-      ['Transistor bias','Find the active region of a bipolar transistor.'],
+      ['BJT bias','Find the active region of a bipolar junction transistor.'],
       ['Small-signal gain','Compare a weak waveform with its amplified output.'],
       ['Operational amplifiers','Set closed-loop gain with a resistor pair.'],
       ['Oscillators and filters','Generate a tone and shape its spectrum.']
@@ -146,7 +146,44 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
     ]
   ]
 }
+// IDs address saved marks, audio, simulation fixtures and drafts. Only the
+// position in this list determines the visible number and the next challenge.
+// ID 1 is the chapter opener, which has its own progress and story flow.
+const order:Record<Subject,[number[],number[],number[]]>={
+  analog:[
+    [1,2,3,10,4,5,6,12,7,11,8,9],
+    [1,2,3,4,10,12,5,6,11,7,8,9],
+    [1,4,6,2,3,5,7,10,8,11,12,9]
+  ],
+  digital:[
+    [1,3,11,10,4,2,5,12,6,7,8,9],
+    [1,10,2,3,12,4,5,11,6,7,8,9],
+    [1,10,11,2,12,3,4,5,6,7,8,9]
+  ],
+  control:[
+    [1,2,3,4,5,10,6,11,12,8,9,7],
+    [1,2,3,4,5,6,7,10,8,11,12,9],
+    [1,2,3,4,5,6,8,10,7,11,12,9]
+  ],
+  network:[
+    [1,3,2,4,5,6,7,8,9],
+    [1,2,3,7,6,4,5,8,9],
+    [1,3,4,5,2,6,7,9,8]
+  ]
+}
 export function levels(subject:Subject,chapter:Chapter){
   const extra=subject==='network'?[]:expansion[subject].slice(chapter*3,chapter*3+3)
-  return [...plans[subject][chapter],...extra].map(([title,description],i)=>({title,description,number:i+1,locked:false}))
+  const entries=[...plans[subject][chapter],...extra]
+  return order[subject][chapter].map((id,i)=>{
+    const [title,description]=entries[id-1]
+    return {id,title,description,number:i+1,locked:false}
+  })
+}
+export function challenge({subject,chapter,level}:Activity){
+  return levels(subject,chapter).find(row=>row.id===level)!
+}
+export function nextChallenge({subject,chapter,level}:Activity){
+  const ids=order[subject][chapter]
+  const i=ids.indexOf(level)
+  return i<0?undefined:ids[i+1]
 }

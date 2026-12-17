@@ -6,7 +6,7 @@ const Practical=lazy(()=>import('../Labs/Practical'))
 import {Flight} from './Flight'
 import {useMemo,useState} from 'react'
 import {activityXP,titles,type Activity} from '../../subjects/academy'
-import {levels,chapterNames} from '../../subjects/chapters'
+import {challenge,chapterNames} from '../../subjects/chapters'
 import {design} from '../../subjects/missions/digital'
 import {missions as analog} from '../../subjects/missions/analog'
 import {missions as network} from '../../subjects/missions/network'
@@ -22,7 +22,7 @@ type Review={tutorial?:React.ReactNode,submit:(ok:boolean,feedback:string)=>void
 export default function Mission({activity,close,complete,best}:Props){
   const {subject:s,chapter:c,level:l}=activity
   const i=c*8+l-2
-  const entry=levels(s,c)[l-1]
+  const entry=challenge(activity)
   const task=useMemo(()=>s==='digital'?design(i):{analog,network,control}[s][i],[s,i])
   const [advanced,next]=useState(false)
   const [score,mark]=useState(0)
@@ -39,7 +39,7 @@ export default function Mission({activity,close,complete,best}:Props){
   const speaker=({digital:'Mira',analog:'Nia',network:'Ravi',control:'Tess'} as const)[s]
   const tutorial=<ProfessorTutorial><Narration clips={[{speaker,text:task.story,clip:clip+0},{speaker:'Professor Vega',text:task.theory,clip:clip+1}]}/></ProfessorTutorial>
   return <main className={'academy field '+s}>
-    <div className="tools"><button onClick={close}>← All {s==='network'?'chapters':'levels'}</button><small>{titles[s]} / {chapterNames[c]} / Challenge {l}</small>
+    <div className="tools"><button onClick={close}>← All {s==='network'?'chapters':'levels'}</button><small>{titles[s]} / {chapterNames[c]} / Challenge {entry.number}</small>
       <strong>{best?'Best '+best+'/100':activityXP(c)+' XP'}</strong></div>
     {s==='digital'&&c>0&&!advanced?<section>
       <Flight index={(c-1)*9+l-1} hint={review.hint} fail={()=>review.submit(false,'Check the first divergent cycle.')} pass={()=>review.submit(true,'Clocked design verified. Complete the supporting logic to earn credit.')}/>

@@ -1,6 +1,7 @@
+import {TransistorDemo} from './DeviceDemo'
 import {useState,type ReactNode} from 'react'
 import {titles,type Activity} from '../../subjects/academy'
-import {levels} from '../../subjects/chapters'
+import {challenge} from '../../subjects/chapters'
 import {flightBrief} from '../../subjects/missions/flight'
 import {preparation} from '../../subjects/preparation'
 import type {Lesson} from '../../subjects/digital/lessons'
@@ -26,19 +27,21 @@ export function BeforeChallenge({activity,children,exit,lab,flight=false,complet
   const [ready,start]=useState(false)
   const {subject,chapter,level}=activity
   if(complete)return children
+  const entry=challenge(activity)
   const title=subject==='digital'&&chapter>0&&level<=9
-    ?flightBrief(chapter,level).title:levels(subject,chapter)[level-1].title
+    ?flightBrief(chapter,level).title:entry.title
   const [concept,example]=preparation(activity)
   const notes=<>
     {(!lab||flight||lab.index===0)&&<><h2>{title}</h2><p>{concept}</p><strong>Worked example</strong><p>{example}</p></>}
     {lab&&<><h2>{lab.lesson.title}</h2><p>{lab.lesson.theory}</p><strong>Bench example</strong><p>{labExamples[lab.index]}</p></>}
-    {subject==='analog'&&<p>On the bench, connect matching nodes and ground the return. RMS measures effective magnitude. For a changing signal, square the samples, average them and take the square root. Check the load again with the source reduced to 85%.</p>}
+    {subject==='analog'&&chapter===0&&level===6&&<TransistorDemo/>}
+    {subject==='analog'&&(chapter!==0||level!==1)&&<p>On the bench, connect matching nodes and ground the return. RMS measures effective magnitude. For a changing signal, square the samples, average them and take the square root. Check the load again with the source reduced to 85%.</p>}
     {subject==='control'&&<p>Follow the arrows from command to controller to plant. A summing junction adds or subtracts each input according to its sign. Compare the actuator command (effort) with the plant output on the scope.</p>}
   </>
   if(ready)return <>{children}<details className="academy field"><summary>Review the lesson</summary>{notes}</details></>
   return <section className="academy field">
     <div className="tools"><button onClick={exit}>← Back</button>
-      <small>{titles[subject]} / {subject==='network'?'Chapter':'Level'} {chapter+1} / Challenge {level}</small>
+      <small>{titles[subject]} / {subject==='network'?'Chapter':'Level'} {chapter+1} / Challenge {entry.number}</small>
     </div>
     <article className="missionBrief arrive">
       <small>Professor Vega · Before you build</small>

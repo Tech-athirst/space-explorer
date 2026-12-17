@@ -39,7 +39,7 @@ for(const s of subjects){
  out.push('','## '+name)
  for(const c of chapters){
   out.push('','### Chapter '+(c+1)+' · '+chapterNames[c]+' · '+['Beginner to intermediate','Intermediate','Intermediate to advanced'][c])
-  for(const {number:l,title,description} of levels(s,c)){
+  for(const {id:l,number,title,description} of levels(s,c)){
    const i=c*8+l-2
    let story,lines,assessment,status
    if(l>9&&s!=='digital'){
@@ -90,8 +90,8 @@ for(const s of subjects){
    const dir='diagrams/'+slug(name)+'/chapter-0'+(c+1)+'/level-'+String(l).padStart(2,'0')
    const path=dir+'/'+slug(title)+'.svg'
    mkdirSync('docs/'+dir,{recursive:true})
-   writeFileSync('docs/'+path,diagram('0'+(c+1)+' / '+String(l).padStart(2,'0')+'   '+title,lines))
-   out.push('','#### '+l+' · '+title,'',story,'',description,'','['+status+']('+path+') · '+lines[0],'','**Assessment**  '+assessment)
+   writeFileSync('docs/'+path,diagram('0'+(c+1)+' / '+String(number).padStart(2,'0')+'   '+title,lines))
+   out.push('','#### '+number+' · '+title,'',story,'',description,'','['+status+']('+path+') · '+lines[0],'','**Assessment**  '+assessment)
   }
  }
 }

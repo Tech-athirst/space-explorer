@@ -49,8 +49,8 @@ export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
     return group.filter(i=>progress.completed.includes(lessons[i].id)).length+' / '+group.length+' labs passed'
   }
   const [level,...previews]=chapter===null?[]:levels(subject,chapter).map(row=>{
-    if(subject!=='digital'||chapter===0||row.number>9)return row
-    const {title,story}=flightBrief(chapter,row.number)
+    if(subject!=='digital'||chapter===0||row.id>9)return row
+    const {title,story}=flightBrief(chapter,row.id)
     return {...row,title,description:story}
   })
   if(chapter!==null&&subject!=='network'&&(review||!tutorialDone(progress.academy,subject,chapter))){
@@ -92,8 +92,8 @@ export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
       </article>
       <h2>{subject==='analog'&&chapter===0?'Devices and signals':'Engineering missions'}</h2>
       <div className="catalog">{previews.map(level=>
-        <button key={level.number} className="assignment" disabled={level.locked} onClick={()=>access.start({subject,chapter,level:level.number})}>
-          <small>Challenge {level.number} · {progress.academy.marks[activityId({subject,chapter,level:level.number})]!==undefined?'✓ Passed':'Start →'}</small><h3>{level.title}</h3>{level.description}
+        <button key={level.number} className="assignment" disabled={level.locked} onClick={()=>access.start({subject,chapter,level:level.id})}>
+          <small>Challenge {level.number} · {progress.academy.marks[activityId({subject,chapter,level:level.id})]!==undefined?'✓ Passed':'Start →'}</small><h3>{level.title}</h3>{level.description}
         </button>)}</div>
     </div>}
   </main>

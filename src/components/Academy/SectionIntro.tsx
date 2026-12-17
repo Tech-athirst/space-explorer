@@ -10,7 +10,7 @@ const outcomes={
     ['The docking controller must reject a bad command, even mid-flight.', 'Turn a sequence of events into states.','Combine stored decisions with live safety inputs.','Check timing and simplify redundant logic.']
   ],
   analog:[
-    ['Where does the current go when the lamp turns on?', 'Measure voltage and current in a closed circuit.','Use diodes to steer current.','Bias a transistor and measure signal gain.'],
+    ['Where does the current go when the lamp turns on?', 'Apply Ohm’s law, KVL and KCL.','Use diodes to steer current.','Bias a BJT, switch a MOSFET and explore amplifiers.'],
     ['The radio needs a steady supply and a clean signal.', 'Rectify and smooth a power rail.','Set transistor bias and op-amp feedback.','Check filter response and amplifier headroom.'],
     ['Can you bring a faint beacon through without distorting it?', 'Split gain between stages.','Find clipping, interference and thermal drift.','Balance bandwidth against stability.']
   ],

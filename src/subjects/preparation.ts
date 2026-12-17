@@ -1,7 +1,7 @@
 import type {Activity,Subject} from './academy.ts'
 
 // One short explanation and a separate rehearsal for each playable challenge.
-// Keep the order aligned with levels(), including the three extension slots.
+// Index by permanent challenge ID, independent of the teaching order.
 type Note = [concept:string,example:string]
 type Course = [Note[],Note[],Note[]]
 export const transistor:Note=[
@@ -50,9 +50,9 @@ const digital:Course=[[
 ]]
 
 const analog:Course=[[
- ['Voltage pushes charge around a closed loop. Current is charge per second. Series resistances add because the same current passes through each. Use I = V/R and power P = VI.','A 4 V battery with 300 Ω and 100 Ω in series drives 4/400 = 0.01 A, or 10 mA. Opening the switch breaks the whole path.'],
+ ['Voltage pushes charge around a closed loop. Current is charge per second. Series resistances add because the same current passes through each. Kirchhoff’s voltage law (KVL) says the voltage drops around a loop add to the supply. Kirchhoff’s current law (KCL) says current entering a junction equals current leaving it. Use I = V/R and power P = VI.','A 4 V battery with 300 Ω and 100 Ω in series drives 4/400 = 0.01 A, or 10 mA. The drops are 3 V and 1 V. Replacing the 100 Ω resistor with two parallel 200 Ω branches keeps the same total current and gives 5 mA per branch.'],
  ['Electrons and holes carry charge in a semiconductor. At a p–n junction a depleted region separates mobile charges. Reverse voltage widens that gap, reducing capacitance, the charge stored per volt.','If the gap doubles, capacitance halves. A 60 pF junction becomes 30 pF. A small parallel capacitor models this storage on the bench.'],
- ['A forward diode conducts from anode to cathode. In the fixed-drop model the resistor gets the supply voltage left after the diode drop. Power in the diode is its own voltage times current.','With 6 V, a 1 V drop and 1 kΩ, current is 5 mA. The diode dissipates 1 V × 5 mA = 5 mW.'],
+ ['A forward diode conducts from anode to cathode. An LED is a diode that emits light. In the fixed-drop model the resistor gets the supply voltage left after the diode drop. Power in the diode is its own voltage times current.','With 6 V, a 1 V drop and 1 kΩ, current is 5 mA. The diode dissipates 1 V × 5 mA = 5 mW.'],
  ['Alternating current reverses direction. A bridge routes each half-cycle through two forward diodes so the load current always flows the same way.','An 8 V peak through two 0.7 V drops leaves 6.6 V. A 60 Hz source gives 120 peaks per second. Keep the two AC terminals distinct.'],
  ['A reverse-biased Zener holds a nearly fixed voltage in breakdown. A series resistor limits supply current. The load takes its share first and the Zener carries the remainder.','9 V feeding a 5 V clamp through 1 kΩ supplies 4 mA. A 3 mA load leaves 1 mA for regulation. More than 4 mA would pull the voltage down.'],
  transistor,
@@ -60,7 +60,7 @@ const analog:Course=[[
  ['An operational amplifier amplifies the difference between its + and − inputs. Negative feedback returns part of the output to −. In linear operation the two inputs nearly match.','For a noninverting stage, gain = 1 + Rf/Rg. With 12 kΩ above the tap and 4 kΩ below, gain is 4. A 0.3 V input needs 1.2 V out.'],
  ['A Wien oscillator reinforces a tone using a series RC arm and parallel RC arm. Equal pairs select f = 1/(2πRC). A low-pass filter attenuates higher tones.','With 10 kΩ and 10 nF, RC = 100 µs and the tone is about 1592 Hz. At a first-order filter’s corner the amplitude ratio is about 0.707.'],
  ['An LED emits light in forward conduction. Put a resistor in series to set its current. With reduced supply, repeat the calculation using the new voltage.','A 2 V LED on 8 V through 600 Ω draws about 10 mA. At 7 V the same path supplies about 8.3 mA.'],
- ['A capacitor stores charge and its voltage changes gradually. A loaded divider sets the final voltage. With the supply shorted for the resistance calculation, both divider arms appear in parallel.','Two 2 kΩ arms give 1 kΩ in parallel. With 5 µF, τ = RC = 5 ms. From zero, one τ reaches about 63% of the final voltage.'],
+ ['First use a MOSFET as a voltage-controlled switch. Then investigate sensor startup. A capacitor stores charge and its voltage changes gradually. A loaded divider sets the final voltage. With the supply shorted for the resistance calculation, both divider arms appear in parallel.','Two 2 kΩ arms give 1 kΩ in parallel. With 5 µF, τ = RC = 5 ms. From zero, one τ reaches about 63% of the final voltage.'],
  ['An NPN switch sinks current toward ground. With no base drive it cuts off. In active operation Ic ≈ βIb. In saturation the collector load limits current and the collector sits near 0.2 V.','On 5 V with 1 kΩ the load allows about 4.8 mA. A base drive predicting 7 mA pushes the transistor into saturation instead.']
 ],[
  ['A bridge loses two diode drops. A reservoir capacitor supplies the load between peaks. A regulator needs input headroom even at the lowest point of the ripple.','At 100 peaks/s, a 10 mA load on 100 µF loses about IΔt/C = 1 V between peaks. A 9 V peak therefore leaves about 8 V at the trough.'],

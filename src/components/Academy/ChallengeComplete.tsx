@@ -1,7 +1,7 @@
 import {useContext,useEffect,useRef} from 'react'
 import {Access} from './access'
 import {Environment} from './ChapterMap'
-import {chapterNames,levels,type Chapter} from '../../subjects/chapters'
+import {chapterNames,challenge,nextChallenge,type Chapter} from '../../subjects/chapters'
 import {flightBrief} from '../../subjects/missions/flight'
 
 type Props={chapter:Chapter,number:number,score?:number,lab?:string,nextLab?:()=>void}
@@ -11,8 +11,11 @@ export function ChallengeComplete({chapter,number,score,lab,nextLab}:Props){
   const {scores,start,goToLevel,menu}=useContext(Access)!
   const row=scores.find(r=>r.stage===chapter)!
   const {subject,passed,total}=row
+  const activity={subject,chapter,level:number}
+  const entry=challenge(activity)
+  const next=nextChallenge(activity)
   const title=lab??(subject==='digital'&&chapter>0&&number<=9
-    ?flightBrief(chapter,number).title:levels(subject,chapter)[number-1].title)
+    ?flightBrief(chapter,number).title:entry.title)
   const nextSection=chapter===2?null:chapter===0?1:2
   const sectionDone=passed===total
   useEffect(()=>{
@@ -30,12 +33,12 @@ export function ChallengeComplete({chapter,number,score,lab,nextLab}:Props){
     </div>
     <div className="resultBody">
       <small>{chapterNames[chapter]} · {passed} / {total} challenges</small>
-      <h2 id="challenge-result">{nextLab?'Lab complete':'Challenge '+number+' complete'}</h2>
+      <h2 id="challenge-result">{nextLab?'Lab complete':'Challenge '+entry.number+' complete'}</h2>
       <p>{title}{score!==undefined&&' · '+score+'/100'}</p>
       <progress max={total} value={passed} aria-label="Section progress"/>
       <div className="tools">
         {nextLab?<button className="primary" onClick={nextLab}>Next lab →</button>:
-          number<total&&!sectionDone?<button className="primary" onClick={()=>start({subject,chapter,level:number+1})}>Next level · {number+1} →</button>:
+          next!==undefined&&!sectionDone?<button className="primary" onClick={()=>start({subject,chapter,level:next})}>Next challenge · {entry.number+1} →</button>:
           !sectionDone?<button className="primary" onClick={()=>goToLevel(chapter)}>View unfinished challenges</button>:
           nextSection!==null?<button className="primary" onClick={()=>goToLevel(nextSection)}>Next section · {chapterNames[nextSection]} →</button>:null}
         <button onClick={menu}>Back to menu</button>

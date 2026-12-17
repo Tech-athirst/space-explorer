@@ -1,3 +1,4 @@
+import {professorLines} from '../../subjects/lectures'
 import {PracticeLesson} from './PracticeLesson'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {Problem} from '../Labs/Problem'
@@ -25,8 +26,10 @@ export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
   const [checked,check]=useState(false)
   const valid=plan.practice.map(([,v],j)=>answers[j].trim()!==''&&Math.abs(Number(answers[j])-v)<1e-6)
   const theory=subject==='digital'?design(plan.clip).theory:({analog,control})[subject][plan.clip].theory
+  const clips=subject==='analog'&&c===0?professorLines(subject,c):
+    [{speaker:'Professor Vega' as const,text:theory,clip:subject+'-mission-'+plan.clip+'-1'}]
   const professor=<ProfessorTutorial>
-    <Narration autoPlay={false} clips={[{speaker:'Professor Vega',text:theory,clip:subject+'-mission-'+plan.clip+'-1'}]}/>
+    <Narration autoPlay={false} clips={clips}/>
   </ProfessorTutorial>
   function advance(){
     if(step!==4){go(step+1);return}
@@ -60,7 +63,7 @@ export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
         <Environment subject={subject} c={c}/></article>}
       {step===1&&<article className="missionBrief">
         <p>{plan.concept}</p><div className="signalChain">{plan.formula}</div>
-        <Narration clips={[{speaker:'Professor Vega',text:theory,clip:subject+'-mission-'+plan.clip+'-1'}]}/>
+        <Narration clips={clips}/>
       </article>}
       {(step===2||step===3)&&<>
         <TutorialBench professor={professor} c={c} subject={subject} steps={step===3?plan.steps.slice(0,line+1):[]} done={()=>{if(!experiment)save(3)}} experiment={experiment}/>

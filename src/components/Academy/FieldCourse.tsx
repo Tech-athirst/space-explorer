@@ -1,3 +1,4 @@
+import {CircuitLaws} from './CircuitLaws'
 import {BeforeChallenge} from './BeforeChallenge'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {ChallengeComplete} from './ChallengeComplete'
@@ -34,6 +35,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   const [earned,setEarned]=useState(0)
   const [demo,preview]=useState<number[]|null>(null)
   const {current:c,view,completed,drafts}=path
+  const [balanced,balance]=useState(false)
   const [qualifying,qualify]=useState(false)
   const [formula]=checkpoints[track][c]
   const lab=experiments[track][c]
@@ -57,10 +59,12 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   if(view==='map')return <ChapterMap progress={progress} subject={track} subjects={subjects} open={i=>{
     fail(false)
     qualify(false)
+    balance(false)
     preview(null)
     listen(false)
     save({...path,current:i,view:'lab',drafts:{...drafts,[i]:drafts[i]??defaults(track,i)}})
   }}/>
+  const laws=track==='analog'&&c===0&&view==='lab'&&!balanced
   return <BeforeChallenge key={track+c} activity={{subject:track,chapter:c,level:1}} exit={back} complete={view==='success'}>
   <main className={'academy field '+track}>
     <div className="tools"><button onClick={back}>← All {track==='network'?'chapters':'levels'}</button>
@@ -68,7 +72,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
       <strong>{completed.includes(c)?'✓ Complete':reward(c*3)+' XP'}</strong>
     </div>
 
-    {qualifying?<Practical title={levels(track,c)[0].title} subject={track} index={c*9} pass={check}/>:view==='success'?<article className="fieldResult arrive">
+    {laws?<CircuitLaws next={()=>{balance(true);window.scrollTo(0,0)}}/>:qualifying?<Practical title={levels(track,c)[0].title} subject={track} index={c*9} pass={check}/>:view==='success'?<article className="fieldResult arrive">
       <Environment subject={track} c={c}/>
       <h2>Challenge 1 complete {earned>0&&'· +'+earned+' XP'}</h2>
       <ChallengeComplete chapter={c} number={1}/>
@@ -118,6 +122,6 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
         {failed&&<p role="alert">{'Outside the target. '+lab.tip}</p>}
       </article>
     </div></section>}
-    {c===0&&view==='lab'&&<Practical title={levels(track,c)[0].title} subject={track} index={0}/>}
+    {!laws&&c===0&&view==='lab'&&<Practical title={levels(track,c)[0].title} subject={track} index={0}/>}
   </main></BeforeChallenge>
 }

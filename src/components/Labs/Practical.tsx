@@ -59,7 +59,7 @@ export default function Practical({tutorial,title,subject,index,pass,fail,hint}:
     {tips>0&&<p>{assignment.guide.slice(0,tips===1?2:Math.ceil(assignment.guide.length*.7)).join(' · ')}</p>}
   </>
   return <section className="qualification">
-    <Problem title={(title?title+' · ':'')+(pass?'Flight qualification':'Visual practice')+' '+(index>=27?10+(index-27)%3:index%9+1)}>
+    <Problem title={(title?title+' · ':'')+(pass?'Flight qualification':'Visual practice')}>
     <p>{assignment.brief}</p>
     {subject==='analog'&&<p>Place each assigned part once, in any order. Wire the circuit and ground the return. Use Wiring hint to see which pins share a node.{chapter>0&&' '+assignment.fixed}</p>}
     {subject!=='analog'&&chapter>0&&<p>{chapter===2?'Reconstruct the disconnected paths.':'Trace the damaged links.'} Keep the assigned equipment.

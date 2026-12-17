@@ -2,7 +2,7 @@ import {BeforeChallenge} from './components/Academy/BeforeChallenge'
 import {SectionIntro} from './components/Academy/SectionIntro'
 import {allowed,unlocked} from './subjects/academy'
 import {challengeCount} from './subjects/extensions'
-import {digitalChapter,type Chapter} from './subjects/chapters'
+import {challenge,digitalChapter,type Chapter} from './subjects/chapters'
 import {lazy,Suspense} from 'react'
 import {Access} from './components/Academy/access'
 import {Storytime} from './components/Academy/Storytime'
@@ -50,7 +50,7 @@ export function App() {
   const {activity,checkpoint,seen}=progress.academy
   const {current,completed}=progress
   const {last,journey}=progress.academy
-  const resumeLabel=checkpoint?titles[checkpoint.subject]+' · Level '+(checkpoint.chapter+1)+' · Challenge '+checkpoint.level:last==='digital'
+  const resumeLabel=checkpoint?titles[checkpoint.subject]+' · Level '+(checkpoint.chapter+1)+' · Challenge '+challenge(checkpoint).number:last==='digital'
     ?state.hasStarted||completed.length?completed.length+'/'+lessons.length+' digital labs passed':''
     :titles[last]+' · Chapter '+(journey[last].current+1)
   const missions=useMemo(()=>INITIAL_GAME_STATE.missions.map((m,i)=>({

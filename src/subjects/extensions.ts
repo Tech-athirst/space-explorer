@@ -13,8 +13,8 @@ export const expansion={
  ],
  analog:[
   ['Bench indicator','Protect a status LED and measure its voltage under reduced drive.'],
-  ['Sensor startup','Measure the charging voltage of a loaded sensor capacitor.'],
-  ['Transistor switch','Check sink current and collector headroom on a relay driver.'],
+  ['MOSFET sensor switch','Control a MOSFET with gate voltage, then measure the charging voltage of the sensor capacitor.'],
+  ['BJT switch','Check sink current and collector headroom on a relay driver.'],
   ['Bias divider','Reconstruct a loaded base divider for the hangar microphone.'],
   ['Hum filter','Recover the loaded RC input filter feeding the amplifier.'],
   ['Reference buffer','Connect the follower and verify the current delivered to its load.'],
