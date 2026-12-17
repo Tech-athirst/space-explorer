@@ -1,3 +1,7 @@
+import {SectionIntro} from './components/Academy/SectionIntro'
+import {allowed,unlocked} from './subjects/academy'
+import {challengeCount} from './subjects/extensions'
+import {digitalChapter,type Chapter} from './subjects/chapters'
 import {lazy,Suspense} from 'react'
 import {Access} from './components/Academy/access'
 import {Storytime} from './components/Academy/Storytime'
@@ -27,6 +31,8 @@ import './styles/opening.css'
 import './styles/studio.css'
 import './components/Academy/academy.css'
 
+const Tutorial=lazy(()=>import('./components/Academy/Tutorial'))
+const ExtraMission=lazy(()=>import('./components/Academy/ExtraMission'))
 const Mission=lazy(()=>import('./components/Academy/Mission'))
 const Laboratory=lazy(()=>import('./components/Labs/Laboratory'))
 export function App() {
@@ -37,11 +43,13 @@ export function App() {
   const [progress,setProgress]=useState(initial.progress)
   const [warning,warn]=useState(initial.warning)
   const [revisit,showStory]=useState(false)
+  const [overview,showOverview]=useState(false)
+  const [chapter,select]=useState<Chapter|null>(null)
   const [sandbox,showLab]=useState(false)
   const {activity,checkpoint,seen}=progress.academy
   const {current,completed}=progress
   const {last,journey}=progress.academy
-  const resumeLabel=checkpoint?titles[checkpoint.subject]+' · Level '+checkpoint.level:last==='digital'
+  const resumeLabel=checkpoint?titles[checkpoint.subject]+' · Level '+(checkpoint.chapter+1)+' · Challenge '+checkpoint.level:last==='digital'
     ?state.hasStarted||completed.length?completed.length+'/'+lessons.length+' digital labs passed':''
     :titles[last]+' · Chapter '+(journey[last].current+1)
   const missions=useMemo(()=>INITIAL_GAME_STATE.missions.map((m,i)=>({
@@ -69,6 +77,8 @@ export function App() {
   },[initial,state,progress])
 
   const handleNavigate=(screen:ScreenId)=>{
+    select(null)
+    showOverview(false)
     showLab(false)
     showStory(false)
     setProgress(old=>({...old,academy:{...old.academy,activity:undefined}}))
@@ -82,7 +92,12 @@ export function App() {
     if(screen==='missions'&&progress.stage!=='list')update({stage:'list'})
     setGameState(prev=>prev.activeScreen===screen?prev:{...prev,activeScreen:screen})
   }
+  function openSubject(screen:ScreenId){
+    handleNavigate(screen)
+    if(screen==='missions'||screen==='analog'||screen==='control'||screen==='network')showStory(true)
+  }
   function start(a:Activity){
+    select(null)
     update({academy:{...progress.academy,activity:a,checkpoint:a,last:a.subject}})
     setGameState(prev=>({...prev,activeScreen:a.subject==='digital'?'missions':a.subject}))
   }
@@ -113,12 +128,27 @@ export function App() {
   const subject=trackId??(state.activeScreen==='missions'?'digital':null)
   const story=subject&&(revisit||!seen.includes(subject))
   const rows=chapterScores(completed,progress.academy)
-  const close=()=>{showLab(false);update({academy:{...progress.academy,activity:undefined}})}
+  const requested=subject&&activity?.subject===subject?activity.chapter:
+    trackId&&journey[trackId].view!=='map'?journey[trackId].current:
+    subject==='digital'&&progress.stage!=='list'?digitalChapter(current):null
+  const gate=subject&&requested!==null&&!allowed(rows,progress.academy,subject,requested)
+  function goToLevel(next:Chapter){
+    if(!subject||!unlocked(rows,progress.academy,subject,next))return
+    handleNavigate(subject==='digital'?'missions':subject)
+    select(next)
+    showOverview(true)
+    window.scrollTo(0,0)
+  }
+  const train=(id:string,step:number)=>setProgress(old=>({...old,academy:{...old.academy,
+    training:{...old.academy.training,[id]:Math.max(old.academy.training[id]??0,step)}}}))
+  const leaveGate=()=>handleNavigate(subject==='digital'?'missions':trackId??'campaigns')
+  const ActiveMission=activity&&activity.level>9?ExtraMission:Mission
+  const close=()=>handleNavigate(state.activeScreen)
   function complete(a:Activity,score:number){
     const {academy}=progress,key=activityId(a)
     const old=academy.marks[key]
     update({academy:{...academy,marks:{...academy.marks,[key]:Math.max(old??0,score)}}})
-    if(old===undefined)award(activityXP(a.chapter),a.subject,9*a.chapter+a.level-1)
+    if(old===undefined)award(activityXP(a.chapter),a.subject,challengeCount(a.subject)*a.chapter+a.level-1)
   }
   useEffect(()=>window.scrollTo(0,0),[story,activity,sandbox])
   function savePath(path:ChapterSave,xp=0){
@@ -187,42 +217,47 @@ export function App() {
             activeScreen={gameState.activeScreen}
             telemetry={gameState.telemetry}
             audioEnabled={gameState.settings.audioEnabled}
-            onNavigate={handleNavigate}
+            onNavigate={openSubject}
             onToggleAudio={handleToggleAudio}
           />
         )}
 
         {gameState.activeScreen === 'menu' && (
-          <MainMenu counts={[0,1,2].map(c=>rows.filter(r=>r.stage===c&&r.passed===9).length)} resumeLabel={resumeLabel}
+          <MainMenu counts={[0,1,2].map(c=>rows.filter(r=>r.stage===c&&r.passed===r.total).length)} resumeLabel={resumeLabel}
             gameState={gameState}
             onStartClass={()=>handleNavigate('campaigns')}
             onExplore={()=>{enter(false);setStudio(true)}}
             onToggleAudio={handleToggleAudio}
             onContinue={()=>enter(true)}
-            onNavigate={handleNavigate}
+            onNavigate={openSubject}
           />
         )}
 
         {state.activeScreen==='rankings'&&<Rankings progress={progress} xp={state.telemetry.xp}
           rename={name=>update({academy:{...progress.academy,name}})}/>}
-        <Access.Provider value={{start,replay:()=>showStory(true),lab:()=>showLab(true)}}>
+        <Access.Provider value={{start,train,chapter,select,goToLevel,menu:()=>handleNavigate('menu'),scores:rows.filter(r=>r.subject===subject),dashboard:()=>handleNavigate('campaigns'),replay:()=>showStory(true),lab:()=>showLab(true)}}>
         <DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:!!opening}}>
         <Suspense fallback={<main className="academy">Loading instruments…</main>}>
         {subject&&story?<Storytime key={subject} subject={subject} finish={()=>{
           if(!seen.includes(subject))update({academy:{...progress.academy,seen:[...seen,subject]}})
           showStory(false)
-        }}/>:subject&&activity&&subject===activity.subject?
-          <Mission key={activityId(activity)} activity={activity} close={close} complete={complete} best={progress.academy.marks[activityId(activity)]}/>:
+        }}/>:subject&&overview&&chapter!==null?
+          <SectionIntro subject={subject} chapter={chapter}
+            begin={()=>{showOverview(false);window.scrollTo(0,0)}}
+            back={()=>handleNavigate(subject==='digital'?'missions':subject)}/>:gate&&subject&&subject!=='network'&&requested!==null?
+          unlocked(rows,progress.academy,subject,requested)?
+          <Tutorial key={subject+requested} c={requested} subject={subject} saved={progress.academy.training[subject+'-'+requested]??0}
+            save={step=>train(subject+'-'+requested,step)} exit={leaveGate} finish={()=>{}}/>:
+          <main className="academy"><h1>Level {requested+1} locked</h1><p>Complete the earlier tutorial and challenges first. Your existing results are saved.</p><button onClick={leaveGate}>View levels</button></main>:
+          subject&&activity&&subject===activity.subject?
+          <ActiveMission key={activityId(activity)} activity={activity} close={close} complete={complete} best={progress.academy.marks[activityId(activity)]}/>:
           sandbox&&trackId?<Laboratory subject={trackId} close={close}/>:<>
         {trackId&&<DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:false}}>
           <FieldCourse key={trackId} track={trackId} progress={progress} path={progress.academy.journey[trackId]} save={savePath}
             subjects={()=>handleNavigate('campaigns')} rankings={()=>handleNavigate('rankings')}/>
         </DialogueContext.Provider>}
 
-        {state.activeScreen==='campaigns'&&<Campaigns progress={progress} enter={id=>{
-          if(id==='digital')enter(false)
-          else handleNavigate(id)
-        }}/>}
+        {state.activeScreen==='campaigns'&&<Campaigns progress={progress} enter={id=>openSubject(id==='digital'?'missions':id)}/>}
         {gameState.activeScreen === 'missions' && (
           <DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:!!opening}}>
           <MissionControlScreen choose={chooseLab} replayIntro={()=>{setReplayPage(0);showOpening('replay')}} free={studio} studio={setStudio} progress={progress} update={p=>{

@@ -8,12 +8,13 @@ import {professorLines} from '../src/subjects/lectures.ts'
 import {lessons} from '../src/subjects/digital/lessons.ts'
 import {defaults,experiments,validDraft} from '../src/simulations/chapterLabs.ts'
 
-for(const subject of subjects)test(subject+' has three chapters with nine playable levels each',()=>{
+for(const subject of subjects)test(subject+' has three chapters with the full challenge catalog',()=>{
   assert.equal(chapters.length,3)
   for(const c of chapters){
     const plan=levels(subject,c)
-    assert.equal(plan.length,9)
-    assert.deepEqual(plan.filter(l=>!l.locked).map(l=>l.number),[1,2,3,4,5,6,7,8,9])
+    const count=subject==='network'?9:12
+    assert.equal(plan.length,count)
+    assert.deepEqual(plan.filter(l=>!l.locked).map(l=>l.number),Array.from({length:count},(_,i)=>i+1))
     assert.ok(plan.every(l=>l.title&&l.description))
     const clips=professorLines(subject,c)
     assert.equal(clips.length,subject==='digital'?Number(c>0):2)

@@ -1,3 +1,4 @@
+import {expansion} from './extensions.ts'
 import type {Subject} from './academy'
 
 export const chapterNames=['The Academy','Spaceship Construction','Space Expedition'] as const
@@ -146,5 +147,6 @@ const plans:Record<Subject,[Plan,Plan,Plan]>={
   ]
 }
 export function levels(subject:Subject,chapter:Chapter){
-  return plans[subject][chapter].map(([title,description],i)=>({title,description,number:i+1,locked:false}))
+  const extra=subject==='network'?[]:expansion[subject].slice(chapter*3,chapter*3+3)
+  return [...plans[subject][chapter],...extra].map(([title,description],i)=>({title,description,number:i+1,locked:false}))
 }

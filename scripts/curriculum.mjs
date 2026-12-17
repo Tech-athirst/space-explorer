@@ -1,3 +1,5 @@
+import {extraDigital} from '../src/subjects/missions/additional.ts'
+import {extensionIndex} from '../src/subjects/extensions.ts'
 import {flightDesign} from '../src/subjects/missions/flight.ts'
 import {fixture} from '../src/subjects/missions/electrical.ts'
 import {rig} from '../src/subjects/missions/guidance.ts'
@@ -30,7 +32,7 @@ ${rows.map((line,j)=>`<g transform="translate(38 ${86+j*66})">
 </g>`).join('\n')}
 </g></svg>\n`
 }
-const out=['# Flight curriculum','','Four subjects, twelve chapters and 108 interactive activities. Each chapter starts with an instrument or digital lab sequence. Chapter 1 adds optional visual exercises for field subjects. Chapters 2 and 3 require a second design qualification. Electrical pin lists use SI units and node 0 for chassis. Control inputs are listed top to bottom. The linked SVGs are signal paths and functional block diagrams. Digital port suffixes start at zero, with the first output written as the bare ID.','','Simulation status describes the model used. Automated checks cover reference configurations and rejection cases. The index does not certify independent educational review of each lesson.']
+const out=['# Flight curriculum','','Four subjects, twelve chapters and 135 interactive activities. Each chapter starts with an instrument or digital lab sequence. Chapter 1 adds optional visual exercises for field subjects. Chapters 2 and 3 require a second design qualification. Electrical pin lists use SI units and node 0 for chassis. Control inputs are listed top to bottom. The linked SVGs are signal paths and functional block diagrams. Digital port suffixes start at zero, with the first output written as the bare ID.','','Simulation status describes the model used. Automated checks cover reference configurations and rejection cases. The index does not certify independent educational review of each lesson.']
 for(const s of subjects){
  const name=titles[s]
  const models=s==='digital'?null:(await import('../src/subjects/missions/'+s+'.ts')).missions
@@ -40,7 +42,12 @@ for(const s of subjects){
   for(const {number:l,title,description} of levels(s,c)){
    const i=c*8+l-2
    let story,lines,assessment,status
-   if(l===1&&s==='digital'){
+   if(l>9&&s!=='digital'){
+    story='Independent construction exercise'
+    status=s==='control'?'Block diagram':'Circuit editor'
+    assessment='Build and verify the design.'
+    lines=[title]
+   }else if(l===1&&s==='digital'){
     const group=digitalGroups[c]
     story=group.map(n=>lessons[n].scene).join(' ')
     lines=group.map(n=>digital[n])
@@ -50,40 +57,40 @@ for(const s of subjects){
     const e=experiments[s][c]
     story=e.story
     lines=[s==='network'?net[c]:e.diagram,...e.controls.map(([label,min,max,,v,options])=>label+' · '+(options?.join(' / ')??(min+' to '+max))+' · start '+(options?.[v]??v)),checkpoints[s][c][0]]
-    assessment=e.goal+' '+checkpoints[s][c][1]
+    assessment=e.goal
     status='Interactive chapter instrument'
    }else if(s==='digital'){
-    const d=design(i)
+    const d=l>9?extraDigital(extensionIndex(c,l)):design(i)
     story=d.story
-    lines=['Switches · '+d.spec.inputs.join(', '),...d.blocks.map(b=>b.sources.join(', ')+' → '+b.id+' ['+b.kind+']'),...d.spec.outputs.map((o,j)=>d.taps.split(' ')[j]+' → LED '+o),d.equation]
-    assessment='Predict the HIGH count for '+d.spec.outputs[0]+'. Build within '+d.spec.limit+' blocks and match all words'+(d.sequential?' and sampled transitions.':'.')
+    lines=['Switches · '+d.spec.inputs.join(', '),...d.blocks.map(b=>b.sources.join(', ')+' → '+b.id+' ['+b.kind+']'),...d.spec.outputs.map((o,j)=>d.taps.split(' ')[j]+' → LED '+o),d.equation].filter(Boolean)
+    assessment='Build within '+d.spec.limit+' blocks and match all words'+(d.sequential?' and sampled transitions.':'.')
     status=d.sequential?'Clocked logic editor':'Combinational editor'
    }else{
     const m=models[i],start=calibration(m,i),goal=m.solve(...m.design)
     story=m.story
     lines=[m.knobs.map((k,j)=>k+' = '+pretty(start[j])).join(' · '),m.path,m.equation,'Measure → '+m.outputs.join(' and ')]
-    assessment='Diagnose '+m.outputs[1]+', predict '+m.outputs[0]+' at the test point and tune '+m.outputs.map((k,j)=>k+' to '+pretty(goal[j])).join(' and ')+' within '+[8,4,1.5][c]+'%.'
+    assessment='Tune '+m.outputs.map((k,j)=>k+' to '+pretty(goal[j])).join(' and ')+' within '+[8,4,1.5][c]+'%.'
     status='Interactive two-parameter model'
    }
-   const index=c*9+l-1
-   if(s==='digital'&&c){
+   const index=l>9?27+extensionIndex(c,l):c*9+l-1
+   if(s==='digital'&&c&&l<=9){
      const d=flightDesign(index-9)
      lines.push('Clocked build · '+d.title,'Inputs · '+d.spec.inputs.join(', '),...d.blocks.map(b=>b.sources.join(', ')+' → '+b.id+' ['+b.kind+']'),...d.spec.outputs.map((o,j)=>d.taps.split(' ')[j]+' → LED '+o),d.equation)
-     assessment+=' '+d.story+' Predict ten samples and pass reachable-state verification.'
+     assessment+=' '+d.story+' Pass reachable-state verification.'
      status+=' + '+d.title
    }else if(s==='control'){
      const {brief,items}=rig(index)
      lines.push('Control bench · 8 seconds',...items.map(b=>b.id+' '+b.kind+' ← '+(b.inputs.join(', ')||'source')+' · '+Object.entries(b.params).map(([k,v])=>k+'='+v).join(' ')))
-     assessment+=(c?' Required diagram. ':' Optional diagram. ')+brief+' Compare output and effort at full and 60% command.'
+     assessment+=(c||l>9?' Required diagram. ':' Optional diagram. ')+brief+' Compare output and effort at full and 60% command.'
    }else if(s!=='digital'){
      const {brief,parts,window}=fixture(s,index)
      lines.push('Electrical bench · '+window+' s',...parts.map(t=>t.id+' '+catalog[t.k][0]+' · '+catalog[t.k][1].split(' ').map((p,j)=>p+'→'+t.n[j]).join(', ')+' · '+t.p.map((v,j)=>catalog[t.k][2+j*2]+'='+v).join(' ')+(t.initial?' · initial '+t.initial:' ')))
-     assessment+=(c?' Required circuit. ':' Optional circuit. ')+brief+' Verify load and source readings at full and 85% drive.'
+     assessment+=(c||l>9?' Required circuit. ':' Optional circuit. ')+brief+' Verify load and source readings at full and 85% drive.'
    }
-   const dir='diagrams/'+slug(name)+'/chapter-0'+(c+1)+'/level-0'+l
+   const dir='diagrams/'+slug(name)+'/chapter-0'+(c+1)+'/level-'+String(l).padStart(2,'0')
    const path=dir+'/'+slug(title)+'.svg'
    mkdirSync('docs/'+dir,{recursive:true})
-   writeFileSync('docs/'+path,diagram('0'+(c+1)+' / 0'+l+'   '+title,lines))
+   writeFileSync('docs/'+path,diagram('0'+(c+1)+' / '+String(l).padStart(2,'0')+'   '+title,lines))
    out.push('','#### '+l+' · '+title,'',story,'',description,'','['+status+']('+path+') · '+lines[0],'','**Assessment**  '+assessment)
   }
  }

@@ -9,7 +9,7 @@ import {Plot,Storage} from './Shared'
 import {pretty} from '../../subjects/missions/model'
 
 type Result=ReturnType<typeof runBench>
-export default function Electrical({network,initial,slot,seconds=.01,verify}:{network:boolean,initial?:Element[],slot?:string,seconds?:number,verify?:(parts:Element[])=>void}){
+export default function Electrical({network,initial,slot,seconds=.01,measurement,verify}:{measurement?:React.ReactNode,network:boolean,initial?:Element[],slot?:string,seconds?:number,verify?:(parts:Element[])=>void}){
   const base=initial??(network?examples.Divider:examples.BJT)
   const {now:parts,edit,undo,redo,previous,following}=useHistory(base)
   const [selected,pick]=useState(base.length-1)
@@ -68,7 +68,6 @@ export default function Electrical({network,initial,slot,seconds=.01,verify}:{ne
   const names=Array.from(new Set(parts.flatMap(p=>p.n).filter(Boolean)))
   const reset=()=>{replace(base);time(seconds);start(true);seek(399)}
   return <div className="workbench">
-    <p>Add a component, then tap two pin buttons to wire them. Equal node labels form one junction. Select a pin and choose Ground for the return. Select a part name to probe or edit it. Use SI units, e.g. 1e-6 F.</p>
     {!initial&&<div className="tools"><strong>Examples</strong>{Object.entries(examples).filter(([,v])=>v.every(p=>kinds.includes(p.k))).map(([name,list])=>
       <button key={name} onClick={()=>replace([...list])}>{name}</button>)}</div>}
     <Canvas library={library} active={e?.id??''} selected={pin} pin={connect} cut={key=>assign('',key)}
@@ -81,6 +80,7 @@ export default function Electrical({network,initial,slot,seconds=.01,verify}:{ne
       links={wires(parts)} tiles={parts.map(x=>({...x,label:x.id+' · '+x.k+' '+pretty(x.p[0]),
         body:<SymbolMark k={x.k} on={(result?.f.amps[x.id]??0)>.0001}/>,
         pins:x.n.map((n,j)=>({key:x.id+':'+j,x:[-60,60,0][j],y:j===2?56:0,label:catalog[x.k][1].split(' ')[j]+' '+(n==='0'?'⏚':n)}))}))}/>
+    <p>Add a component, then tap two pin buttons to wire them. Equal node labels form one junction. Select a pin and choose Ground for the return. Select a part name to probe or edit it. Use SI units, e.g. 1e-6 F.</p>
     {notice&&<p role="alert">{notice}</p>}
     <div className="tools"><button disabled={!pin} onClick={()=>assign('0')}>⏚ Ground</button>
       <button disabled={!pin} onClick={()=>assign('')}>Detach pin</button>
@@ -91,6 +91,7 @@ export default function Electrical({network,initial,slot,seconds=.01,verify}:{ne
       <label>Window (s) <input type="number" value={duration} min={.000001} step="any" onChange={ev=>time(+ev.target.value)}/></label>
     </div>
     <Storage name={slot??(network?'network':'analog')} value={parts} restore={replace} valid={list=>Array.isArray(list)&&list.length<=40&&list.every(p=>kinds.includes(p.k)&&Array.isArray(p.n)&&p.n.length===catalog[p.k as Kind][1].split(' ').length&&p.n.every((n:unknown)=>typeof n==='string')&&Array.isArray(p.p)&&p.p.every(Number.isFinite)&&typeof p.id==='string')}/>
+    {measurement}
     {verify&&<button className="primary" disabled={!result||!live} onClick={()=>verify(parts)}>Certify circuit</button>}
     <div className="instruments">
       <article><strong>Wiring matrix · {parts.length} parts</strong>

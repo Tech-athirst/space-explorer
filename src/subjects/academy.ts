@@ -1,3 +1,4 @@
+import {challengeCount} from './extensions.ts'
 import {chapters,chapterNames,digitalGroups,isChapter,type Chapter} from './chapters.ts'
 import type {ChapterTrack} from '../simulations/experiment.ts'
 import {validDraft,experiments,defaults} from '../simulations/chapterLabs.ts'
@@ -33,6 +34,7 @@ export type Activity={subject:Subject,chapter:Chapter,level:number}
 export const activityId=(a:Activity)=>a.subject+'-'+a.chapter+'-'+a.level
 export const activityXP=(chapter:Chapter)=>[100,150,200][chapter]
 export type Academy={
+  training:Record<string,number>
   seen:Subject[]
   marks:Record<string,number>
   activity?:Activity
@@ -46,7 +48,7 @@ export type Academy={
   history:{at:number,xp:number,subject:Subject,mission:number}[]
 }
 const newPath=():PathSave=>({passed:0,current:0,view:'map',drafts:{}})
-export const newAcademy=():Academy=>({version:1,seen:[],marks:{},journey:newJourney(),analog:newPath(),control:newPath(),last:'digital',name:'',history:[]})
+export const newAcademy=():Academy=>({version:1,training:{},seen:[],marks:{},journey:newJourney(),analog:newPath(),control:newPath(),last:'digital',name:'',history:[]})
 export const reward=(i:number)=>[100,150,200][Math.floor(i/3)]
 export const initialValues=(track:Track,i:number)=>labs[track][i].controls.map(c=>c[4])
 
@@ -54,12 +56,14 @@ export function validateAcademy(a:Academy){
   if(a?.version!==1||!subjects.includes(a.last)||typeof a.name!=='string'||a.name.length>32||
     !Array.isArray(a.history)||a.history.some(e=>!Number.isSafeInteger(e.at)||e.at<0||e.at>8.64e15||
     !Number.isSafeInteger(e.xp)||e.xp<0||!subjects.includes(e.subject)||!Number.isInteger(e.mission)||
-    e.mission<0||e.mission>=(27)))throw Error('Invalid academy record')
-  a={...a,marks:a.marks??{},seen:a.seen??[]}
+    e.mission<0||e.mission>=challengeCount(e.subject)*3))throw Error('Invalid academy record')
+  a={...a,training:a.training??{},marks:a.marks??{},seen:a.seen??[]}
+  if(typeof a.training!=='object'||Array.isArray(a.training)||Object.entries(a.training).some(([id,step])=>
+    !/^(digital|analog|control)-[012]$/.test(id)||!Number.isInteger(step)||step<0||step>5))throw Error('Invalid tutorial')
   if(!Array.isArray(a.seen)||!a.seen.every(s=>subjects.includes(s))||
      typeof a.marks!=='object'||Array.isArray(a.marks)||Object.entries(a.marks).some(([key,v])=>
-      !/^(digital|analog|control|network)-[012]-[2-9]$/.test(key)||!Number.isInteger(v)||v<0||v>100))throw Error('Invalid learning record')
-  for(const x of [a.activity,a.checkpoint])if(x&&(!subjects.includes(x.subject)||!isChapter(x.chapter)||!Number.isInteger(x.level)||x.level<2||x.level>9))throw Error('Invalid activity')
+      !/^(digital|analog|control|network)-[012]-([2-9]|1[012])$/.test(key)||Number(key.split('-')[2])>challengeCount(key.split('-')[0])||!Number.isInteger(v)||v<0||v>100))throw Error('Invalid learning record')
+  for(const x of [a.activity,a.checkpoint])if(x&&(!subjects.includes(x.subject)||!isChapter(x.chapter)||!Number.isInteger(x.level)||x.level<2||x.level>challengeCount(x.subject)))throw Error('Invalid activity')
   // Retain earlier course records, XP and instrument settings as a separate archive.
   if(a.journey===undefined)a={...a,journey:newJourney()}
   else if(a.journey.network===undefined)a={...a,journey:{...a.journey,network:newChapter()}}
@@ -115,9 +119,9 @@ export function attempt(track:Track,path:PathSave){
 
 export function chapterScores(completed:string[],a:Academy){
   return subjects.flatMap(subject=>chapters.map(stage=>{
-    const base={subject,stage,name:chapterNames[stage],total:9}
+    const base={subject,stage,name:chapterNames[stage],total:challengeCount(subject)}
     const extra=Object.keys(a.marks).filter(id=>id.startsWith(subject+'-'+stage+'-')).length
-    const credit=extra*activityXP(stage),available=8*activityXP(stage)
+    const credit=extra*activityXP(stage),available=(base.total-1)*activityXP(stage)
     if(subject==='digital'){
       const group=digitalGroups[stage].map(i=>lessons[i])
       const earned=group.filter(l=>completed.includes(l.id))
@@ -136,4 +140,13 @@ export function finishChapter(track:ChapterTrack,path:ChapterSave){
   if(path.view!=='lab'||!experiments[track][c].measure(path.drafts[c]??defaults(track,c)).pass)return null
   const done=path.completed.includes(c)
   return {path:{...path,completed:done?path.completed:[...path.completed,c],view:'success' as const},xp:done?0:reward(c*3)}
+}
+
+export type CourseSubject=Exclude<Subject,'network'>
+export const tutorialDone=(a:Academy,s:Subject,c:number)=>s==='network'||a.training[s+'-'+c]===5
+export function unlocked(rows:ReturnType<typeof chapterScores>,a:Academy,s:Subject,c:number){
+  return s==='network'||rows.filter(r=>r.subject===s&&r.stage<c).every(r=>r.passed===r.total&&tutorialDone(a,s,r.stage))
+}
+export function allowed(rows:ReturnType<typeof chapterScores>,a:Academy,s:Subject,c:number){
+  return unlocked(rows,a,s,c)&&tutorialDone(a,s,c)
 }

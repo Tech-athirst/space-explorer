@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img">
+<title>03 / 12   Emergency audio</title>
+<rect width="960" height="720" fill="#12262d"/>
+<g font-family="monospace" fill="#fff4dc" font-size="21">
+<text x="38" y="57" fill="#fac47a" font-size="26">03 / 12   Emergency audio</text>
+<g transform="translate(38 86)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">01</text>
+<text x="69" y="34">Emergency audio</text>
+</g>
+<g transform="translate(38 152)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">02</text>
+<text x="69" y="34">Electrical bench · 0.008 s</text>
+</g>
+<g transform="translate(38 218)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">03</text>
+<text x="69" y="34">DC1 DC supply · +→a, −→0 · V=12</text>
+</g>
+<g transform="translate(38 284)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">04</text>
+<text x="69" y="34">AC2 Sine source · +→b, −→0 · Peak V=0.02 Hz=500 Offset V=1.8</text>
+</g>
+<g transform="translate(38 350)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">05</text>
+<text x="69" y="34">NPN3 NPN · C→c, E→d, B→b · β=90 Knee V=0.7 Saturation V=0.2</text>
+</g>
+<g transform="translate(38 416)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">06</text>
+<text x="69" y="34">R4 Resistor · +→d, −→0 · Ω=680</text>
+</g>
+<g transform="translate(38 482)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">07</text>
+<text x="69" y="34">R5 Resistor · +→a, −→c · Ω=2200</text>
+</g>
+<g transform="translate(38 548)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">08</text>
+<text x="69" y="34">C6 Capacitor · +→c, −→e · F=0.000001</text>
+</g>
+<g transform="translate(38 614)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">09</text>
+<text x="69" y="34">R7 Resistor · +→e, −→0 · Ω=4700</text>
+</g>
+</g></svg>

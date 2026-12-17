@@ -1,3 +1,11 @@
 import {createContext} from 'react'
-import type {Activity} from '../../subjects/academy'
-export const Access=createContext<{start:(a:Activity)=>void,replay:()=>void,lab:()=>void} | null>(null)
+import type {Chapter} from '../../subjects/chapters'
+import type {Activity,chapterScores} from '../../subjects/academy'
+export const Access=createContext<{
+  scores:ReturnType<typeof chapterScores>
+  chapter:Chapter|null
+  select:(chapter:Chapter|null)=>void
+  goToLevel:(chapter:Chapter)=>void
+  menu:()=>void
+  dashboard:()=>void
+  start:(a:Activity)=>void,train:(id:string,step:number)=>void,replay:()=>void,lab:()=>void} | null>(null)

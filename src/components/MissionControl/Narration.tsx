@@ -3,17 +3,17 @@ import {useContext,useLayoutEffect,useRef,useState} from 'react'
 import {applyDialogueSettings,DialogueContext,type DialogueSettings} from '../../audio/dialogue'
 
 export type Line={speaker:Actor,clip:string,text:string,smiling?:boolean}
-type Sequence={advance?:(index:number)=>void,finish?:()=>void,clips:(string|Line)[]}
+type Sequence={autoPlay?:boolean,advance?:(index:number)=>void,finish?:()=>void,clips:(string|Line)[]}
 const name=(item:string|Line)=>typeof item==='string'?item:item.clip
 
 // One transport owns the whole exchange. A new script unmounts the old player.
-export function Narration({clips,advance,finish}:Sequence){
+export function Narration({clips,advance,finish,autoPlay}:Sequence){
   const context=useContext(DialogueContext)
   if(!context||context.suspended)return null
-  return <Player key={clips.map(name).join('/')} clips={clips} advance={advance} finish={finish} {...context}/>
+  return <Player key={clips.map(name).join('/')} clips={clips} autoPlay={autoPlay} advance={advance} finish={finish} {...context}/>
 }
 
-function Player({clips,settings,update,advance,finish}:Sequence&DialogueSettings){
+function Player({clips,autoPlay=true,settings,update,advance,finish}:Sequence&DialogueSettings){
   const player=useRef<HTMLAudioElement>(null)
   const [playing,setPlaying]=useState(false)
   const [failed,setFailed]=useState('')
@@ -34,7 +34,7 @@ function Player({clips,settings,update,advance,finish}:Sequence&DialogueSettings
   }
   useLayoutEffect(()=>{
     const a=player.current!
-    let resume=true
+    let resume=autoPlay||index>0
     function visibility(){
       if(document.hidden){
         resume=!a.paused
@@ -42,7 +42,7 @@ function Player({clips,settings,update,advance,finish}:Sequence&DialogueSettings
       }else if(resume&&!a.ended)play(a)
     }
     a.src='/audio/'+folder+'/'+clip+'.ogg'
-    if(!document.hidden)play(a)
+    if(resume&&!document.hidden)play(a)
     document.addEventListener('visibilitychange',visibility)
     return ()=>{
       document.removeEventListener('visibilitychange',visibility)
@@ -50,7 +50,7 @@ function Player({clips,settings,update,advance,finish}:Sequence&DialogueSettings
       a.removeAttribute('src')
       a.load()
     }
-  },[clip,folder])
+  },[clip,folder,autoPlay,index])
 
   function replay(){
     setFailed('')

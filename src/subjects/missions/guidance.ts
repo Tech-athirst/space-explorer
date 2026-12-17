@@ -1,3 +1,4 @@
+import {expansion} from '../extensions.ts'
 import {block,runDiagram,sourceKinds,type Block} from '../../simulations/control-systems/blocks.ts'
 import {pretty} from './model.ts'
 
@@ -33,9 +34,20 @@ const rigs:Rig[]=[
  ['The backup tracker disagrees with the primary. Combine both independent readings before returning the blended signal.','Step','2','s+2','PI','3','Custom','0.25','sensor'],
  ['Control descent during a changing gravity estimate. Reconnect velocity damping and position feedback, then compare the two load cases.','Ramp','1','10s^2+3s','PID','18','Custom','1.62','drive']
 ]
+rigs.push(
+ ['','Step','1','s+3','P','5'],
+ ['','Ramp','2','0.4s+1','Gain','0.75'],
+ ['','Custom','1','0.6s+1','Gain','2'],
+ ['','Step','4','s^2+s+4','PD','2'],
+ ['','Step','1','2s+1','PI','4','Constant','0.5','drive'],
+ ['','Sine','5','s^2+4s+5','P','2','Sine','0.3','sensor'],
+ ['','Ramp','2','s+2','PI','2','Sine','0.15','sensor'],
+ ['','Step','1','2s^2+2s','PD','4','Sine','0.3','drive'],
+ ['','Custom','2','5s^2+4s','PID','9','Custom','1','drive']
+)
 export function rig(i:number){
   const [brief,source,num,den,controller,k,secondary,amplitude,point]=rigs[i]
-  const closed=[0,4,7,8].includes(i)||i>=9&&![10,13,15].includes(i)
+  const closed=[0,4,7,8].includes(i)||i>=9&&![10,13,15,28,29].includes(i)
   const items:Block[]=[]
   function add(kind:string,n:number,x:number,y:number,links:number[],params:Record<string,string>={},label=kind){
     const t=block(kind,'B'+n,x,y,links.map(v=>'B'+v),params)
@@ -52,19 +64,19 @@ export function rig(i:number){
     add(secondary,8,90,430,[],{Amplitude:amplitude!,...secondary==='Sine'?{'Angular frequency':'3'}:{},...secondary==='Custom'?{Samples:'0,0,1,1,0,-0.5,0'}:{}},'Disturbance')
     add('Sum',9,620,point==='drive'?110:420,[point==='drive'?3:i===25?12:5,8],{Signs:i===19||i===23?'+-':'++'},point==='drive'?'Force':'Sensor mix')
   }
-  add('Transfer',5,800,110,[i===24||i===26?11:point==='drive'?9:3],{Numerator:num,Denominator:den},'Plant')
-  if(i===24||i===26){
+  add('Transfer',5,800,110,[[24,26,34,35].includes(i)?11:point==='drive'?9:3],{Numerator:num,Denominator:den},'Plant')
+  if([24,26,34,35].includes(i)){
     add('Differentiator',10,800,280,[5],{'Filter s':'0.1'},'Velocity')
     add('Sum',11,620,280,[9,10],{},'Inner loop')
   }
   if(i===25)add('Gain',12,800,280,[5],{Gain:'.75'},'Primary weight')
   if(closed){
-    if(i===22)add('Delay',7,265,280,[9],{'Delay s':'0.2'},'Relay')
+    if(i===22||i===33)add('Delay',7,265,280,[9],{'Delay s':'0.2'},'Relay')
     else add('Gain',7,265,280,[point==='sensor'?9:5],{Gain:i===4?'0.5':'1'},'Feedback')
   }
   add('Scope',6,800,470,[point==='sensor'&&!closed?9:5],{},'Response')
   add('Measurement',4,445,280,[3],{},'Effort')
-  return {brief,items}
+  return {brief:brief||expansion.control[i-27][1],items}
 }
 export function damagedDiagram(items:Block[],chapter:number){
   return items.map(b=>({...b,inputs:b.inputs.map((s,j)=>chapter===2&&b.kind!=='Measurement'&&b.kind!=='Scope'||chapter===1&&['B2','B5','B9'].includes(b.id)&&j===0?'':s),

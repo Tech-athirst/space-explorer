@@ -48,3 +48,101 @@
 .qualification{margin:1.3rem auto;max-width:1320px}
 .qualification fieldset{border:0;padding:0;margin:0;min-width:0}
 .qualification [role=status]{color:#ffd49a}
+.tutorial{max-width:1160px;margin:auto}
+.tutorial .course h2{font-size:clamp(1.2rem,2.4vw,1.85rem);line-height:1.35}
+.tutorialSteps,.signalPath{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}
+.tutorialSteps span{color:#adc5ca;padding-bottom:.4rem}
+.tutorialSteps [aria-current]{border-bottom:2px solid #f6be7b;color:#f6be7b}
+.signalPath{justify-content:center;padding:1rem;background:#10252d;border-radius:8px}
+.signalPath button{margin:.3rem}
+.signalPath .hotBit{color:#87f9c6;text-shadow:0 0 10px #74ffc499}
+.tutorial .dial{gap:.8rem;margin-top:1rem}
+.tutorial meter{width:100%;height:1.4rem}
+.tutorial .tools{margin-top:1rem}
+
+/* The active brief stays within its bench, including when a second bench follows. */
+.academy .problem {
+  position:sticky;top:0;z-index:15;min-width:0;margin:8px 0;
+  color:#ebf2ef;background:#17313b;border-left:3px solid #f2bf76;border-radius:5px;
+  box-shadow:0 3px 9px #07141c44;overflow-wrap:anywhere;
+}
+.academy .problem summary {
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  min-height:42px;padding:6px 14px;cursor:pointer;color:#ffca83;line-height:1.3
+}
+.problem summary::-webkit-details-marker{display:none}
+.problem summary span{flex:none;font-size:.85rem;color:#a2e2d4;text-decoration:underline;text-underline-offset:3px}
+.problem[open] .problemMore,.problem:not([open]) .problemLess{display:none}
+.academy .problemText{padding:0 14px 9px;max-height:26svh;overflow:auto;font-size:1rem;line-height:1.45}
+.academy .problemText p{margin:0;color:inherit;font:inherit}
+.academy .problemText p+p{margin-top:.3em}
+.academy .problemText .truth{margin:.4em 0 0;width:auto}
+.academy .problemText :is(td,th){padding:2px 8px}
+.academy .problemText b{color:#a2e2d4}
+.academy .problem :focus-visible{outline:2px solid #ffca83;outline-offset:-2px}
+.academy:has(.problem){margin-top:8px}
+.academy .problem ~ .lab>.tools:first-of-type,.academy .problem ~ fieldset .drawing{margin-top:0}
+.academy .problem ~ .lab>.tools:first-of-type,.academy .problem ~ fieldset .drawer,
+.academy .tutorialBuild .drawer,.academy .tutorialBuild .lab>.tools:first-of-type{
+  flex-wrap:nowrap;overflow-x:auto;padding-block:3px
+}
+.academy :is(.drawer,.lab>.tools:first-of-type)>*{flex-shrink:0}
+.academy .problem ~ .lab>.tools:first-of-type button,.academy .tutorialBuild .lab>.tools:first-of-type button{padding:7px 10px}
+.academy .problem ~ .lab>.tools:first-of-type strong{display:none}
+.academy .problem ~ .lab .controls{margin:5px 0;padding:6px}
+.academy .qualification:has(.problem){margin-top:0}
+.academy .tutorialBuild{margin:0}
+.academy .tutorialBuild .drawing{margin-top:0}
+.academy .tutorialBuild h2{display:none}
+.academy .fieldBench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem}
+.academy .problem ~ .instruments{gap:1rem}
+@media(max-width:760px){
+  .academy .problem summary{padding:6px 9px;font-size:.94rem}
+  .academy .problemText{padding:0 9px 8px;font-size:.95rem;max-height:24svh}
+  .academy .problem ~ .instruments{grid-template-columns:minmax(0,1fr)}
+  .academy:has(.problem) .lab .controls,.academy:has(.problem) .drawing>.tools{flex-wrap:nowrap;overflow-x:auto}
+  .academy:has(.problem) :is(.controls,.drawing>.tools)>*{flex-shrink:0}
+}
+/* Hidden horizontal overflow creates a scroll container that traps sticky children. */
+body:has(.academy .problem),#root:has(.academy .problem){overflow-x:clip}
+.academy .problem summary strong{color:#ffca83}
+.academy .problemText .truth{font-size:.92rem}
+.academy .problemText :is(td,th){white-space:nowrap;overflow-wrap:normal}
+.academy .tutorialBuild .lab{margin-top:0}
+
+.academy .professorTutorial {
+  margin:8px 0 12px;background:#19333c;border-radius:6px;overflow-wrap:anywhere;
+}
+.professorTutorial summary{padding:10px 14px;color:#a2e2d4;cursor:pointer;font-weight:600}
+.academy .professorTutorial .exchange{padding:10px 14px;gap:8px}
+.academy .professorTutorial .lineReading{min-height:0;gap:12px}
+.academy .professorTutorial .lineReading p{margin:2px 0;font-size:1rem;line-height:1.4;color:var(--ink)}
+.academy .professorTutorial .lineReading :is(.portrait,.crewFace){width:48px}
+.academy .professorTutorial .tools{margin:0;padding:8px 12px;border:0;background:transparent}
+.academy .professorTutorial>button{margin:6px 12px}
+.academy .professorTutorial>p{margin:0;padding:6px 14px}
+.academy .instruments.fieldBench{grid-template-columns:minmax(0,1fr)}
+.academy .levelComplete {
+  margin:1rem 0;padding:1rem;border-left:3px solid #83dac3;border-radius:6px;background:#17363d;
+}
+.academy .levelComplete strong{color:#abebd9}
+.academy .levelComplete .tools{margin-bottom:0}
+.academy .challengeComplete{
+  padding:0;border:1px solid #56747a;border-radius:14px;margin:auto;
+  width:min(92vw,520px);max-height:90svh;overflow:auto;background:#17313b;color:#fff3dc
+}
+.challengeComplete::backdrop{background:#041016c9}
+.challengeComplete .resultArt{position:relative}
+.challengeComplete .resultArt .painting{display:block;width:100%;height:clamp(90px,24svh,200px);object-fit:cover}
+.resultArt>svg{width:64px;position:absolute;bottom:-24px;left:calc(50% - 32px)}
+.challengeComplete .resultBody{text-align:center;padding:34px 18px 16px}
+.academy .challengeComplete h2{font-size:clamp(1.4rem,4vw,2rem);margin:10px 0}
+.challengeComplete .resultBody p{margin:6px 0 12px}
+.challengeComplete .tools{justify-content:center}
+.challengeComplete progress{width:90%;accent-color:#92dfcd}
+.academy .sectionIntro .sectionScene{padding:0}
+.sectionIntro li{margin-bottom:12px;line-height:1.45}
+@media(prefers-reduced-motion:no-preference){
+  [data-animations=true] .challengeComplete[open] .resultArt>svg{animation:awardStamp .45s ease-out}
+}
+@keyframes awardStamp{from{transform:scale(.6) rotate(-15deg);opacity:0}70%{transform:scale(1.1)}to{transform:none;opacity:1}}

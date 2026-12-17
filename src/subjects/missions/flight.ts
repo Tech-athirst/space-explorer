@@ -1,4 +1,4 @@
-// Each row specifies a second, clocked build after the original digital challenge.
+// Each row specifies the opening clocked build for an advanced digital level.
 // Wires use the same port numbers and clock semantics as the student editor.
 import {build} from './digital.ts'
 import {simulate} from '../../simulations/digital/logic.ts'
@@ -35,4 +35,9 @@ export function flightDesign(index:number){
     return {bits,actual:sample.actual}
   })
   return {...d,title,trace}
+}
+
+export function flightBrief(chapter:number,level:number){
+  const [,,,,title,story]=flight[(chapter-1)*9+level-1]
+  return {title,story}
 }

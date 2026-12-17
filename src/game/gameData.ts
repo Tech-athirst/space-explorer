@@ -188,7 +188,7 @@ export const INITIAL_SUBSYSTEMS: SubsystemNode[] = [
     code: 'SYS-ENG',
     integrity: 84,
     status: 'ONLINE',
-    summary: 'Sequential ignition timing stable within 4.2% tolerance.',
+    summary: 'Ignition timing stable within 4.2% tolerance.',
     logicTopic: 'Counters & Clock Sequencing',
     hotspotX: 24,
     hotspotY: 51,

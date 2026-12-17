@@ -17,7 +17,7 @@ Build a docking interlock, repair a power supply and stabilize a spacecraft. Spa
 | Control Systems | Autonomous robot | Navigation control | Ship stabilization |
 | Network Theory | Circuit investigation | Power distribution | Energy recovery |
 
-**4 subjects × 3 chapters × 9 levels = 108 playable activities.** The table lists chapter openers. The digital openers contain ten original labs. Later levels add 24 logic design challenges and 72 parameter studies with fault diagnosis, a prediction and two performance targets. See the [curriculum and diagrams](docs/subjects-and-levels.md) for individual requirements and model types.
+**135 playable challenges.** Digital Electronics, Analog Electronics and Control Systems each have three levels. A story, narrated concept, live experiment, worked example and three practice checks unlock each set of 12 challenges. Finish all 12 to advance. Revisit any completed tutorial from its challenge list. Network Theory retains three chapters of nine activities. The table lists chapter openers. The digital openers contain ten original labs. Later levels add 24 logic design challenges and 72 parameter studies with two performance targets. See the [curriculum and diagrams](docs/subjects-and-levels.md) for individual requirements and model types.
 
 | Digital Electronics · docking logic | Analog Electronics · lamp circuit |
 | --- | --- |

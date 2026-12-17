@@ -1,3 +1,6 @@
+import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
+import {ChallengeComplete} from './ChallengeComplete'
+import {Problem} from '../Labs/Problem'
 import {lazy} from 'react'
 const Practical=lazy(()=>import('../Labs/Practical'))
 import {checkpoints,questions} from '../../subjects/missions/checkpoints'
@@ -31,9 +34,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   const [demo,preview]=useState<number[]|null>(null)
   const {current:c,view,completed,drafts}=path
   const [qualifying,qualify]=useState(false)
-  const [answer,predict]=useState('')
-  const [formula,question,expected]=checkpoints[track][c]
-  const correct=answer!==''&&+answer===expected
+  const [formula]=checkpoints[track][c]
   const lab=experiments[track][c]
   const values=demo??drafts[c]??defaults(track,c)
   const reading=lab.measure(values)
@@ -44,7 +45,7 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   }
   function check(){
     const result=finishChapter(track,path)
-    if(!correct||!result){fail(true);return}
+    if(!result){fail(true);return}
     if(c&& !qualifying){qualify(true);window.scrollTo(0,0);return}
     qualify(false)
     sfx.playClick()
@@ -55,28 +56,31 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   if(view==='map')return <ChapterMap progress={progress} subject={track} subjects={subjects} open={i=>{
     fail(false)
     qualify(false)
-    predict('')
     preview(null)
     listen(false)
     save({...path,current:i,view:'lab',drafts:{...drafts,[i]:drafts[i]??defaults(track,i)}})
   }}/>
   return <main className={'academy field '+track}>
-    <div className="tools"><button onClick={back}>← All chapters</button>
-      <small>{titles[track]} / {chapterNames[c]} / Level 1</small>
+    <div className="tools"><button onClick={back}>← All {track==='network'?'chapters':'levels'}</button>
+      <small>{titles[track]} / {chapterNames[c]} / Challenge 1</small>
       <strong>{completed.includes(c)?'✓ Complete':reward(c*3)+' XP'}</strong>
     </div>
-    <h1>{levels(track,c)[0].title}</h1>
-    {qualifying?<Practical subject={track} index={c*9} pass={check}/>:view==='success'?<article className="fieldResult arrive">
+
+    {qualifying?<Practical title={levels(track,c)[0].title} subject={track} index={c*9} pass={check}/>:view==='success'?<article className="fieldResult arrive">
       <Environment subject={track} c={c}/>
-      <h2>Level 1 complete {earned>0&&'· +'+earned+' XP'}</h2>
+      <h2>Challenge 1 complete {earned>0&&'· +'+earned+' XP'}</h2>
+      <ChallengeComplete chapter={c} number={1}/>
       <p>{lab.why}</p>
       {track!=='network'&&c===2&&<Narration clips={crewLog(track,3)}/>}
       <strong>{completed.length} / 3 chapter openers complete</strong>
-      <div className="tools"><button className="primary" onClick={back}>Explore chapters</button>
+      <div className="tools"><button className="primary" onClick={back}>Explore {track==='network'?'chapters':'levels'}</button>
         <button onClick={rankings}>Rankings</button></div>
-    </article>:<div className="instruments arrive">
-      <article>
-        <strong>Mission briefing</strong><p>{lab.story}</p>
+    </article>:<section className="arrive">
+      <Problem key={String(!!demo)} title={levels(track,c)[0].title+(demo?' · Demonstration':'')}>
+        <p>{lab.goal}</p><p>{lab.story} {levels(track,c)[0].description}</p>
+        <p><b>{lab.diagram} · {formula}</b></p>
+      </Problem>
+      <ProfessorTutorial>
         <Narration clips={listening&&track!=='network'?crewLog(track,c):[
           {speaker:({analog:'Nia',control:'Tess',network:'Ravi'} as const)[track],text:questions[track][c],clip:'cadet-'+track+'-'+c},
           ...professorLines(track,c)]}/>
@@ -86,9 +90,10 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
         <p className="fieldTheory">{lab.tip}</p>
         <button onClick={()=>{fail(false);preview(demo?null:[...lab.example])}}>{demo?'Return to my circuit':'Try demonstration'}</button>
         {demo&&<p>Experiment with these settings. Your own work is saved separately.</p>}
-      </article>
+      </ProfessorTutorial>
+      <div className="instruments fieldBench">
       <article>
-        <strong>{demo?'Demonstration':'Your challenge'}</strong><p>{lab.goal}</p>
+
         {track==='analog'&&c!==0?<RepairDiagram supply={c===1} values={values}/>:<div className="signalChain">{lab.diagram}</div>}
         {track==='control'&&<ReturnPath closed={c===2||!!values[2]} measurement={['position','heading','tilt'][c]} positive={c===2&&!values[0]}/>}
         {track==='network'?<NetworkBench chapter={c} values={values} change={change}/>:
@@ -106,12 +111,11 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
               <><input type="range" min={min} max={max} step={step} value={values[i]} onChange={e=>adjust(+e.target.value)}/><b>{values[i]}</b></>}
           </label>
         })}
-        {!demo&&<><p>{formula}</p><label>{question} <input type="number" step="any" value={answer} onChange={e=>predict(e.target.value)}/></label></>}
         <div className="tools">{demo?<button onClick={()=>preview(null)}>Return to challenge</button>:
           <button className="primary" onClick={check}>Test system</button>}</div>
-        {failed&&<p role="alert">{correct?'Outside the target. '+lab.tip:'Recheck the prediction and use the specified units. '+formula}</p>}
+        {failed&&<p role="alert">{'Outside the target. '+lab.tip}</p>}
       </article>
-    </div>}
-    {c===0&&view==='lab'&&<Practical subject={track} index={0}/>}
+    </div></section>}
+    {c===0&&view==='lab'&&<Practical title={levels(track,c)[0].title} subject={track} index={0}/>}
   </main>
 }

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="522" viewBox="0 0 960 522" role="img">
+<title>02 / 11   Event prescaler</title>
+<rect width="960" height="522" fill="#12262d"/>
+<g font-family="monospace" fill="#fff4dc" font-size="21">
+<text x="38" y="57" fill="#fac47a" font-size="26">02 / 11   Event prescaler</text>
+<g transform="translate(38 86)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">01</text>
+<text x="69" y="34">Switches · EVENT, EN</text>
+</g>
+<g transform="translate(38 152)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">02</text>
+<text x="69" y="34">EVENT, EN → G1 [AND]</text>
+</g>
+<g transform="translate(38 218)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">03</text>
+<text x="69" y="34">G1 → G2 [TFF]</text>
+</g>
+<g transform="translate(38 284)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">04</text>
+<text x="69" y="34">G1, G2 → G3 [AND]</text>
+</g>
+<g transform="translate(38 350)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">05</text>
+<text x="69" y="34">G2 → LED Q</text>
+</g>
+<g transform="translate(38 416)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">06</text>
+<text x="69" y="34">G3 → LED WRAP</text>
+</g>
+</g></svg>

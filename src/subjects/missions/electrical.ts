@@ -1,3 +1,4 @@
+import {expansion} from '../extensions.ts'
 import {part,analyze,transient,voltage,type Element,type Kind} from '../../simulations/analog/solver.ts'
 import {pretty} from './model.ts'
 
@@ -34,6 +35,17 @@ const analog:Fixture[]=[
  ['Reconstruct the envelope detector and a second smoothing pole. Check recovery over several cycles.','AC a0 4 5000;R ab 100;D bc;C c0 1e-8;R c0 10000;R cd 500;C d0 1e-7;R d0 10000',.002],
  ['Restore both transistor stages of the relay. Check collector loading and the effect of supply sag on the final receiver.','DC a0 12;I 0b .00004;NPN c0b;R ac 1000;R cd 150000;NPN e0d;R ae 1200;R e0 10000']
 ]
+const more:Fixture[]=[
+ ['','DC a0 9;R ab 680;LED b0'],
+ ['','DC a0 3.3;R ab 470;R b0 4700;C b0 .00001',.012],
+ ['','DC a0 9;I 0b .000025;NPN c0b 80;R ac 2200'],
+ ['','DC a0 12;R ab 33000;R b0 10000;NPN cdb;R d0 1000;R ac 2200'],
+ ['','AC a0 .4 60;R ab 3300;C b0 .000001;R b0 22000',.05],
+ ['','DC a0 9;R ab 1000;Z 0b;NPN acb;R c0 1200'],
+ ['','AC a0 .5 100 12;R ab 220;C b0 .0001;Z 0b;R bc 100;R c0 820',.04],
+ ['','AC a0 .8 500 2;R ab 820;C bc .000001;R c0 4700;R cd 1000;C d0 1e-7;R d0 15000',.008],
+ ['','DC a0 12;AC b0 .02 500 1.8;NPN cdb 90;R d0 680;R ac 2200;C ce .000001;R e0 4700',.008]
+]
 const network:Fixture[]=[
  ['Trace both load currents.','DC a0 12;R ab 100;R b0 200;R b0 200'],
  ['Verify outgoing current at the junction.','DC a0 12;R ab 100;R b0 150;R b0 300'],
@@ -64,14 +76,14 @@ const network:Fixture[]=[
  ['Recover two separate startup delays. Retain a finite shared feeder and account for interaction between both storage branches.','DC a0 12;R ab 5;R bc 100;R bd 300;C c0 .0001;C d0 .0001;R d0 2000',.1]
 ]
 export function fixture(subject:'analog'|'network',i:number){
-  const [brief,line,window=.01]=(subject==='network'?network:analog)[i]
+  const [description,line,window=.01]=i>=27?more[i-27]:(subject==='network'?network:analog)[i]
   const parts=line.split(';').map((row,j)=>{
     const [kind,n,...p]=row.split(' ')
     const item=part(kind as Kind,kind+(j+1),n.split(''),...p.map(Number))
     if(subject==='network'&&i===19&&kind==='C')item.initial=12
     return item
   })
-  return {brief,parts,window}
+  return {brief:description||expansion.analog[i-27][1],parts,window}
 }
 export function damage(parts:Element[],chapter:number){
   const tune=parts.findIndex(p=>p.k==='R')

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="522" viewBox="0 0 960 522" role="img">
+<title>01 / 12   Transistor switch</title>
+<rect width="960" height="522" fill="#12262d"/>
+<g font-family="monospace" fill="#fff4dc" font-size="21">
+<text x="38" y="57" fill="#fac47a" font-size="26">01 / 12   Transistor switch</text>
+<g transform="translate(38 86)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">01</text>
+<text x="69" y="34">Transistor switch</text>
+</g>
+<g transform="translate(38 152)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">02</text>
+<text x="69" y="34">Electrical bench · 0.01 s</text>
+</g>
+<g transform="translate(38 218)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">03</text>
+<text x="69" y="34">DC1 DC supply · +→a, −→0 · V=9</text>
+</g>
+<g transform="translate(38 284)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">04</text>
+<text x="69" y="34">I2 Current source · +→0, −→b · A=0.000025</text>
+</g>
+<g transform="translate(38 350)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">05</text>
+<text x="69" y="34">NPN3 NPN · C→c, E→0, B→b · β=80 Knee V=0.7 Saturation V=0.2</text>
+</g>
+<g transform="translate(38 416)">
+<rect width="884" height="52" rx="7" fill="#203e47"/>
+<text x="18" y="34" fill="#86dbcb">06</text>
+<text x="69" y="34">R4 Resistor · +→a, −→c · Ω=2200</text>
+</g>
+</g></svg>

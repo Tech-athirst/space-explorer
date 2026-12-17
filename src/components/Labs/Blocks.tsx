@@ -24,7 +24,7 @@ function Metrics({samples,duration,reference}:{samples:number[],duration:number,
   const ratio=samples.map(v=>v/final),dt=duration/(samples.length-1)
   return <p>Window estimates relative to last sample · overshoot {pretty(100*(Math.max(...ratio)-1))}% · rise {pretty(dt*(ratio.findIndex(v=>v>=.9)-ratio.findIndex(v=>v>=.1)))} s · 2% settling {pretty(dt*(1+ratio.findLastIndex(v=>Math.abs(v-1)>.02)))} s · final tracking error {pretty(reference-final)}</p>
 }
-export default function Blocks({base=servo,slot='diagram',verify}:{base?:Block[],slot?:string,verify?:(items:Block[])=>void}){
+export default function Blocks({base=servo,slot='diagram',measurement,verify}:{measurement?:React.ReactNode,base?:Block[],slot?:string,verify?:(items:Block[])=>void}){
   const {now:items,undo,redo,edit}=useHistory(base)
   const [id,select]=useState(base.at(-1)?.id??'')
   const [port,pick]=useState<string>()
@@ -89,6 +89,7 @@ export default function Blocks({base=servo,slot='diagram',verify}:{base?:Block[]
             {t.kind==='Transfer'?<><text textAnchor="middle" y="-8">{t.params.Numerator.slice(0,13)}</text><path d="M-52 0H52"/><text textAnchor="middle" y="22">{t.params.Denominator.slice(0,13)}</text></>:
             <text textAnchor="middle" y="6">{t.kind==='Integrator'?'1 / s':t.params.Gain?'× '+t.params.Gain:t.kind}</text>}</>}
         </g>}))}/>
+    {measurement}
     {message&&<p role="alert">{message}</p>}
     <div className="tools"><button onClick={()=>start(!live)}>{live?'Pause':'Run'}</button>
       <button onClick={()=>{update(base);select(base.at(-1)?.id??'');start(true);time(8)}}>Reset</button>

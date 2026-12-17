@@ -1,3 +1,6 @@
+import {ChallengeComplete} from '../Academy/ChallengeComplete'
+import {Problem} from '../Labs/Problem'
+import {challengeCount} from '../../subjects/extensions'
 import {Flight} from '../Academy/Flight'
 import {Environment,ChapterMap} from '../Academy/ChapterMap'
 import {digitalGroups,digitalChapter,chapterNames} from '../../subjects/chapters'
@@ -19,9 +22,9 @@ export function Campaigns({progress,enter}:{progress:Progress,enter:(s:Subject)=
         const passed=chapterScores(progress.completed,progress.academy).filter(r=>r.subject===subject).reduce((sum,r)=>sum+r.passed,0)
         return <article key={subject}>
           <Environment subject={subject} c={0}/>
-          <strong>Path 0{i+1} / Three chapters</strong>
-          <h2>{titles[subject]}</h2><p>{digital?'Learn digital logic through ten practical labs.':stories[subject]}</p>
-          <button className="primary" onClick={()=>enter(subject)}>{digital?'Enter classroom':'Open '+titles[subject]} · {passed}/27</button>
+          <strong>Path 0{i+1} / Three {digital||subject!=='network'?'levels':'chapters'}</strong>
+          <h2>{titles[subject]}</h2><p>{digital?'Build logic circuits, clocked systems and flight controllers.':stories[subject]}</p>
+          <button className="primary" onClick={()=>enter(subject)}>{digital?'Enter classroom':'Open '+titles[subject]} · {passed}/{challengeCount(subject)*3}</button>
         </article>
       })}
     </div></main>
@@ -36,7 +39,7 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
   const group=digitalGroups[c]
   const passed=(i:number)=>completed.includes(lessons[i].id)
   const remaining=group.filter(i=>i!==current&&!passed(i))
-  const [qualifying,qualify]=useState(-1)
+  const [qualified,qualify]=useState(-1)
   const [earned,setEarned]=useState(false)
   const [replay,setReplay]=useState(0)
   const draft=drafts[l.id]??blank(current)
@@ -49,8 +52,6 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
     update({stage:n===3?'lab':'story',step:Math.min(n,2)})
   }
   function pass(){
-    if(current>=8&&qualifying!==current){qualify(current);return}
-    qualify(-1)
     setEarned(!done)
     if(!done)award(l.xp)
     update({stage:'success',completed:done?completed:[...completed,l.id]})
@@ -61,29 +62,38 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
   </main>
   if(stage==='list')return <ChapterMap progress={progress} subject="digital" subjects={campaigns}
     freeLab={()=>studio(true)} open={chapter=>{
+      qualify(-1)
       const labs=digitalGroups[chapter]
       open(labs.find(i=>!passed(i))??labs[0])
     }}/>
   return <main className="academy">
-    <div className="tools"><button onClick={()=>update({stage:'list'})}>← All chapters</button>
-      <small>{chapterNames[c]} / Level 1</small>
+    <div className="tools"><button onClick={()=>update({stage:'list'})}>← All levels</button>
+      <small>{chapterNames[c]} / Challenge 1</small>
       <strong>{group.filter(passed).length} / {group.length} labs passed</strong>
       <progress aria-label="Level progress" max={group.length} value={group.filter(passed).length}/>
     </div>
-    {group.length>1&&<details><summary>Level 1 labs</summary><div className="tools">
+    {c>0&&qualified!==c&&stage!=='success'?<>
+      <Flight index={(c-1)*9} pass={()=>{qualify(c);window.scrollTo(0,0)}}/>
+    </>:<>
+    {c>0&&stage!=='lab'&&<strong>Part 2 of 2 · Supporting logic</strong>}
+    {group.length>1&&<details><summary>Challenge 1 labs</summary><div className="tools">
       {group.map((i,j)=><button key={i} disabled={i===current||(!passed(i)&&j>0&&!passed(group[j-1]))}
         onClick={()=>open(i)}>{passed(i)?'✓ ':''}{lessons[i].title}</button>)}
     </div></details>}
     <StoryTransition key={stage+current+':'+replay}>
-        {current===0&&progress.watched&&<button onClick={replayIntro}>Replay Introduction</button>}
-        <h2>{String(current+1).padStart(2,'0')} / {l.title} <small>+{l.xp}&nbsp;XP</small></h2>
+        {stage!=='lab'&&<h2>{String(current+1).padStart(2,'0')} / {l.title} <small>+{l.xp}&nbsp;XP</small></h2>}
         {stage==='briefing'&&<MissionBriefing lesson={l} start={()=>story(0)}/>}
         {stage==='story'&&<StoryIntro lesson={l} step={step} go={story} animated={animated}/>}
-        {stage==='lab'&&qualifying===current?<Flight index={current===8?0:9} pass={pass}/>:stage==='lab'&&<><p>{l.objective}</p><CircuitLab lesson={l} draft={draft}
+        {stage==='lab'&&<><Problem title={(c?'Part 2 · ':'')+l.title+' · +'+l.xp+' XP'}>
+          <p>{l.objective}</p><p>{l.scene}</p>
+          <p>Inputs {l.inputs.join(', ')} → {l.outputs.join(', ')}. {l.limit!==undefined&&'Maximum '+l.limit+' blocks.'}</p>
+        </Problem><CircuitLab lesson={l} draft={draft}
           save={d=>update({drafts:{...drafts,[l.id]:d}})} restart={()=>update({drafts:{...drafts,[l.id]:blank(current)}})}
           pass={pass} replay={()=>story(0)}/></>}
-        {stage==='success'&&<MissionSuccessAnimation lesson={l} draft={draft} earned={earned} final={current===lessons.length-1&&completed.length===lessons.length} end={!remaining.length}
-          next={()=>remaining.length?open(remaining[0]):update({stage:'list'})}/>}
+        {stage==='success'&&<><ChallengeComplete chapter={c} number={1} lab={l.title} nextLab={remaining.length?()=>open(remaining[0]):undefined}/><MissionSuccessAnimation lesson={l} draft={draft} earned={earned} final={current===lessons.length-1&&completed.length===lessons.length} end={!remaining.length}
+          next={()=>remaining.length?open(remaining[0]):update({stage:'list'})}/></>}
+        {current===0&&progress.watched&&<button onClick={replayIntro}>Replay Introduction</button>}
     </StoryTransition>
+    </>}
   </main>
 }

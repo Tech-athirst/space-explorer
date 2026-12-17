@@ -43,7 +43,6 @@ export function Canvas(p:Props){
   })))
   const first=p.selected&&pins.get(p.selected)
   return <section className="drawing">
-    <p>Drag a tool onto the grid or tap to place it. Tap two ports to connect. Tap a wire to disconnect it. Drag empty space to pan.</p>
     {Object.entries(p.library).map(([group,tools])=><div className="drawer" key={group}><strong>{group}</strong>
       {tools.map(([k,label])=><button draggable key={k} onDragStart={e=>e.dataTransfer.setData('text/plain',k)}
         onClick={()=>{const n=p.tiles.length%6,w=world({x:240+190*(n%3),y:165+155*Math.floor(n/3)})
@@ -95,5 +94,6 @@ export function Canvas(p:Props){
         </g>)}
       </g>
     </svg>
+    <p>Drag a tool onto the grid or tap to place it. Tap two ports to connect. Tap a wire to disconnect it. Drag empty space to pan.</p>
   </section>
 }

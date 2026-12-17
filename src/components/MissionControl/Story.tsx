@@ -117,7 +117,7 @@ export function MissionSuccessAnimation({lesson,draft,final,end,earned,next}:{le
     {final&&<><Painting shot="hangar"/><h2>Academy graduation</h2>
       <DialogueBox speaker="Professor Vega" animated={false} smiling text="The light stayed off when the sensors disagreed. Just right. Kai, Mira… we’ve got two free benches in the hangar. Will you join the spacecraft team?"/></>}
     <strong>✓ ALL TESTS PASSED • {earned?'+'+lesson.xp+' XP':'XP already awarded'}</strong>
-    <h2>{final?'Spacecraft engineer':end?'Level 1 complete':'Mission complete'}</h2><p>{lesson.why}</p>
+    <h2>{final?'Spacecraft engineer':end?'Challenge 1 complete':'Mission complete'}</h2><p>{lesson.why}</p>
     <Narration clips={[...(final?['farewell']:[]),lesson.id+'-why',...(reaction?[reaction]:[])]}/>
     <button className="primary" onClick={next}>{end?'All chapters':'Next mission'}</button>
     </article><TruthTable lesson={lesson} report={verify(draft.parts,lesson)}/>

@@ -14,7 +14,7 @@ test('Network additions preserve previous chapter drafts, milestones and XP',()=
   assert.deepEqual(restored.journey.control,old.journey.control)
   const score=totals(chapterScores(['signals'],restored))
   assert.equal(score.xp,300)
-  assert.equal(score.total,108)
+  assert.equal(score.total,135)
   restored.journey.network.drafts[1]=[0,150,1]
   assert.throws(()=>validateAcademy(restored))
 })

@@ -99,7 +99,7 @@ for(const s of ['digital','analog','network','control'])for(let i=0;i<24;i++){
 test('Expanded save rehydrates and preserves all 96 marks',()=>{
  const a=validateAcademy({...newAcademy(),marks})
  const score=totals(chapterScores([],a))
- assert.equal(score.passed,96);assert.equal(score.max,17150);assert.equal(score.xp,14400)
+ assert.equal(score.passed,96);assert.equal(score.max,21200);assert.equal(score.xp,14400)
 })
 
 test('Independent mission benchmarks for divider, transistor, gain, cooling, poles and descent',()=>{

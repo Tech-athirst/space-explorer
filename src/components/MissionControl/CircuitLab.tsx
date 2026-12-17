@@ -1,3 +1,4 @@
+import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {useWorkspace} from './useWorkspace'
 import {frequencies} from '../../simulations/digital/clock'
 import {Narration} from './Narration'
@@ -26,7 +27,7 @@ export function TruthTable({lesson,report,active}:{lesson:Spec,report?:ReturnTyp
 }
 
 export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,free=false}:{
-  lesson:Spec & {id?:string,hints:string[]},draft:Draft,save:(d:Draft)=>void,restart:()=>void,pass?:()=>void,replay?:()=>void,free?:boolean,onHint?:()=>void,onFail?:()=>void
+  lesson:Spec & {id?:string,theory?:string,hints:string[]},draft:Draft,save:(d:Draft)=>void,restart:()=>void,pass?:()=>void,replay?:()=>void,free?:boolean,onHint?:()=>void,onFail?:()=>void
 }){
   const {parts,bits}=draft
   const sim=useSimulation(draft,lesson,free)
@@ -125,16 +126,19 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,
   function remove(id:string){
     edit(parts.filter(q=>q.id!==id).map(q=>({...q,sources:q.sources.map(s=>driver(s)===id?'':s)})))
   }
-  return <section className={sim.paused?'lab pausedLab':'lab'}>
-    {!free&&lesson.id&&hints>0&&<div className="tools">
+  return <>
+    {!free&&lesson.id&&<ProfessorTutorial text={spokenHint?lesson.hints[spokenHint-1]:lesson.theory}>
+    {hints>0&&<div className="tools">
       <label>Listen to <select value={spokenHint} onChange={e=>selectHint(Number(e.target.value))}>
         <option value={0}>Lab instructions</option>
         {lesson.hints.slice(0,hints).map((h,i)=><option key={h} value={i+1}>Hint {i+1}</option>)}
       </select></label>
     </div>}
-    {!free&&lesson.id&&<Narration clips={spokenHint
+    <Narration clips={spokenHint
       ?[lesson.id+'-hint'+spokenHint]
-      :[lesson.id+'-objective',...(lesson.palette.length?['gates']:[]),'wire']}/>}
+      :[lesson.id+'-objective',...(lesson.palette.length?['gates']:[]),'wire']}/>
+    </ProfessorTutorial>}
+    <section className={sim.paused?'lab pausedLab':'lab'}>
     <div className="tools"><strong>{free?'Free Lab · Drag empty grid to pan':'Guided circuit'}</strong>
       {palette.map(g=><button key={g} draggable title={library[g].description} disabled={!free&&gates>=16}
         onDragStart={e=>e.dataTransfer.setData('text/plain',g)} onClick={()=>add(g)}>+ {g==='led'?'LED':g==='switch'?'Switch':g}</button>)}
@@ -144,7 +148,7 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,
       <button disabled={!sim.paused} onClick={sim.resume}>▶ Run</button>
       <button disabled={sim.paused} onClick={sim.pause}>Ⅱ Pause</button>
       <button onClick={resetSignals}>Reset signals</button>
-      {sim.sequential&&<>
+      {(sim.sequential||lesson.reference)&&<>
         <label>Clock speed <select value={sim.hz} onChange={e=>sim.setHz(Number(e.target.value))}>
           {frequencies.map(hz=><option key={hz} value={hz}>{hz} Hz</option>)}
         </select></label>
@@ -161,7 +165,6 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,
       <button aria-label="Zoom in" onClick={()=>scale(Math.min(2,zoom*1.25))} disabled={zoom>=2}>+</button>
       <button onClick={view.reset}>Reset view</button>
     </div>
-    <p>{lesson.palette.length?'Click or drag gates onto the grid. ':''}Click or drag from a right output to a left input. Esc or right-click cancels. Select a wire to delete it. Drag blocks to move. Flip switches to test.</p>
     {wiring.message&&<div className="linkNotice" role="status">{wiring.message}
       {wiring.selected&&<button onClick={wiring.cut}>Delete wire</button>}
       {wiring.start&&<button onClick={wiring.cancel}>Cancel wire</button>}
@@ -197,7 +200,12 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,
       </div></div>
       <aside>
         {free?sim.sequential?<div><strong>Shared rising edge</strong><p>All registers sample together. Step once or start the clock. Pin 0 is the least significant bit.</p></div>:
-          <Measurements spec={lesson} parts={parts} bits={sim.inputs}/>:<TruthTable lesson={lesson} report={report} active={sim.inputs}/>}
+          <Measurements spec={lesson} parts={parts} bits={sim.inputs}/>:lesson.reference?<div>
+          <strong>Clock monitor · edge {sim.edges}</strong>
+          <p>{lesson.inputs.join(' ')} · {sim.inputs.join('')}</p>
+          <p>{lesson.outputs.join(' ')} · {live.actual.map(bit).join(' ')}</p>
+          <p>{sim.sequential?'Step one cycle to latch the next state.':'Add a flip-flop, register or counter and complete the wiring to enable the clock.'}</p>
+        </div>:<TruthTable lesson={lesson} report={report} active={sim.inputs}/>}
         <p role="status" className={fail?'wrong':''}>{(fail?.error??(fail?
           fail.bits.join('')+' → '+wrong+' should be '+fail.expected[fail.bad]+', measured '+bit(fail.actual[fail.bad])+'. Check its input path.':live.error??(sim.paused?'Paused • switch changes apply on Run':free?'Live • signals settled':'Live • Ready to verify')))}</p>
         {free&&<div className="guide">{[...new Set(parts.map(p=>p.kind))].filter(k=>k!=='switch'&&k!=='led').map(k=>
@@ -211,5 +219,7 @@ export function CircuitLab({lesson,draft,save,restart,pass,replay,onHint,onFail,
       <button onClick={()=>{restart();sim.reset();wiring.cancel();hint(0);test(false)}}>{free?'Clear workspace':'Reset / Restart Mission'}</button>
       {!free&&replay&&<button onClick={replay}>Replay Story</button>}
     </div>
-  </section>
+    <p>{lesson.palette.length?'Click or drag gates onto the grid. ':''}Click or drag from a right output to a left input. Esc or right-click cancels. Select a wire to delete it. Drag blocks to move. Flip switches to test.</p>
+    </section>
+  </>
 }
