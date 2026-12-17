@@ -109,7 +109,7 @@ const instructions={
 export function TutorialBench({subject,c,done,steps,experiment,professor}:{professor:React.ReactNode,subject:CourseSubject,steps:string[],experiment:boolean}&Props){
   const plan=tutorials[subject][c]
   const slot='tutorial-'+subject+'-'+c
-  const [expanded,show]=useState(false)
+  const [expanded,show]=useState(subject==='analog')
   const demo=useMemo(()=>subject==='control'?rig([0,12,24][c]).items:[],[subject,c])
   const Demo={digital:LogicDemo,control:ServoDemo,analog:AnalogDemo}[subject]
   return <>
@@ -119,7 +119,7 @@ export function TutorialBench({subject,c,done,steps,experiment,professor}:{profe
       <p><b>{plan.formula}</b></p>
     </Problem>
     {professor}
-    {expanded&&<div className="tutorialBuild">{subject==='digital'?<FreeLab slot={slot}/>:subject==='analog'?<Electrical network={false} initial={c?examples.BJT:examples.Lamp} slot={slot}/>:<Blocks base={demo} slot={slot}/>}</div>}
+    {expanded&&<div className="tutorialBuild">{subject==='digital'?<FreeLab slot={slot}/>:subject==='analog'?<Electrical network={false} initial={[]} slot={slot}/>:<Blocks base={demo} slot={slot}/>}</div>}
     <article className="missionBrief">
       <strong>Guided demo</strong>
       <Demo c={c} done={done}/>

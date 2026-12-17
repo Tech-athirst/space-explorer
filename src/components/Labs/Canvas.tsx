@@ -7,7 +7,7 @@ type Props={
   tiles:Tile[],links:Link[],active:string,selected?:string,select:(id:string)=>void,
   pin:(key:string)=>void,cut:(key:string)=>void,drop:(k:string,pt:Point)=>void,
   move:(id:string,p:Point)=>void,undo?:()=>void,redo?:()=>void,
-  rotate:()=>void,duplicate:()=>void,remove:()=>void,library:Record<string,[string,string][]>
+  rotate:()=>void,duplicate?:()=>void,remove:()=>void,library:Record<string,[string,string][]>
 }
 export function Canvas(p:Props){
   const ref=useRef<SVGSVGElement>(null)
@@ -50,7 +50,7 @@ export function Canvas(p:Props){
           p.drop(k,w)}}>{label}</button>)}</div>)}
     <div className="tools">
       <button disabled={!p.undo} onClick={p.undo}>Undo</button><button disabled={!p.redo} onClick={p.redo}>Redo</button>
-      <button disabled={!p.active} onClick={p.rotate}>Rotate</button><button disabled={!p.active} onClick={p.duplicate}>Duplicate</button><button disabled={!p.active} onClick={p.remove}>Delete selected</button>
+      <button disabled={!p.active} onClick={p.rotate}>Rotate</button>{p.duplicate&&<button disabled={!p.active} onClick={p.duplicate}>Duplicate</button>}<button disabled={!p.active} onClick={p.remove}>Delete selected</button>
       <button onClick={()=>zoom(.8)}>−</button><button onClick={fit}>Fit</button><button onClick={()=>zoom(1.25)}>+</button>
       {first&&<><button onClick={()=>p.pin(first.key)}>Cancel wire</button><button onClick={()=>p.cut(first.key)}>Disconnect port</button></>}
     </div>

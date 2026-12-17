@@ -14,7 +14,8 @@ type Request={items:Block[]|Element[]}
 export default function Practical({tutorial,title,subject,index,pass,fail,hint}:Props){
   const chapter=index>=27?Math.max(1,Math.floor((index-27)/3)):Math.floor(index/9)
   const slot='qualification-'+subject+'-'+index
-  const [open,show]=useState(!!pass)
+  const [expanded,show]=useState(false)
+  const open=subject==='analog'||!!pass||expanded
   const [report,say]=useState('')
   const [targets,set]=useState('')
   const [request,send]=useState<Request>()
@@ -60,7 +61,8 @@ export default function Practical({tutorial,title,subject,index,pass,fail,hint}:
   return <section className="qualification">
     <Problem title={(title?title+' · ':'')+(pass?'Flight qualification':'Visual practice')+' '+(index>=27?10+(index-27)%3:index%9+1)}>
     <p>{assignment.brief}</p>
-    {chapter>0&&<p>{chapter===2?'Reconstruct the disconnected paths.':'Trace the damaged links.'} Keep the assigned equipment.
+    {subject==='analog'&&<p>Place each assigned part once, in any order. Wire the circuit and ground the return. Use Wiring hint to see which pins share a node.{chapter>0&&' '+assignment.fixed}</p>}
+    {subject!=='analog'&&chapter>0&&<p>{chapter===2?'Reconstruct the disconnected paths.':'Trace the damaged links.'} Keep the assigned equipment.
       {'items' in assignment?' Connect the command through the controller to the plant. Return sensor measurements to the negative port of the error junction where installed. Match effort as well as output.':' Join like nodes, using 0 for chassis. Preserve device and source settings. Each missing lead is the first pin in its component.'}
       {' '}{assignment.fixed}</p>}
     <p aria-live="polite"><b>{targets}</b></p>
@@ -71,7 +73,7 @@ export default function Practical({tutorial,title,subject,index,pass,fail,hint}:
       :'Follow the path from the source through the load and back to ground. Check the node labels, then probe the load at the last sample. Watch the units on the meter.'}/>}
     <fieldset disabled={!!request}>
       {assignment.items?<Blocks base={assignment.items} slot={slot} measurement={measurement} verify={certify}/>:
-        <Electrical network={subject==='network'} initial={assignment.parts} seconds={assignment.window} slot={slot} measurement={measurement} verify={certify}/>}
+        <Electrical key={slot} network={subject==='network'} initial={assignment.parts} seconds={assignment.window} slot={slot} measurement={measurement} verify={certify}/>}
     </fieldset>
     <p role="status">{report}</p>
 

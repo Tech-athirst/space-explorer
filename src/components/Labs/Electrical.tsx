@@ -10,7 +10,8 @@ import {pretty} from '../../subjects/missions/model'
 
 type Result=ReturnType<typeof runBench>
 export default function Electrical({network,initial,slot,seconds=.01,measurement,verify}:{measurement?:React.ReactNode,network:boolean,initial?:Element[],slot?:string,seconds?:number,verify?:(parts:Element[])=>void}){
-  const base=initial??(network?examples.Divider:examples.BJT)
+  const base=network?(initial??examples.Divider):[]
+  const kit=!network&&verify?initial:undefined
   const {now:parts,edit,undo,redo,previous,following}=useHistory(base)
   const [selected,pick]=useState(base.length-1)
   const [pin,select]=useState<string>()
@@ -28,7 +29,13 @@ export default function Electrical({network,initial,slot,seconds=.01,measurement
   function replace(list:Element[]){
     set(list);pick(Math.max(0,list.length-1));select(undefined)
   }
-  function add(k:Kind,pos:Point,copy?:Element){
+  function add(key:string,pos:Point,copy?:Element){
+    if(kit){
+      const item=kit.find(x=>x.id===key)
+      if(item&&!parts.some(x=>x.id===key))replace([...parts,{...item,...pos,n:item.n.map(()=>'')}])
+      return
+    }
+    const k=key as Kind
     if(!kinds.includes(k))return
     if(parts.length>=40){say('This solver accepts up to 40 components.');return}
     let i=1
@@ -49,12 +56,15 @@ export default function Electrical({network,initial,slot,seconds=.01,measurement
     if(x)change({...x,n:x.n.map((n,h)=>h===+j?value:n)})
   }
   const library:Record<string,[string,string][] >={}
-  for(const k of kinds){
+  if(kit){
+    library['Assigned parts']=kit.filter(x=>!parts.some(p=>p.id===x.id))
+      .map(x=>[x.id,x.id+' · '+catalog[x.k][0]+' '+pretty(x.p[0])+' '+catalog[x.k][2]])
+  }else for(const k of kinds){
     const g=['DC','I','AC','Pulse'].includes(k)?'Sources':['R','C','L','VR'].includes(k)?'Passive':['D','LED','Z'].includes(k)?'Diodes':'Transistors'
     ;(library[g]??=[]).push([k,catalog[k][0]])
   }
   useEffect(()=>{
-    if(!live)return
+    if(!live||!parts.length)return
     let worker:Worker|undefined
     const timer=setTimeout(()=>{
       worker=new Worker(new URL('./solver.worker.ts',import.meta.url),{type:'module'})
@@ -74,8 +84,8 @@ export default function Electrical({network,initial,slot,seconds=.01,measurement
       select={id=>pick(parts.findIndex(x=>x.id===id))}
       move={(id,pos)=>change({...parts.find(x=>x.id===id)!,...pos})}
       rotate={()=>change({...e,angle:((e.angle??0)+90)%360})}
-      duplicate={()=>{const pos=location(e,selected);add(e.k,{x:pos.x+45,y:pos.y+125},e)}}
-      remove={()=>replace(parts.filter(x=>x!==e))} drop={(k,pos)=>add(k as Kind,pos)}
+      duplicate={kit?undefined:()=>{const pos=location(e,selected);add(e.k,{x:pos.x+45,y:pos.y+125},e)}}
+      remove={()=>replace(parts.filter(x=>x!==e))} drop={add}
       undo={undo&&(()=>{undo();select(undefined);pick(Math.max(0,(previous?.length??1)-1))})} redo={redo&&(()=>{redo();select(undefined);pick(Math.max(0,(following?.length??1)-1))})}
       links={wires(parts)} tiles={parts.map(x=>({...x,label:x.id+' · '+x.k+' '+pretty(x.p[0]),
         body:<SymbolMark k={x.k} on={(result?.f.amps[x.id]??0)>.0001}/>,
@@ -92,7 +102,11 @@ export default function Electrical({network,initial,slot,seconds=.01,measurement
     </div>
     <Storage name={slot??(network?'network':'analog')} value={parts} restore={replace} valid={list=>Array.isArray(list)&&list.length<=40&&list.every(p=>kinds.includes(p.k)&&Array.isArray(p.n)&&p.n.length===catalog[p.k as Kind][1].split(' ').length&&p.n.every((n:unknown)=>typeof n==='string')&&Array.isArray(p.p)&&p.p.every(Number.isFinite)&&typeof p.id==='string')}/>
     {measurement}
-    {verify&&<button className="primary" disabled={!result||!live} onClick={()=>verify(parts)}>Certify circuit</button>}
+    {verify&&<button className="primary" disabled={!result||!live} onClick={()=>{
+      // The grader measures the first source and last load, independent of placement order.
+      const order=kit?.map(p=>p.id)
+      verify(order?[...parts].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)):parts)
+    }}>Certify circuit</button>}
     <div className="instruments">
       <article><strong>Wiring matrix · {parts.length} parts</strong>
         {parts.map((x,i)=><div key={x.id} className="terminalRow">
