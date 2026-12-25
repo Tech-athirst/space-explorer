@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {MosfetSwitch} from './DeviceDemo'
 import {ChallengeComplete} from './ChallengeComplete'
 import {useMemo,useState} from 'react'
@@ -13,8 +14,8 @@ export default function ExtraMission({activity:a,complete,close,best}:{activity:
   const task=challenge(a)
   const [cost,charge]=useState(0)
   const [message,say]=useState('')
-  const [switchPassed,passSwitch]=useState(false)
-  const [score,grade]=useState(0)
+  const [switchPassed,passSwitch]=useStage<boolean>('switchPassed',false)
+  const [score,grade]=useStage<number>('result',0)
   const digital=useMemo(()=>extraDigital(index),[index])
   function submit(ok:boolean,why:string){
     say(why)

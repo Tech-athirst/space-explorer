@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {lazy,Suspense,useCallback,useEffect,useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
 import {route} from '../../subjects/route'
@@ -93,7 +94,7 @@ export default function Online({duel,save,restore,protectedSave}:Props){
   const [secret,reveal]=useState('')
   const [name,rename]=useState('')
   const [password,enter]=useState('')
-  const [action,mode]=useState<'login'|'register'|'reset'|'change'>('login')
+  const [action,mode]=useStage<'login'|'register'|'reset'|'change'>('account','login')
   const [newPassword,setNew]=useState('')
   const [code,setCode]=useState('')
   const reset=action==='reset', register=action==='register', change=action==='change'
@@ -102,7 +103,7 @@ export default function Online({duel,save,restore,protectedSave}:Props){
   }
   const [topic,select]=useState('random')
   const [input,write]=useState('')
-  const [room,join]=useState('')
+  const [room,join]=useStage<string>('room','')
   const [busy,lock]=useState(false)
   const [error,warn]=useState('')
   const [status,say]=useState('')

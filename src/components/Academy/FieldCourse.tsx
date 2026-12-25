@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {CircuitLaws} from './CircuitLaws'
 import {BeforeChallenge} from './BeforeChallenge'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
@@ -35,8 +36,8 @@ export function FieldCourse({track,path,save,subjects,rankings,progress}:Props){
   const [earned,setEarned]=useState(0)
   const [demo,preview]=useState<number[]|null>(null)
   const {current:c,view,completed,drafts}=path
-  const [balanced,balance]=useState(false)
-  const [qualifying,qualify]=useState(false)
+  const [balanced,balance]=useStage<boolean>('balanced',false)
+  const [qualifying,qualify]=useStage<boolean>('qualifying',false)
   const [formula]=checkpoints[track][c]
   const lab=experiments[track][c]
   const values=demo??drafts[c]??defaults(track,c)

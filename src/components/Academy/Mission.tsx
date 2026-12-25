@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {ChallengeComplete} from './ChallengeComplete'
 import {Problem} from '../Labs/Problem'
@@ -24,8 +25,8 @@ export default function Mission({activity,close,complete,best}:Props){
   const i=c*8+l-2
   const entry=challenge(activity)
   const task=useMemo(()=>s==='digital'?design(i):{analog,network,control}[s][i],[s,i])
-  const [advanced,next]=useState(false)
-  const [score,mark]=useState(0)
+  const [advanced,next]=useStage<boolean>('advanced',false)
+  const [score,mark]=useStage<number>('result',0)
   const [feedback,say]=useState('')
   const [cost,charge]=useState(0)
   const review:Review={hint:()=>charge(n=>n+3),submit:(ok,why)=>{

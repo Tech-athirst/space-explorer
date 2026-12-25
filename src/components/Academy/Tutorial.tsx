@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {professorLines} from '../../subjects/lectures'
 import {PracticeLesson} from './PracticeLesson'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
@@ -17,12 +18,12 @@ type Props={subject:CourseSubject,c:Chapter,saved:number,save:(step:number)=>voi
 const stages=['Mission story','Concepts','Experiment','Worked example','Practice']
 export default function Tutorial({subject,c,saved,save,exit,finish}:Props){
   const plan=tutorials[subject][c]
-  const [step,set]=useState(saved===5?0:saved)
+  const [step,set]=useStage<number>('tutorialStep',saved===5?0:saved)
   const experiment=saved>=3
-  const [line,reveal]=useState(0)
+  const [line,reveal]=useStage<number>('example',0)
   const [answers,write]=useState(['','',''])
   const fields=useRef<(HTMLInputElement|null)[]>([])
-  const [prepared,prepare]=useState(false)
+  const [prepared,prepare]=useStage<boolean>('practice',false)
   const [checked,check]=useState(false)
   const valid=plan.practice.map(([,v],j)=>answers[j].trim()!==''&&Math.abs(Number(answers[j])-v)<1e-6)
   const theory=subject==='digital'?design(plan.clip).theory:({analog,control})[subject][plan.clip].theory

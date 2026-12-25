@@ -1,5 +1,6 @@
+import {useStage} from '../../services/navigation'
 import {TransistorDemo} from './DeviceDemo'
-import {useState,type ReactNode} from 'react'
+import {type ReactNode} from 'react'
 import {titles,type Activity} from '../../subjects/academy'
 import {challenge} from '../../subjects/chapters'
 import {flightBrief} from '../../subjects/missions/flight'
@@ -24,7 +25,7 @@ const labExamples=[
 export function BeforeChallenge({activity,children,exit,lab,flight=false,complete=false}:{
   activity:Activity,children:ReactNode,exit:()=>void,lab?:{lesson:Lesson,index:number},flight?:boolean,complete?:boolean
 }){
-  const [ready,start]=useState(false)
+  const [ready,start]=useStage<boolean>('ready',false)
   const {subject,chapter,level}=activity
   if(complete)return children
   const entry=challenge(activity)

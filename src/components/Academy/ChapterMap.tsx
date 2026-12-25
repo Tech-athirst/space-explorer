@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {LevelComplete} from './LevelComplete'
 import {flightBrief} from '../../subjects/missions/flight'
 import {Access} from './access'
@@ -5,7 +6,6 @@ import {challengeCount} from '../../subjects/extensions'
 import {tutorialDone,unlocked} from '../../subjects/academy'
 import {lazy,useContext} from 'react'
 import {sequence} from '../../subjects/route'
-import {useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
 import {chapters,chapterNames,chapterGoals,digitalGroups,type Chapter} from '../../subjects/chapters'
 import type {Progress} from '../../services/save'
@@ -33,12 +33,12 @@ export function Environment({subject,c}:{subject:Subject,c:Chapter}){
 type Props={subject:Subject,progress:Progress,open:(c:Chapter)=>void,subjects:()=>void,freeLab?:()=>void}
 export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
   const access=useContext(Access)!
-  const [review,replay]=useState(false)
+
   const count=challengeCount(subject)
   const {chapter,select,scores}=access
+  const [review,replay]=useStage<boolean>('tutorial',chapter!==null&&subject!=='network'&&!tutorialDone(progress.academy,subject,chapter))
   const passed=scores.reduce((a,r)=>a+r.passed,0)
   function browse(c:Chapter|null){
-    replay(false)
     select(c)
     window.scrollTo(0,0)
   }
@@ -53,7 +53,7 @@ export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
     const {title,story}=flightBrief(chapter,row.id)
     return {...row,title,description:story}
   })
-  if(chapter!==null&&subject!=='network'&&(review||!tutorialDone(progress.academy,subject,chapter))){
+  if(chapter!==null&&subject!=='network'&&review){
     const id=subject+'-'+chapter
     return <Tutorial key={id} subject={subject} c={chapter} saved={progress.academy.training[id]??0}
       save={step=>access.train(id,step)} exit={()=>browse(null)} finish={()=>replay(false)}/>

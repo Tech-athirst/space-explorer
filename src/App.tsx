@@ -1,3 +1,4 @@
+import {Navigation,useNavigation} from './services/navigation'
 import {sequence} from './subjects/route'
 import {BeforeChallenge} from './components/Academy/BeforeChallenge'
 import {SectionIntro} from './components/Academy/SectionIntro'
@@ -156,7 +157,7 @@ export function App() {
     update({academy:{...academy,marks:{...academy.marks,[key]:Math.max(old??0,score)}}})
     if(old===undefined)award(activityXP(a.chapter),a.subject,challengeCount(a.subject)*a.chapter+a.level-1)
   }
-  useEffect(()=>window.scrollTo(0,0),[story,activity,sandbox,homeLab])
+  useEffect(()=>{window.scrollTo(0,0)},[story,activity,sandbox,homeLab])
   function savePath(path:ChapterSave,xp=0){
     if(!trackId)return
     setProgress(old=>({...old,academy:{...old.academy,journey:{...old.academy.journey,[trackId]:path},checkpoint:undefined,last:trackId}}))
@@ -187,6 +188,25 @@ export function App() {
     }
   }
   const [studio,setStudio]=useState(false)
+  const navigation=useNavigation({
+    screen:state.activeScreen,chapter,overview,story:!!story,homeLab,sandbox,studio,opening,
+    activity:subject?activity:undefined,
+    lesson:subject==='digital'?{stage:progress.stage,current,step:progress.step}:undefined,
+    field:trackId?{id:trackId,view:journey[trackId].view,current:journey[trackId].current}:undefined
+  },page=>{
+    setGameState(old=>({...old,activeScreen:page.screen}))
+    select(page.chapter);showOverview(page.overview);showStory(page.story)
+    openLab(page.homeLab);showLab(page.sandbox);setStudio(page.studio);showOpening(page.opening)
+    setProgress(old=>{
+      const {field,lesson}=page
+      const {academy}=old
+      const path=field?{...academy.journey,[field.id]:{...academy.journey[field.id],view:field.view,
+        ...(field.view==='map'?{}:{current:field.current})}}:academy.journey
+      const digital=lesson?.stage==='list'?{stage:lesson.stage}:lesson
+      return {...old,...digital,academy:{...academy,journey:path,activity:page.activity}}
+    })
+    window.scrollTo(0,0)
+  })
   const track=homeLab?'lab':story||opening?'story':sandbox||activity?'lab':trackId?(progress.academy.journey[trackId].view==='lab'?'lab':'class'):state.activeScreen==='menu'?'menu':state.activeScreen!=='missions'?'academy':studio||progress.stage==='lab'?'lab':progress.stage==='story'||progress.stage==='briefing'?'class':'academy'
   const enable=useScore(track,state.settings)
   useEffect(()=>{
@@ -196,7 +216,7 @@ export function App() {
   },[state.activeScreen,opening])
   const instruments=state.activeScreen==='settings'
   return (
-    <div
+    <Navigation.Provider value={navigation}><div
       className="app-shell" data-quality={state.settings.quality}
       data-hud-profile={gameState.settings.hudProfile}
       data-glow={gameState.settings.glowIntensity}
@@ -294,7 +314,7 @@ export function App() {
           />
         )}
       </div>
-    </div>
+    </div></Navigation.Provider>
   );
 }
 

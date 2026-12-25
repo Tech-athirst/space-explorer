@@ -1,3 +1,4 @@
+import {useStage} from '../../services/navigation'
 import {route,systems} from '../../subjects/route'
 import {BeforeChallenge} from '../Academy/BeforeChallenge'
 import {ChallengeComplete} from '../Academy/ChallengeComplete'
@@ -43,7 +44,7 @@ export function MissionControlScreen({choose,replayIntro,progress,update,award,c
   const group=digitalGroups[c]
   const passed=(i:number)=>completed.includes(lessons[i].id)
   const remaining=group.filter(i=>i!==current&&!passed(i))
-  const [qualified,qualify]=useState(-1)
+  const [qualified,qualify]=useStage<number>('qualified',-1)
   const [earned,setEarned]=useState(false)
   const [replay,setReplay]=useState(0)
   const draft=drafts[l.id]??blank(current)
