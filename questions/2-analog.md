@@ -565,3 +565,19 @@ Over 0.01 s, target R8 final voltage 5.538 V, RMS current 0.0005538 A, source RM
 9. Ideal noninverting op-amp with 18 kΩ feedback and 2 kΩ to ground. Gain?
 
 10. Two linear stages have gains of −3 and −5. Overall gain?
+
+11. A 12 V supply biases a BJT via 2 kΩ at its collector. β=100, IB=20 µA, VE=1 V. VCE in V?
+
+12. A +4 gain stage feeds an ideal inverting stage with Rin=3 kΩ and Rf=15 kΩ. Output for 80 mV input in V?
+
+13. A full-wave 50 Hz supply drives 60 mA. Using linear discharge, capacitance for 0.5 V ripple in µF?
+
+14. NMOS saturation current is 2 mA at VGS=3 V. VT=1 V. Square-law current at VGS=6 V in mA?
+
+15. A common-emitter stage has gm=40 mS, collector resistor 3 kΩ and AC load 6 kΩ. Ignore ro and degeneration. Signed gain?
+
+16. A 2 MHz single-pole op-amp uses 19 kΩ feedback and 1 kΩ to ground in noninverting mode. Approximate bandwidth in kHz?
+
+17. An ideal summing inverter takes 1 V via 10 kΩ and −2 V via 5 kΩ. Feedback is 20 kΩ. Output in V?
+
+18. An ideal 6 V Zener is fed by 15 V through 300 Ω with a 600 Ω load. Zener dissipation in mW?

@@ -12,11 +12,11 @@ import {rig,responseTest} from '../src/subjects/missions/guidance.ts'
 import {calibration,pretty} from '../src/subjects/missions/model.ts'
 import {design} from '../src/subjects/missions/digital.ts'
 import {extraDigital} from '../src/subjects/missions/additional.ts'
-import {bank} from '../questions/duels.ts'
+import {bank,advanced} from '../questions/duels.ts'
 
 mkdirSync('questions',{recursive:true})
 const write=(file,lines)=>writeFileSync('questions/'+file+'.md',lines.join('\n\n')+'\n')
-const index=['# Space Explorer question bank','Follow the numbered subjects and chapters. Each file lists the playable problems in order, including sub-stages, tutorial practice and duel prompts. The course has 135 challenges and the duel pool has 40 questions.']
+const index=['# Space Explorer question bank','Follow the numbered subjects and chapters. Each file lists the playable problems in order, including sub-stages, tutorial practice and duel prompts. The course has 135 challenges and the duel pool has 72 questions.']
 for(const [i,s] of route.entries()){
   const file=(i+1)+'-'+s
   index.push('['+(i+1)+'. '+titles[s]+']('+file+'.md)')
@@ -64,7 +64,7 @@ for(const [i,s] of route.entries()){
       }
     }
   }
-  out.push('## Duel questions',...bank[s].map(([q],n)=>(n+1)+'. '+q))
+  out.push('## Duel questions',...[...bank[s],...advanced[s]].map(([q],n)=>(n+1)+'. '+q))
   write(file,out)
 }
 index.push('## Return flight','Restore both solar panels and at least 202 mW at the transmitter. Recover a 5 V receiver bias with 2 V peak-to-peak swing. Correct tilt to under 0.5° in six steps with no more than 2° overshoot. Use the saved docking circuit to align the sensors and enable clearance.',

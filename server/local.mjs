@@ -9,7 +9,7 @@ export function install(server){
     db.exec('BEGIN')
     try{const result=run();db.exec('COMMIT');return result}
     catch(e){db.exec('ROLLBACK');throw e}
-  })
+  },Date.now,process.env.GOOGLE_CLIENT_ID)
   server.httpServer?.once('close',()=>db.close())
   server.middlewares.use(async(req,res,next)=>{
     if(!req.url.startsWith('/api/'))return next()

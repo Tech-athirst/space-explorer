@@ -164,3 +164,5 @@
 
 .nightLab header{flex-wrap:wrap}
 @media(max-width:560px){.nightLab header .imprint{width:100%}.nightLab header{justify-content:space-between}}
+.gameTitle nav .rankedDuel {flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;font-size:clamp(18px,1.4vw,25px);padding:18px 22px}
+.gameTitle nav .rankedDuel span {display:inline;font:700 .8em var(--font-mono)}

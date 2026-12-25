@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {createApi} from '../server/api.mjs'
-import {bank} from '../questions/duels.ts'
+import {bank,advanced} from '../questions/duels.ts'
 import {sequence,route} from '../src/subjects/route.ts'
 import {newAcademy} from '../src/subjects/academy.ts'
 import {chapters,levels} from '../src/subjects/chapters.ts'
@@ -13,7 +13,7 @@ test('Linear order preserves existing grades and lists every challenge and duel'
   let total=0
   for(const [i,s] of route.entries()){
     const catalog=readFileSync('questions/'+(i+1)+'-'+s+'.md','utf8')
-    for(const [q] of bank[s])assert.ok(catalog.includes(q))
+    for(const [q] of [...bank[s],...advanced[s]])assert.ok(catalog.includes(q))
     for(const c of chapters){
       const a=newAcademy()
       const rows=levels(s,c)
@@ -49,12 +49,12 @@ test('Independent pilot sessions, backups, head-to-head round, timeout and repla
     assert.equal(r.status,expected,op+' '+data.error)
     return {...data,cookie:r.headers.get('set-cookie')?.split(';')[0]}
   }
-  const [a,b,c]=await Promise.all(['TestA','TestB','TestC'].map(name=>call('register',{name})))
+  const [a,b,c]=await Promise.all(['TestA','TestB','TestC'].map(name=>call('register',{name,password:name+' longer password'})))
   assert.ok(a.cookie.startsWith('__Host-pilot='))
   await call('register',{name:'testa'},'',400)
-  await call('login',{name:a.name,secret:b.secret},'',400)
+  await call('login',{name:a.name,password:b.name+' longer password'},'',400)
   await call('me',{},a.cookie,400,'https://other.test')
-  const auth=await call('login',{name:a.name,secret:a.secret})
+  const auth=await call('login',{name:a.name,password:a.name+' longer password'})
   assert.equal((await call('me',{},auth.cookie)).user.name,a.name)
   const save=JSON.stringify({version:3,progress:{completed:[]}})
   await call('upload',{name:a.name,save,revision:0},a.cookie)
@@ -67,6 +67,7 @@ test('Independent pilot sessions, backups, head-to-head round, timeout and repla
     const act=(p,op,params,status)=>run(p,op,{code,...params},status)
     assert.equal((await act(a,'poll')).prompt,undefined)
     const start=await act(b,'join')
+    assert.equal(start.tier,'Core')
     assert.ok(route.includes(start.subject))
     if(subject!=='random')assert.equal(start.subject,subject)
     await act(c,'join',{},400)
@@ -97,6 +98,7 @@ test('Independent pilot sessions, backups, head-to-head round, timeout and repla
     await act(a,'poll',{},400)
   }
   const result=await call('me',{},a.cookie)
+  assert.ok(result.user.rating>1000)
   assert.equal(result.user.wins,4)
   assert.equal(result.user.played,5)
   assert.equal(result.leaders[0].name,a.name)
@@ -104,4 +106,67 @@ test('Independent pilot sessions, backups, head-to-head round, timeout and repla
   assert.equal((await call('me',{},a.cookie)).user,null)
   now+=8*86400000
   assert.equal((await call('me',{},b.cookie)).user,null)
+})
+
+import {digest} from '../server/auth.mjs'
+import {match} from '../server/match.mjs'
+
+test('Existing account migration, password rotation, one-use recovery and Google identity separation',async t=>{
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const sql=(q,...args)=>db.prepare(q).all(...args)
+  db.exec('CREATE TABLE pilots(name TEXT PRIMARY KEY COLLATE NOCASE,secret TEXT NOT NULL,wins INTEGER DEFAULT 0,played INTEGER DEFAULT 0,backup TEXT,revision INTEGER DEFAULT 0)')
+  const name='Pilot',password='a'.repeat(32),newPassword='a much longer passphrase'
+  sql('INSERT INTO pilots(name,secret,wins,backup) VALUES(?,?,4,?)',name,await digest(password),'saved')
+  const api=createApi(sql,run=>run(),Date.now,'client',async token=>token==='valid'?'subject':null)
+  async function call(action,body={},cookie='',status=200){
+    const response=await api(new Request('https://test.local/api/'+action,{method:'POST',headers:{origin:'https://test.local','content-type':'application/json',cookie},body:JSON.stringify({name,...body})}))
+    const data=await response.json()
+    assert.equal(response.status,status,action+' '+data.error)
+    return {...data,cookie:response.headers.get('set-cookie')?.split(';')[0]}
+  }
+  const old=await call('login',{password})
+  assert.equal((await call('me',{},old.cookie)).user.legacy,1)
+  const changed=await call('change',{password,newPassword})
+  assert.ok(changed.recovery)
+  assert.equal((await call('me',{},old.cookie)).user,null)
+  await call('login',{password},'',400)
+  await call('login',{password:newPassword})
+  const reset={code:changed.recovery,newPassword:'second valid passphrase'}
+  await call('reset',{...reset,code:'wrong'},'',400)
+  const recovered=await call('reset',reset)
+  assert.notEqual(recovered.recovery,changed.recovery)
+  await call('reset',reset,'',400)
+  assert.equal((await call('me',{},changed.cookie)).user,null)
+  const login=await call('login',{password:reset.newPassword})
+  assert.equal((await call('download',{},login.cookie)).backup,'saved')
+  assert.equal((await call('me',{},login.cookie)).user.wins,4)
+  await call('register',{name:'short',password:'tiny'},'',400)
+  await call('google',{credential:'bad'},'',400)
+  await call('google',{credential:'valid'},'',400)
+  await call('google',{credential:'valid',name:'Other'})
+  assert.equal((await call('google',{credential:'valid'})).name,'Other')
+  assert.equal(sql('SELECT rating FROM pilots WHERE name=?',name)[0].rating,1000)
+})
+
+test('Elo thresholds select shared advanced prompts and apply a result once',t=>{
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const sql=(q,...args)=>db.prepare(q).all(...args)
+  createApi(sql,run=>run())
+  db.exec("INSERT INTO pilots(name,secret) VALUES ('P1','x'),('P2','x')")
+  for(const subject of route)for(const [rating,count] of [[1099,0],[1100,3],[1200,5]]){
+    sql('UPDATE pilots SET rating=?',rating)
+    const {code}=match(sql,'create',{subject},'P1',100)
+    match(sql,'join',{code},'P2',100)
+    const qs=JSON.parse(sql('SELECT data FROM rooms WHERE code=?',code)[0].data).questions
+    assert.equal(qs.filter(([q])=>advanced[subject].some(([s])=>q===s)).length,count)
+    assert.equal(new Set(qs.map(q=>q[0])).size,5)
+    for(const [index,[,value]] of qs.entries()){
+      match(sql,'answer',{code,index,value},'P1',5200)
+      match(sql,'answer',{code,index,value:value+1},'P2',5200)
+    }
+    assert.deepEqual(match(sql,'poll',{code},'P1',5300).delta,[16,-16])
+    assert.equal(sql("SELECT rating FROM pilots WHERE name='P1'")[0].rating,rating+16)
+  }
 })

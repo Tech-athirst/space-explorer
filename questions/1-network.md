@@ -447,3 +447,19 @@ Over 0.01 s, target R5 final voltage -4.6397 V, RMS current 0.0092945 A, source 
 9. A 3 kΩ resistor charges 4 µF. Time constant in ms?
 
 10. A 60 mH coil discharges through 10 Ω. Time constant in ms?
+
+11. 12 V feeds a node through 2 kΩ. Two 4 kΩ loads connect it to ground. Power in ONE load in mW?
+
+12. A 24 V divider has 6 Ω above and 3 Ω below. Maximum power in an additional load across the lower resistor in W?
+
+13. A capacitor starts at 2 V and charges toward 18 V. Voltage after two half-lives in V?
+
+14. A 20 mA source in parallel with 600 Ω feeds a series pair of 100 Ω and 500 Ω. Drop across 500 Ω in V?
+
+15. A 6 V node and a 12 V node each feed X through 3 kΩ. X returns through 1 kΩ to ground. X in V?
+
+16. A 4 µF and 12 µF capacitor in series discharge through two parallel 8 kΩ resistors. Time constant in ms?
+
+17. A series circuit has R=6 Ω, XL=12 Ω and XC=4 Ω. At 20 V RMS, real power in W?
+
+18. A 2 A current flows in a 30 mH coil. If current halves, energy released in mJ?

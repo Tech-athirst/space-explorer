@@ -455,3 +455,19 @@ Inputs A, B, C → VOTE, WARN. Maximum 12 blocks. Check all input words.
 9. How many bits are needed to encode nine states at minimum?
 
 10. Clock-to-Q is 2 ns, logic delay 7 ns and setup 1 ns. Minimum period in ns at zero skew?
+
+11. A 5-bit up-counter starts at 27. A divide-by-4 stage supplies one tick per four input pulses. Value after 76 input pulses?
+
+12. A pipeline has logic delays 6, 8 and 3 ns. Each stage adds 2 ns of register overhead. Maximum clock frequency in MHz?
+
+13. An 8-bit two’s complement word 11110110 is shifted arithmetically right once. Signed decimal result?
+
+14. A 4-bit register starts at 1011. Shift left three times, entering bits 0, 1, 1 at the LSB in that order. Unsigned decimal result?
+
+15. How many 2-to-1 multiplexers form a full binary tree selecting one of 32 inputs?
+
+16. A 16 KiB byte-addressed memory uses 32-byte blocks. How many address bits select the block, excluding the offset?
+
+17. A 10 MHz clock feeds a modulo-25 divider followed by three toggle flip-flops in cascade. Final frequency in kHz?
+
+18. Clock period 12 ns, clock-to-Q 2 ns, logic 6 ns, setup 1 ns. Capture clock arrives 1 ns later than launch. Setup slack in ns?

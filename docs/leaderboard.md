@@ -28,7 +28,9 @@ See [scoring](../src/subjects/academy.ts), [awards](../src/App.tsx), [persistenc
 
 ## Online duels
 
-Open Duel to see up to ten pilots who have finished matches. First place goes to the most wins. Equal totals favor fewer matches played, then alphabetical pilot name. The server grades five numeric answers per player, one point each. Equal scores count as a match for each pilot with no win. Matches use separate accounts, a shared deadline and server-side scoring. If both players disconnect, a timed-out match needs a participant to reconnect before room expiry to finalize it.
+Open Duel to see up to ten pilots who have finished matches. First place goes to the highest Elo rating. Ties favor more wins, then fewer matches played, then alphabetical pilot name. All pilots start at 1000, retaining previous wins and course progress. Each rated result adds the rounded value of 32 × (actual score − expected score) to the host rating and subtracts it from the guest rating. Expected score is 1 / (1 + 10^((guest rating − host rating)/400)). A win counts as 1, a draw as 0.5 and a loss as 0. A timeout with no answers changes neither rating.
+
+When the second pilot joins, their average rating determines the shared questions. Below 1100 both get five core problems. From 1100 they get two core and three advanced problems. From 1200 all five are advanced. The server grades five numeric answers per player, one point each. Equal scores count as a match for each pilot with no win. Matches use separate accounts, a shared deadline and server-side scoring. If both players disconnect, a timed-out match needs a participant to reconnect before room expiry to finalize it.
 
 The public question bank and ability to register multiple pilots make this suitable for casual practice. The course XP total does not determine duel ranking.
 

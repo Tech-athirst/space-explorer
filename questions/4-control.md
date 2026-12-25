@@ -561,3 +561,19 @@ Target response at 1 s and 8 s is 0.55149 and 7.8096. Peak effort 14.818. Match 
 9. Loop phase at unity gain is −135 degrees. Phase margin in degrees?
 
 10. For v′ = −3v + 2u and u = −4v, what is the closed-loop pole?
+
+11. Unity negative feedback around K/(s(s+4)) gives natural frequency 5 rad/s. Damping ratio?
+
+12. An inner unity negative feedback loop has forward gain 4. In series with gain 5 inside outer unity negative feedback, final output for step 10?
+
+13. Unity negative feedback with G=12/(s(s+3)). Steady error for a ramp of slope 6?
+
+14. The characteristic polynomial is s³+4s²+5s+K. Positive K at marginal stability?
+
+15. A loop has phase −150° at crossover. An added delay introduces 12° lag there. New phase margin in degrees?
+
+16. For x′=2x+3u with u=−Kx, what K places the pole at −10?
+
+17. A second-order system has poles −3 ± 4j. Damping ratio?
+
+18. A PI controller has Kp=3 and Ki=2. Error holds at 4 for 3 s starting with zero integral. Output just before 3 s?

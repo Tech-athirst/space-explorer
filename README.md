@@ -29,7 +29,7 @@ Build a docking interlock, repair a power supply and stabilize a spacecraft. Spa
 - Explore sequential logic in Free Lab with a pannable grid, adjustable clock and single stepping.
 - Compare waveforms, test feedback and measure voltage, current and power in guided simulations.
 - Listen to local dialogue and explanations with pause, replay and volume controls.
-- Resume graded work in the same browser. [Rankings](docs/leaderboard.md) shows one local profile. A separate duel leaderboard compares wins across pilot accounts.
+- Resume graded work in the same browser. [Rankings](docs/leaderboard.md) shows one local profile. A separate duel leaderboard compares Elo ratings across pilot accounts.
 
 ## Quick start
 
@@ -78,7 +78,7 @@ See the [project overview](docs/project-overview.md) and [simulation guide](docs
 
 ## Flight deck
 
-Choose **Pilot login** to create an account. Save the private key when it appears. Course backups are manual and separate from guest autosave. To play online, open **Two-player duel** on two devices with different accounts on the same deployment. Choose a subject or Random, create a room and share only its code. Both players have 90 seconds for the same five questions.
+Choose **Pilot login** to create an account. Choose a password and store the one-time recovery code safely. Existing players can log in with their old key and select **Set password**. Course backups are manual and separate from guest autosave. To play online, open **Play ranked duel** on two devices with different accounts on the same deployment. Choose a subject or Random, create a room and share only its code. Both players have 90 seconds for the same five questions.
 
 Choose **My spacecraft** to track the power bus, receiver, flight computer and autopilot. Completing the four courses unlocks a return flight using copies of your final instrument settings and your graduation logic circuit.
 

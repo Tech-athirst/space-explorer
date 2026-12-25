@@ -9,9 +9,15 @@ The entry point is `server/worker.mjs`. The [Wrangler configuration](../wrangler
 3. For a future release, check the existing space-explorer Worker’s custom domains, routes and build settings. Use `npm run build` and `npx wrangler@4 deploy` from the repository root. An assets-only deploy omits the API. Review the migration before publishing.
 4. Verify with two browser profiles using different pilot names. Create a room, join by code, submit five answers each and check that both show the same result. Test manual backup and restore using disposable data.
 
+### Optional Google login
+
+Create a Web application OAuth client in Google Cloud. Add the exact authorized JavaScript origin `https://space-explorer.orbital-circuits.workers.dev` and each additional origin used for testing. Set the public client ID as `GOOGLE_CLIENT_ID` under Worker variables, or add a `vars` object with that key to wrangler.jsonc for Git deployments. Never add a Google client secret. For Vite, export the variable before launching the server. Leave it unset to disable Google sign-in.
+
+[Google Identity Services](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) supplies an ID token. The server verifies its signature, audience, issuer and lifetime and looks up the Google subject. On first sign-in choose a unique pilot name. Google identities have separate accounts and cannot claim existing pilot names. Verify first sign-in and repeat login on the deployed origin before advertising this option.
+
 ### Operational limits
 
-The server stores pilot names, hashed high-entropy login keys, hashed seven-day sessions, optional course snapshots, room answers and win counters. There is no email recovery. Keep private keys out of Git, logs and chat. Expired rooms are pruned when creating rooms and expired sessions on sign-in. A backup request is limited to 400,000 bytes. Separate workbench slots stay local. Restoring validates the snapshot and keeps the previous local save in `space-explorer-v3-before-restore`.
+The server stores pilot names, bcrypt password hashes, hashed legacy keys and recovery codes, optional Google subject identifiers, hashed seven-day sessions, optional course snapshots, room answers and win counters. Forgot password requires the latest one-time recovery code. Password changes and resets rotate this code and invalidate earlier sessions. Legacy pilots must know their original key to set a password. There is no email recovery. Keep private keys out of Git, logs and chat. Expired rooms are pruned when creating rooms and expired sessions on sign-in. A backup request is limited to 400,000 bytes. Separate workbench slots stay local. Restoring validates the snapshot and keeps the previous local save in `space-explorer-v3-before-restore`.
 
 The current design uses one Durable Object and polls about every two seconds during play. Check request quotas and add abuse controls before public promotion. The shared leaderboard is intended for casual matches. Review [Durable Objects](https://developers.cloudflare.com/durable-objects/get-started/) and [asset routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) when changing hosting.
 

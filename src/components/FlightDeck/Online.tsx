@@ -1,11 +1,12 @@
 import {useEffect,useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
 import {route} from '../../subjects/route'
+import {Google} from './Google'
 import './deck.css'
 
-type Pilot={name:string,wins:number,played:number,revision:number}
-type Session={user:Pilot|null,leaders:Pilot[]}
-type Round={subject:Subject,names:string[],counts:number[],seat:number,now:number,start:number,end:number,index:number,prompt?:string,
+type Pilot={legacy:number,viaGoogle:number,rating:number,name:string,wins:number,played:number,revision:number}
+type Session={clientId:string,user:Pilot|null,leaders:Pilot[]}
+type Round={ratings?:number[],delta?:number[],tier?:string,subject:Subject,names:string[],counts:number[],seat:number,now:number,start:number,end:number,index:number,prompt?:string,
   scores?:number[],review?:{q:string,a:number,yours?:number}[]}
 
 async function api<T>(action:string,data:object={}):Promise<T>{
@@ -52,11 +53,12 @@ function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
     <div className="tools"><small>Room {code}</small><button onClick={leave}>{finished?'Back to lobby':'Leave room'}</button></div>
     {error&&<p role="alert">{error}</p>}
     {round&&<>
-      <h2>{titles[round.subject]}</h2>
+      <h2>{titles[round.subject]}{round.tier&&" · "+round.tier}</h2>
       {!round.start?<><p>Share this room code with a second pilot. They have 15 minutes to join on another device.</p>
         <strong className="roomCode">{code}</strong><p>Waiting for a second player…</p></>:
         <>
           <div className="crewScores">{round.names.map((n,i)=><div key={n}><strong>{n}{i===round.seat?' · You':''}</strong>
+            <p>{round.ratings?.[i]} Elo {round.delta&&'('+(round.delta[i]>0?'+':'')+round.delta[i]+')'}</p>
             <p>{round.scores?round.scores[i]+' / 5 correct':round.counts[i]+' / 5 answered'}</p></div>)}</div>
           {round.scores?<><h2>{round.scores[0]===round.scores[1]?'Draw':round.names[round.scores[0]>round.scores[1]?0:1]+' wins'}</h2>
             {round.review?.map(item=><p key={item.q}>{item.q}<br/><b>Your answer {item.yours??'—'} · Correct answer {item.a}</b></p>)}</>:
@@ -78,7 +80,13 @@ export default function Online({duel,save,restore,protectedSave}:Props){
   const [secret,reveal]=useState('')
   const [name,rename]=useState('')
   const [password,enter]=useState('')
-  const [register,mode]=useState(false)
+  const [action,mode]=useState<'login'|'register'|'reset'|'change'>('login')
+  const [newPassword,setNew]=useState('')
+  const [code,setCode]=useState('')
+  const reset=action==='reset', register=action==='register', change=action==='change'
+  function switchTo(next:typeof action){
+    mode(next);enter('');setNew('');setCode('');warn('');say('')
+  }
   const [topic,select]=useState('random')
   const [input,write]=useState('')
   const [room,join]=useState('')
@@ -97,10 +105,12 @@ export default function Online({duel,save,restore,protectedSave}:Props){
     try{await work()}catch(e){warn(message(e))}finally{lock(false)}
   }
   async function refresh(){update(await api<Session>('me'))}
-  function authenticate(){
+  function authenticate(credential?:string){
     void run(async()=>{
-      const data=await api<{secret?:string}>(register?'register':'login',{name:name.trim(),secret:password.trim()})
-      enter('');reveal(data.secret||'');await refresh()
+      const pilot=change?user?.name:name.trim()
+      const data=await api<{recovery?:string}>(credential?'google':action,credential?
+        {name:pilot,credential}:{name:pilot,password,newPassword,code})
+      switchTo('login');reveal(data.recovery||'');await refresh()
     })
   }
   function open(create:boolean){
@@ -116,22 +126,31 @@ export default function Online({duel,save,restore,protectedSave}:Props){
     <h1>{duel?'Flight duel':user?'Pilot account':'Pilot login'}</h1>
     {error&&<p role="alert">{error} <button onClick={()=>run(refresh)}>Refresh</button></p>}
     {status&&<p role="status">{status}</p>}
-    {secret&&<article className="missionBrief"><h2>Save your private sign-in key</h2>
-      <p>Store this in a password manager. It is shown once. Anyone with your name and key can access your account. There is no email recovery.</p>
-      <code>{secret}</code><p><button onClick={()=>reveal('')}>I saved my key</button></p></article>}
+    {secret&&<article className="missionBrief"><h2>Save your recovery code</h2>
+      <p>Keep this one-time code in a password manager. It replaces any older code. You only need it if you forget your password. There is no email reset.</p>
+      <code>{secret}</code><p><button onClick={()=>reveal('')}>I saved my code</button></p></article>}
     {!session&&!error&&<p>Connecting to the academy…</p>}
-    {session&&!user&&<article className="missionBrief">
-      <h2>{register?'Create a pilot':'Log in'}</h2>
-      <p>{duel?'Each player needs a different account on their own device. ':''}Your pilot name appears in matches and on the duel leaderboard. Choose a nickname.</p>
-      <form onSubmit={e=>{e.preventDefault();authenticate()}}>
-        <label>Pilot name<input autoComplete="username" required pattern={"[a-zA-Z0-9_\\-]{3,22}"} maxLength={22} placeholder="3–22 letters, digits, _ or -" value={name} onChange={e=>rename(e.target.value)}/></label>
-        {!register&&<label>Private sign-in key<input required type="password" autoComplete="current-password" value={password} onChange={e=>enter(e.target.value)}/></label>}
-        <button disabled={busy} className="primary">{register?'Generate private key':'Log in'}</button>
-        <button type="button" disabled={busy} onClick={()=>{mode(!register);warn('')}}>{register?'I already have a key':'Create account'}</button>
+    {session&&!secret&&(!user||change)&&<article className="missionBrief">
+      <h2>{register?'Create a pilot':reset?'Reset password':change?'Set a new password':'Log in'}</h2>
+      {reset?<p>Enter the one-time recovery code saved when you set your password.</p>:
+        change?<p>Changing your password replaces your recovery code and signs out other devices.</p>:
+        <p>{duel?'Each player needs a different account on their own device. ':''}Your pilot name is public. Choose a nickname.</p>}
+      <form key={action} onSubmit={e=>{e.preventDefault();authenticate()}}>
+        <label>Pilot name<input autoComplete="username" required pattern={"[a-zA-Z0-9_\\-]{3,22}"} maxLength={22} placeholder="3–22 letters, digits, _ or -" readOnly={change} value={change?user?.name:name} onChange={e=>rename(e.target.value)}/></label>
+        {reset?<label>Recovery code<input required type="password" autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value)}/></label>:
+        <label>{register?'Choose a password':change?'Current password or old key':'Password or old sign-in key'}<input required type="password" autoComplete={register?'new-password':'current-password'} value={password} onChange={e=>enter(e.target.value)}/></label>}
+        {(reset||change)&&<label>New password<input required type="password" autoComplete="new-password" value={newPassword} onChange={e=>setNew(e.target.value)}/></label>}
+        {action!=='login'&&<span>Use a passphrase of at least 15 characters, up to 72 UTF-8 bytes.</span>}
+        <button disabled={busy} className="primary">{register?'Create account':reset||change?'Save new password':'Log in'}</button>
+        <button type="button" disabled={busy} onClick={()=>switchTo(action==='login'?'register':'login')}>{change?'Cancel':action==='login'?'Create account':'Back to login'}</button>
+        {action==='login'&&<button type="button" disabled={busy} onClick={()=>switchTo('reset')}>Forgot password?</button>}
       </form>
+      {session.clientId&&!change&&!reset&&<Google id={session.clientId} login={authenticate}/>}
     </article>}
-    {user&&!secret&&(!duel?<article className="missionBrief">
-      <h2>{user.name}</h2><p>{user.wins} wins · {user.played} duels · {user.revision?'Cloud backup #'+user.revision:'No cloud backup yet'}</p>
+    {!!user?.legacy&&!change&&<article className="missionBrief"><p>Replace your old sign-in key with a password and get a recovery code.</p><button onClick={()=>switchTo('change')}>Set password</button></article>}
+    {user&&!secret&&!change&&(!duel?<article className="missionBrief">
+      <h2>{user.name}</h2><p>{user.rating} Elo · {user.wins} wins · {user.played} duels · {user.revision?'Cloud backup #'+user.revision:'No cloud backup yet'}</p>
+      {!user.viaGoogle&&!user.legacy&&<button onClick={()=>switchTo('change')}>Change password</button>}
       <p>Lessons autosave on this browser. Back up the current course, XP, settings and lesson drafts manually. Separate workbench slots stay on this device. Logging out leaves the local course here.</p>
       <div className="tools">
         <button disabled={busy||protectedSave} onClick={()=>run(async()=>{
@@ -142,11 +161,11 @@ export default function Online({duel,save,restore,protectedSave}:Props){
           const data=await api<{backup:string}>('download',user)
           if(confirm('Replace the course on this device with your cloud backup? A separate local recovery copy will be kept.'))restore(data.backup)
         })}>Restore course</button>
-        <button disabled={busy} onClick={()=>run(async()=>{await api('logout');mode(false);await refresh()})}>Log out</button>
+        <button disabled={busy} onClick={()=>run(async()=>{await api('logout');switchTo('login');await refresh()})}>Log out</button>
       </div>
     </article>:room?<Match name={user.name} code={room} leave={()=>{write(room);join('');void run(refresh)}}/>:
-    <article className="missionBrief"><strong>Signed in as {user.name}</strong>
-      <p>Both pilots get the same five questions and 90 seconds. Each correct answer earns one point. The countdown begins when your opponent joins. Rejoin with the same code if disconnected.</p>
+    <article className="missionBrief"><strong>{user.name} · {user.rating} Elo</strong>
+      <p>At an average of 1100 Elo, three questions get harder. At 1200, all five do. Both pilots get the same five questions and 90 seconds. Each correct answer earns one point. The countdown begins when your opponent joins. Rejoin with the same code if disconnected.</p>
       <div className="crewScores">
         <form onSubmit={e=>{e.preventDefault();open(true)}}><label>Host a duel<select value={topic} onChange={e=>select(e.target.value)}>
           <option value="random">Random subject</option>{route.map(s=><option key={s} value={s}>{titles[s]}</option>)}</select></label>
@@ -155,7 +174,7 @@ export default function Online({duel,save,restore,protectedSave}:Props){
           <button disabled={busy}>Join room</button></form>
       </div>
     </article>)}
-    {duel&&session&&!room&&<article className="missionBrief"><h2>Duel leaderboard</h2><p>Most wins first. Fewer matches break ties, then pilot name. Course XP is separate.</p>
-      {session.leaders.length?<ol>{session.leaders.map(p=><li key={p.name}>{p.name} · {p.wins} wins in {p.played} duels</li>)}</ol>:<p>No results yet.</p>}</article>}
+    {duel&&session&&!room&&<article className="missionBrief"><h2>Duel leaderboard</h2><p>Highest Elo first. Ratings start at 1000 and change with the result and opponent strength. Wins break ties, then fewer matches and pilot name. Course XP is separate.</p>
+      {session.leaders.length?<ol>{session.leaders.map(p=><li key={p.name}>{p.name} · {p.rating} Elo · {p.wins} wins in {p.played} duels</li>)}</ol>:<p>No results yet.</p>}</article>}
   </main>
 }

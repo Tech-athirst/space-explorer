@@ -64,8 +64,8 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
         <h2>Electronics Learning Academy</h2>
         <p>Explore Network Theory, Analog Electronics, Digital Electronics and Control Systems. Build a spacecraft, test its systems and fly the mission.</p>
         <nav aria-label="Main menu" onClick={()=>sfx.playClick()}>
+          <button className="rankedDuel" onClick={()=>onNavigate('duel')}>Play ranked duel <span>1 vs 1 →</span></button>
           <button onClick={onStartClass}>Start Learning <span>→</span></button>
-          <button onClick={()=>onNavigate('duel')}>Two-player duel</button>
           <button onClick={onExplore}>Explore Circuit Lab</button>
         </nav>
         <button className="resumeCourse" onClick={onContinue}>Continue Learning {resumeLabel&&<span> · {resumeLabel}</span>}</button>

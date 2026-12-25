@@ -4,7 +4,7 @@ import {createApi} from './api.mjs'
 export class Academy extends DurableObject {
   constructor(ctx,env){
     super(ctx,env)
-    this.handle=createApi((query,...values)=>ctx.storage.sql.exec(query,...values).toArray(),run=>ctx.storage.transactionSync(run))
+    this.handle=createApi((query,...values)=>ctx.storage.sql.exec(query,...values).toArray(),run=>ctx.storage.transactionSync(run),Date.now,env.GOOGLE_CLIENT_ID)
   }
   fetch(request){return this.handle(request)}
 }
