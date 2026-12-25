@@ -22,7 +22,7 @@ The table lists award rules for a fresh save, never student results. The availab
 - Completion is the rounded percentage of passed playable levels in the current selection. The denominator is 135 overall. Network Theory has 27 activities, nine per chapter. Each other subject has 36 challenges, twelve per level. Tutorial checkpoints are independent of XP and challenge scores.
 - Each mission after the opener awards 100, 150 or 200 XP on its first pass in Chapters 1, 2 or 3 respectively. Missions grade the simulated design. Practice questions are confined to tutorials. Grades start at 100 per attempt, with deductions of 5 per failed submission and 3 per requested hint down to 65. A better grade replaces the earlier mark without changing XP.
 - The overall heading reads the saved XP counter. Subject and chapter totals use recorded completions. Legacy analog and control awards are carried into the corresponding bars and their maximums, without granting new level completions. Older totals with no matching breakdown can differ from the bar total. The screen reports the difference.
-- The trend uses recorded award times and cumulative XP. It needs two entries and does not reconstruct missing history.
+- The step chart plots cumulative XP at recorded local award times. One award appears as a single point. The award selector shows exact totals and highlights the selected point. Undated balances are never assigned an estimated time.
 
 See [scoring](../src/subjects/academy.ts), [awards](../src/App.tsx), [persistence](../src/services/save.ts) and [display](../src/components/Academy/Rankings.tsx).
 

@@ -1,3 +1,4 @@
+import {XpChart} from './XpChart'
 import {useState} from 'react'
 import {subjects,titles,chapterScores,totals,type Subject} from '../../subjects/academy'
 import type {Progress} from '../../services/save'
@@ -49,13 +50,7 @@ export function Rankings({progress,xp,rename}:{progress:Progress,xp:number,renam
       {visible.filter(r=>r.subject===s).map(r=>graph('Chapter '+(r.stage+1)+' · '+r.name,r.xp,r.max))}
     </article>)}
     {subject==='overall'&&<article><h2>XP over time</h2>
-      {history.length<2?<p>Two recorded mission awards are needed to draw a trend. Earlier saves have no timestamps.</p>:<>
-        <svg className="xpTrend" viewBox="0 0 600 140" role="img" aria-label="Total XP by award time">
-          <polyline fill="none" stroke="currentColor" strokeWidth="3" points={history.map(e=>
-            (6+588*(e.at-history[0].at)/Math.max(1,history[history.length-1].at-history[0].at))+','+(132-124*e.xp/Math.max(1,xp))).join(' ')}/>
-        </svg>
-        <p>{history[0].xp} XP · {new Date(history[0].at).toLocaleString()} → {history[history.length-1].xp} XP · {new Date(history[history.length-1].at).toLocaleString()}</p>
-      </>}
+      <XpChart history={history} xp={xp}/>
     </article>}
   </main>
 }
