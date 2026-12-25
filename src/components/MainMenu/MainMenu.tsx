@@ -1,4 +1,3 @@
-import {gates} from '../../simulations/digital/components'
 import {route} from '../../subjects/route'
 import {titles,type Subject} from '../../subjects/academy'
 import {chapterNames,chapterScenes,chapters,chapterGoals} from '../../subjects/chapters'
@@ -40,26 +39,6 @@ function Missions({counts,animated,enter}:{counts:number[],animated:boolean,ente
   </section>
 }
 
-function LogicSample(){
-  const [a,setA]=useState(1)
-  const [b,setB]=useState(0)
-  const output=gates.AND(a,b)
-  return <div className="logicSample" role="group" aria-label="AND gate demonstration">
-    <div>
-      <button aria-pressed={!!a} onClick={()=>setA(1-a)}>A <b>{a}</b></button>
-      <button aria-pressed={!!b} onClick={()=>setB(1-b)}>B <b>{b}</b></button>
-    </div>
-    <svg viewBox="0 0 224 80" aria-hidden="true" preserveAspectRatio="none">
-      <path d="M0 20H48V29H76" data-on={a}/>
-      <path d="M0 60H48V51H76" data-on={b}/>
-      <path d="M152 40H224" data-on={output}/>
-      <path d="M76 11H124A29 29 0 0 1 124 69H76Z" fill="#102a3d" stroke="#91c5bd"/>
-      <text x="111" y="46" textAnchor="middle">AND</text>
-    </svg>
-    <output aria-live="polite" data-on={output}>LED {output?'on':'off'}</output>
-  </div>
-}
-
 export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,onToggleAudio,onContinue,onNavigate}:MainMenuProps){
   const {audioEnabled,animationsEnabled}=gameState.settings
   const scene=useScene(animationsEnabled)
@@ -82,10 +61,10 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7M11 7H22M2 17H14M18 17H22"/><circle cx="9" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Settings</button>
       </header>
       <div className="gameTitle">
+        <small>Space engineering &nbsp; / &nbsp; Chapter 01</small>
         <Title/>
-        <h2>Learn electronics by building circuits</h2>
-        <p>Wire circuits, trace signals and tune controllers for your spacecraft. Turn both switches on to light the LED.</p>
-        <LogicSample/>
+        <h2>Electronics Learning Academy</h2>
+        <p>Explore Network Theory, Analog Electronics, Digital Electronics and Control Systems. Build a spacecraft, test its systems and fly the mission.</p>
         <nav aria-label="Main menu" onClick={()=>sfx.playClick()}>
           <button onClick={()=>onNavigate('duel')}>Play ranked duel</button>
           <button onClick={onStartClass}>Start Learning</button>
@@ -95,7 +74,7 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
         <button className="resumeCourse" onClick={onContinue}>Continue Learning {resumeLabel&&<span> · {resumeLabel}</span>}</button>
       </div>
       <div className="lensControls">
-        <a href="#experiment">Explore a working digital circuit ↓</a>
+        <a href="#experiment">Test the flight computer ↓</a>
         {scene.motion&&<><button onClick={()=>pause(!paused)}>{paused?'Play':'Pause'} scene</button>
           <button onClick={()=>{replay(take+1);pause(false)}}>↻ Replay assembly</button></>}
       </div>

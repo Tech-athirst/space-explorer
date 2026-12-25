@@ -77,7 +77,7 @@ export function Experiment({animated,open}:{animated:boolean,open:()=>void}){
   }
   return <section className="experiment" id="experiment" ref={scene.ref} data-active={playing}>
     <div className="experimentHeading">
-      <div><small>01 &nbsp; / &nbsp; Interactive digital lab</small><h2>Adders, registers and counters</h2></div>
+      <div><small>01 &nbsp; / &nbsp; Academy lab preview</small><h2>Flight computer</h2></div>
       <div className="clockTools">
         {scene.motion&&<button onClick={()=>run(!running)}>{running?'Pause':'Run'}</button>}
         <button onClick={benchStep}>Step cycle</button>
