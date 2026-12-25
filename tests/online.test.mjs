@@ -209,3 +209,42 @@ test('Mismatched connected designs do not earn a project point',()=>{
     assert.throws(()=>gradeBuild(s,0,parts))
   }
 })
+
+test('Public searches pair compatible pilots once and keep numbered private rooms separate',t=>{
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const sql=(q,...args)=>db.prepare(q).all(...args)
+  createApi(sql,run=>run())
+  let now=1000
+  const tickets={}
+  for(const name of ['A','B','C','D','E','F']){
+    sql("INSERT INTO pilots(name,secret) VALUES(?,'test')",name)
+    tickets[name]=crypto.randomUUID()
+  }
+  const find=(name,subject)=>match(sql,'find',{subject,ticket:tickets[name]},name,now)
+  const cancel=name=>match(sql,'cancel',{ticket:tickets[name]},name,now)
+  const invite=match(sql,'create',{subject:'analog'},'E',now)
+  assert.match(invite.code,/^[0-9]{8}$/)
+  assert.ok(find('A','analog').waiting)
+  assert.ok(find('A','analog').waiting)
+  assert.ok(find('B','digital').waiting)
+  const {code}=find('C','analog')
+  assert.match(code,/^[0-9]{8}$/)
+  assert.notEqual(invite.code,code)
+  assert.equal(find('A','analog').code,code)
+  assert.equal(cancel('A').code,code)
+  const room=match(sql,'poll',{code},'A',now)
+  assert.deepEqual(room.names,['A','C'])
+  assert.equal(room.subject,'analog')
+  assert.throws(()=>match(sql,'join',{code},'D',now))
+  assert.equal(match(sql,'poll',invite,'E',now).start,0)
+  cancel('B')
+  assert.ok(find('D','random').waiting)
+  now+=16000
+  assert.ok(find('F','digital').waiting)
+  const other=find('B','random')
+  assert.equal(match(sql,'poll',other,'B',now).subject,'digital')
+  assert.equal(find('F','digital').code,other.code)
+  sql('UPDATE rooms SET code=? WHERE code=?','A123BC456D',invite.code)
+  assert.equal(match(sql,'join',{code:'A123BC456D'},'D',now).subject,'analog')
+})

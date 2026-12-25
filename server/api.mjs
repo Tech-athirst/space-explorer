@@ -7,6 +7,7 @@ export function createApi(sql,transaction,clock=Date.now,clientId="",verify){
   sql('CREATE TABLE IF NOT EXISTS pilots (name TEXT PRIMARY KEY COLLATE NOCASE, secret TEXT NOT NULL, wins INTEGER DEFAULT 0, played INTEGER DEFAULT 0, backup TEXT, revision INTEGER DEFAULT 0)')
   sql('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, data TEXT, expires INTEGER)')
   sql('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, name TEXT, expires INTEGER)')
+  sql('CREATE TABLE IF NOT EXISTS matchmaking (name TEXT PRIMARY KEY, ticket TEXT, subject TEXT, code TEXT, expires INTEGER)')
   setup(sql)
   return async request=>{
     const url=new URL(request.url)

@@ -1,6 +1,6 @@
 import {pack,activeBackup,automatic} from '../../services/backup'
 import {useStage} from '../../services/navigation'
-import {lazy,Suspense,useCallback,useEffect,useState} from 'react'
+import {lazy,Suspense,useCallback,useRef,useEffect,useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
 import {route} from '../../subjects/route'
 import {Google} from './Google'
@@ -14,13 +14,53 @@ type Round={project?:number,ratings?:number[],delta?:number[],tier?:string,subje
   scores?:number[],review?:{build:boolean,q:string,a:number,yours?:number}[]}
 
 async function api<T>(action:string,data:object={}):Promise<T>{
-  const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const response=await fetch('/api/'+action,{method:'POST',keepalive:action==='cancel',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Academy server unavailable. Guest lessons still work.')
   const result=await response.json()
   if(!response.ok)throw Error(result.error||'Please retry.')
   return result
 }
 function message(error:unknown){return error instanceof Error?error.message:'Connection lost.'}
+
+function Search({name,subject,ticket,done}:{name:string,subject:string,ticket:string,done:(code?:string)=>void}){
+  const [error,warn]=useState('')
+  const [stopping,stop]=useState(false)
+  useEffect(()=>{
+    let live=true,timer=0
+    async function find(){
+      try{
+        const result=await api<{code?:string}>('find',{name,subject,ticket})
+        if(!live)return
+        if(result.code){done(result.code);return}
+        warn('')
+        timer=window.setTimeout(find,2500)
+      }catch(e){
+        if(live){warn(message(e));timer=window.setTimeout(find,5000)}
+      }
+    }
+    timer=window.setTimeout(find,0)
+    function cancel(){void api('cancel',{name,ticket}).catch(()=>{})}
+    window.addEventListener('pagehide',cancel)
+    return ()=>{
+      live=false;clearTimeout(timer)
+      window.removeEventListener('pagehide',cancel)
+      cancel()
+    }
+  },[name,subject,ticket,done])
+  async function cancel(){
+    stop(true)
+    try{
+      const result=await api<{code?:string}>('cancel',{name,ticket})
+      done(result.code)
+    }catch(e){warn(message(e));stop(false)}
+  }
+  return <article className="missionBrief">
+    <h2>Finding an opponent…</h2>
+    <p>{subject==='random'?'Any subject':titles[subject as Subject]} · Keep this page open. The countdown begins as soon as another player matches.</p>
+    {error&&<p role="alert">{error}</p>}
+    <button disabled={stopping} onClick={cancel}>Cancel search</button>
+  </article>
+}
 
 function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
   const [round,set]=useState<Round>()
@@ -67,7 +107,7 @@ function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
     {error&&<p role="alert">{error}</p>}
     {round&&<>
       <h2>{titles[round.subject]}{round.tier&&" · "+round.tier}</h2>
-      {!round.start?<><p>Share this room code with a second pilot. They have 15 minutes to join on another device.</p>
+      {!round.start?<><p>Share this room number with a second pilot. They have 15 minutes to join on another device.</p>
         <strong className="roomCode">{code}</strong><p>Waiting for a second player…</p></>:
         <>
           <div className="crewScores">{round.names.map((n,i)=><div key={n}><strong>{n}{i===round.seat?' · You':''}</strong>
@@ -105,6 +145,13 @@ export default function Online({duel,save,restore,protectedSave}:Props){
   const [topic,select]=useState('random')
   const [input,write]=useState('')
   const [room,join]=useStage<string>('room','')
+  const [ticket,search]=useState('')
+  const joinRef=useRef(join)
+  useEffect(()=>{joinRef.current=join},[join])
+  const matched=useCallback((code?:string)=>{
+    search('')
+    if(code)joinRef.current(code)
+  },[search])
   const [busy,lock]=useState(false)
   const [error,warn]=useState('')
   const [status,say]=useState('')
@@ -201,13 +248,15 @@ export default function Online({duel,save,restore,protectedSave}:Props){
         <button disabled={busy} onClick={()=>run(async()=>{automatic(null);await api('logout');switchTo('login');await refresh()})}>Log out</button>
       </div>
     </article>:room?<Match name={user.name} code={room} leave={()=>{write(room);join('');void run(refresh)}}/>:
+    ticket?<Search name={user.name} subject={topic} ticket={ticket} done={matched}/>:
     <article className="missionBrief"><strong>{user.name} · {user.rating} Elo</strong>
-      <p>Both pilots have five minutes for four calculations and one hands-on design. At 1100 average Elo the project and two calculations get harder. At 1200 all five do. Each correct answer earns one point. The countdown begins when your opponent joins. Rejoin with the same code if disconnected.</p>
+      <p>Both pilots have five minutes for four calculations and one hands-on design. At 1100 average Elo the project and two calculations get harder. At 1200 all five do. Each correct answer earns one point. The countdown begins when your opponent joins. Find a player online or share a private room number with a friend. Use the same number to rejoin.</p>
       <div className="crewScores">
-        <form onSubmit={e=>{e.preventDefault();open(true)}}><label>Host a duel<select value={topic} onChange={e=>select(e.target.value)}>
+        <form onSubmit={e=>{e.preventDefault();open(true)}}><label>Duel subject<select value={topic} onChange={e=>select(e.target.value)}>
           <option value="random">Random subject</option>{route.map(s=><option key={s} value={s}>{titles[s]}</option>)}</select></label>
-          <button className="primary" disabled={busy}>Create room</button></form>
-        <form onSubmit={e=>{e.preventDefault();open(false)}}><label>Room code<input required maxLength={10} minLength={10} placeholder="10 characters" value={input} onChange={e=>write(e.target.value.toUpperCase())}/></label>
+          <button className="primary" type="button" disabled={busy} onClick={()=>search(crypto.randomUUID())}>Find random opponent</button>
+          <button disabled={busy}>Create private room</button></form>
+        <form onSubmit={e=>{e.preventDefault();open(false)}}><label>Room number<input required pattern="[0-9]{8}|[A-Fa-f0-9]{10}" maxLength={10} minLength={8} placeholder="8-digit room number" value={input} onChange={e=>write(e.target.value.toUpperCase())}/></label>
           <button disabled={busy}>Join room</button></form>
       </div>
     </article>)}
