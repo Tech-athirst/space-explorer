@@ -1,6 +1,6 @@
 # Space Explorer question bank
 
-Follow the numbered subjects and chapters. Each file lists the playable problems in order, including sub-stages, tutorial practice and duel prompts. The course has 135 challenges and the duel pool has 72 questions.
+Follow the numbered subjects and chapters. Each file lists the playable problems in order, including sub-stages, tutorial practice and duel prompts. The course has 135 challenges and the duel pool has 72 numerical questions and 12 design projects.
 
 [1. Network Theory](1-network.md)
 

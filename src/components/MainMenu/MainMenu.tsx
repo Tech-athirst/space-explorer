@@ -1,3 +1,5 @@
+import {route} from '../../subjects/route'
+import {titles,type Subject} from '../../subjects/academy'
 import {chapterNames,chapterScenes,chapters,chapterGoals} from '../../subjects/chapters'
 import {useState} from 'react'
 import type {GameState, ScreenId} from '../../types/game'
@@ -13,7 +15,7 @@ interface MainMenuProps {
   resumeLabel:string
   gameState: GameState
   onStartClass: () => void
-  onExplore: () => void
+  onExplore: (subject:Subject) => void
   onToggleAudio: () => void
   onContinue: () => void
   onNavigate: (screen: ScreenId) => void
@@ -64,9 +66,10 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
         <h2>Electronics Learning Academy</h2>
         <p>Explore Network Theory, Analog Electronics, Digital Electronics and Control Systems. Build a spacecraft, test its systems and fly the mission.</p>
         <nav aria-label="Main menu" onClick={()=>sfx.playClick()}>
-          <button className="rankedDuel" onClick={()=>onNavigate('duel')}>Play ranked duel <span>1 vs 1 →</span></button>
-          <button onClick={onStartClass}>Start Learning <span>→</span></button>
-          <button onClick={onExplore}>Explore Circuit Lab</button>
+          <button onClick={()=>onNavigate('duel')}>Play ranked duel</button>
+          <button onClick={onStartClass}>Start Learning</button>
+          <small>Free circuit labs</small>
+          {route.map(id=><button key={id} onClick={()=>onExplore(id)}>{titles[id]}</button>)}
         </nav>
         <button className="resumeCourse" onClick={onContinue}>Continue Learning {resumeLabel&&<span> · {resumeLabel}</span>}</button>
       </div>
@@ -76,7 +79,7 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
           <button onClick={()=>{replay(take+1);pause(false)}}>↻ Replay assembly</button></>}
       </div>
     </section>
-    <Experiment animated={animationsEnabled} open={onExplore}/>
+    <Experiment animated={animationsEnabled} open={()=>onExplore('digital')}/>
     <Missions animated={animationsEnabled} counts={counts} enter={onStartClass}/>
   </main>
 }

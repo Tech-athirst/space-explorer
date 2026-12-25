@@ -78,7 +78,7 @@ See the [project overview](docs/project-overview.md) and [simulation guide](docs
 
 ## Flight deck
 
-Choose **Pilot login** to create an account. Choose a password and store the one-time recovery code safely. Existing players can log in with their old key and select **Set password**. Course backups are manual and separate from guest autosave. To play online, open **Play ranked duel** on two devices with different accounts on the same deployment. Choose a subject or Random, create a room and share only its code. Both players have 90 seconds for the same five questions.
+Choose **Pilot login** to create an account. Choose a password and store the one-time recovery code safely. Existing players can log in with their old key and select **Set password**. Course backups are manual and separate from guest autosave. To play online, open **Play ranked duel** on two devices with different accounts on the same deployment. Choose a subject or Random, create a room and share only its code. Both players have five minutes for the same four numerical questions and a circuit or control diagram design.
 
 Choose **My spacecraft** to track the power bus, receiver, flight computer and autopilot. Completing the four courses unlocks a return flight using copies of your final instrument settings and your graduation logic circuit.
 

@@ -544,6 +544,14 @@ Restore both transistor stages of the relay. Check collector loading and the eff
 
 Over 0.01 s, target R8 final voltage 5.538 V, RMS current 0.0005538 A, source RMS demand 0.0094333 A. Match readings and samples within 2% at full and 85% drive.
 
+## Ranked design projects
+
+Core · Build a lamp driver. Feed the 100 Ω load R3 through a limiting resistor from 6 V for 15 mA.
+
+Advanced · Drive the LED forward from 5 V through the assigned current limiter. Put its cathode at ground.
+
+Expert · Bias an NPN with the current source feeding its base. Ground the emitter and power the collector through R4 from 12 V.
+
 ## Duel questions
 
 1. A diode drops 2 V at 15 mA. Power in mW?

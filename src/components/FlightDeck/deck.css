@@ -9,3 +9,4 @@
 .deck .subsystem progress{width:100%}
 .deck .chapterCover{margin-bottom:1rem}
 .deck button:disabled{opacity:.65}
+.deck .roundTime{position:sticky;top:0;z-index:5;background:var(--plate);padding:.6rem 0;color:var(--brass)}

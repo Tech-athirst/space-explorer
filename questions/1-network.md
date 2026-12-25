@@ -426,6 +426,14 @@ Suppress bus ringing under pulsed excitation. Restore the damping path and check
 
 Over 0.01 s, target R5 final voltage -4.6397 V, RMS current 0.0092945 A, source RMS demand 0.22308 A. Match readings and samples within 2% at full and 85% drive.
 
+## Ranked design projects
+
+Core · Build a 12 V divider. Feed two parallel 200 Ω loads through 100 Ω. Aim for 6 V across R4.
+
+Advanced · Split a 12 V supply through 100 Ω into two parallel branches. Deliver 40 mA to R3 and 20 mA to R4.
+
+Expert · Connect two independent supplies through their own series resistors to one shared 100 Ω return load R5. Deliver 3.75 V across it.
+
 ## Duel questions
 
 1. A 9 V battery drives a 3 kΩ resistor. Current in mA?

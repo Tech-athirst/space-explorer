@@ -1,3 +1,4 @@
+import {gradeBuild,projects} from '../src/subjects/duelProjects.ts'
 import {bank,advanced} from '../questions/duels.ts'
 
 const random=n=>Math.floor(Math.random()*n)
@@ -25,23 +26,33 @@ export function match(sql,op,b,name,now){
     r.names.push(name)
     r.ratings=ratings()
     const average=(r.ratings[0]+r.ratings[1])/2
-    const hard=average>=1200?5:average>=1100?3:0
-    r.tier=hard===5?'Expert':hard?'Advanced':'Core'
+    const hard=average>=1200?4:average>=1100?2:0
+    r.project=hard/2
+    r.tier=hard===4?'Expert':hard?'Advanced':'Core'
     const draw=(pool,count)=>{
       const items=[...pool[r.subject]]
       return Array.from({length:count},()=>items.splice(random(items.length),1)[0])
     }
-    r.questions=[...draw(bank,5-hard),...draw(advanced,hard)]
+    r.questions=[...draw(bank,4-hard),...draw(advanced,hard)]
+    r.questions.push([projects[r.subject][r.project],1])
     r.start=now+5000;changed=true
   }
   const seat=r.names.indexOf(name)
   check(seat>=0,'Join the room first.')
-  const end=r.start+90000
+  const end=r.start+(r.project===undefined?90000:300000)
   const mine=r.answers[seat]
   if(op==='answer'){
     check(r.start&&now>=r.start&&now<end&&!r.finished,'The round is not open.')
-    check(mine.length<5&&b.index===mine.length&&Number.isFinite(b.value),'Refresh the current question.')
-    mine.push(b.value);changed=true
+    check(mine.length<5&&b.index===mine.length,'Refresh the current question.')
+    if(r.project!==undefined&&mine.length===4){
+      try{gradeBuild(r.subject,r.project,b.parts)}
+      catch(e){throw new RangeError(e instanceof TypeError?'Invalid design. Check the wiring.':String(e.message).slice(0,200))}
+      mine.push(1)
+    }else{
+      check(Number.isFinite(b.value),'Enter a numeric answer.')
+      mine.push(b.value)
+    }
+    changed=true
   }
   const scores=r.answers.map(list=>list.filter((v,i)=>Math.abs(r.questions[i][1]-v)<1e-6).length)
   if(!r.finished&&r.start&&(r.answers.every(a=>a.length===5)||now>=end)){
@@ -56,6 +67,7 @@ export function match(sql,op,b,name,now){
   }
   if(changed)sql('UPDATE rooms SET data=?, expires=? WHERE code=?',JSON.stringify(r),end+ttl,b.code)
   return {ratings:r.ratings,delta:r.delta,tier:r.tier,subject:r.subject,names:r.names,seat,now,start:r.start,end,index:mine.length,counts:r.answers.map(a=>a.length),
+    project:r.start&&now>=r.start&&!r.finished&&mine.length===4?r.project:undefined,
     prompt:r.start&&now>=r.start&&!r.finished?r.questions[mine.length]?.[0]:undefined,
-    scores:r.finished?scores:undefined,review:r.finished?r.questions.map(([q,a],i)=>({q,a,yours:mine[i]})):undefined}
+    scores:r.finished?scores:undefined,review:r.finished?r.questions.map(([q,a],i)=>({q,a,yours:mine[i],build:i===4&&r.project!==undefined})):undefined}
 }

@@ -540,6 +540,14 @@ Control descent during a changing gravity estimate. Reconnect velocity damping a
 
 Target response at 1 s and 8 s is 0.55149 and 7.8096. Peak effort 14.818. Match output and effort traces within 2.5% at 100% and 60% command.
 
+## Ranked design projects
+
+Core · Build an open-loop cascade. Drive the gain from the step, then the plant. Scope plant output and measure controller effort.
+
+Advanced · Close a negative feedback loop around the proportional controller and plant. Scope plant output and measure controller effort.
+
+Expert · Build a negative feedback servo. Add the disturbance to controller output before the plant. Scope plant output and measure controller effort before the sum.
+
 ## Duel questions
 
 1. The target is 12 and the sensor reads 7. Negative feedback error?

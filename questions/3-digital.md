@@ -434,6 +434,14 @@ Dust obscures one landing sensor. A single bad contact must neither authorize to
 
 Inputs A, B, C → VOTE, WARN. Maximum 12 blocks. Check all input words.
 
+## Ranked design projects
+
+Core · Light the beacon when exactly one of A and B is on.
+
+Advanced · Light the beacon when A and B are both on or override C is on.
+
+Expert · Build a voting circuit. Light the beacon when at least two of A, B and C are on.
+
 ## Duel questions
 
 1. How many different input words can four switches produce?

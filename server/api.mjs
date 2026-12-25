@@ -15,7 +15,7 @@ export function createApi(sql,transaction,clock=Date.now,clientId="",verify){
     const send=(body,status=200)=>Response.json(body,{status,headers})
     try{
       check(request.method==='POST'&&request.headers.get('origin')===url.origin&&request.headers.get('content-type')==='application/json','Invalid request')
-      const max=op==='upload'?400000:op==='google'?8192:2048
+      const max=op==='upload'?400000:op==='answer'?16384:op==='google'?8192:2048
       check(Number(request.headers.get('content-length'))<=max,'Request too large')
       const text=await request.text()
       check(text.length<=max,'Request too large')

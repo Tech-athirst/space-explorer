@@ -32,7 +32,9 @@
 .workshop h1 svg {width:100%;display:block}
 .gameTitle h2 {font:700 clamp(22px,2.05vw,42px)/1.22 var(--font-ui);letter-spacing:-.02em;max-width:17em;text-wrap:balance;margin:0}
 .gameTitle p {max-width:43ch;margin:1em 0 1.65em}
-.gameTitle nav {display:flex;gap:12px;flex-wrap:wrap}
+.gameTitle nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gameTitle nav small {grid-column:1/-1;margin-top:8px}
+.gameTitle nav button:nth-of-type(n+3) {padding:12px 4px;font-size:clamp(14px,1vw,18px)}
 .gameTitle nav button,.workshop .labLink {padding:16px clamp(16px,1.55vw,32px);font-size:clamp(15px,1.14vw,21px);background:#0b2140;border:1px solid #5fbbf3;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .gameTitle nav button:first-child,.workshop .labLink {background:var(--ice);font-weight:800;color:#03142d}
 .gameTitle nav span {margin-left:16px}
@@ -164,5 +166,3 @@
 
 .nightLab header{flex-wrap:wrap}
 @media(max-width:560px){.nightLab header .imprint{width:100%}.nightLab header{justify-content:space-between}}
-.gameTitle nav .rankedDuel {flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;font-size:clamp(18px,1.4vw,25px);padding:18px 22px}
-.gameTitle nav .rankedDuel span {display:inline;font:700 .8em var(--font-mono)}

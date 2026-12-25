@@ -1,3 +1,4 @@
+import {projects} from '../src/subjects/duelProjects.ts'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {route} from '../src/subjects/route.ts'
 import {titles} from '../src/subjects/academy.ts'
@@ -16,7 +17,7 @@ import {bank,advanced} from '../questions/duels.ts'
 
 mkdirSync('questions',{recursive:true})
 const write=(file,lines)=>writeFileSync('questions/'+file+'.md',lines.join('\n\n')+'\n')
-const index=['# Space Explorer question bank','Follow the numbered subjects and chapters. Each file lists the playable problems in order, including sub-stages, tutorial practice and duel prompts. The course has 135 challenges and the duel pool has 72 questions.']
+const index=['# Space Explorer question bank','Follow the numbered subjects and chapters. Each file lists the playable problems in order, including sub-stages, tutorial practice and duel prompts. The course has 135 challenges and the duel pool has 72 numerical questions and 12 design projects.']
 for(const [i,s] of route.entries()){
   const file=(i+1)+'-'+s
   index.push('['+(i+1)+'. '+titles[s]+']('+file+'.md)')
@@ -64,6 +65,7 @@ for(const [i,s] of route.entries()){
       }
     }
   }
+  out.push('## Ranked design projects',...projects[s].map((q,i)=>['Core','Advanced','Expert'][i]+' · '+q))
   out.push('## Duel questions',...[...bank[s],...advanced[s]].map(([q],n)=>(n+1)+'. '+q))
   write(file,out)
 }

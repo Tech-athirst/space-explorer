@@ -75,12 +75,12 @@ test('Independent pilot sessions, backups, head-to-head round, timeout and repla
     await act(a,'answer',{index:0,value:1},400)
     now+=5000
     if(subject==='random'){
-      now+=90000
+      now+=300000
       await act(a,'answer',{index:0,value:1},400)
       assert.deepEqual((await act(a,'poll')).scores,[0,0])
     }else{
       const prompts=new Set()
-      for(let index=0;index<5;index++){
+      for(let index=0;index<4;index++){
         const r=await act(a,'poll')
         assert.equal(r.prompt,(await act(b,'poll')).prompt)
         assert.equal(r.review,undefined)
@@ -90,7 +90,12 @@ test('Independent pilot sessions, backups, head-to-head round, timeout and repla
         await act(a,'answer',{index,value},400)
         await act(b,'answer',{index,value:value+1})
       }
-      assert.equal(prompts.size,5)
+      assert.equal(prompts.size,4)
+      assert.equal((await act(a,'poll')).project,0)
+      await act(a,'answer',{index:4,value:1},400)
+      await act(a,'answer',{index:4,parts:[]},400)
+      await act(a,'answer',{index:4,parts:solution(subject,0)})
+      now+=300000
       assert.deepEqual((await act(a,'poll')).scores,[5,0])
       assert.equal((await act(b,'poll')).review.length,5)
     }
@@ -155,18 +160,52 @@ test('Elo thresholds select shared advanced prompts and apply a result once',t=>
   const sql=(q,...args)=>db.prepare(q).all(...args)
   createApi(sql,run=>run())
   db.exec("INSERT INTO pilots(name,secret) VALUES ('P1','x'),('P2','x')")
-  for(const subject of route)for(const [rating,count] of [[1099,0],[1100,3],[1200,5]]){
+  for(const subject of route)for(const [rating,count] of [[1099,0],[1100,2],[1200,4]]){
     sql('UPDATE pilots SET rating=?',rating)
     const {code}=match(sql,'create',{subject},'P1',100)
     match(sql,'join',{code},'P2',100)
     const qs=JSON.parse(sql('SELECT data FROM rooms WHERE code=?',code)[0].data).questions
     assert.equal(qs.filter(([q])=>advanced[subject].some(([s])=>q===s)).length,count)
     assert.equal(new Set(qs.map(q=>q[0])).size,5)
-    for(const [index,[,value]] of qs.entries()){
+    for(const [index,[,value]] of qs.slice(0,4).entries()){
       match(sql,'answer',{code,index,value},'P1',5200)
       match(sql,'answer',{code,index,value:value+1},'P2',5200)
     }
-    assert.deepEqual(match(sql,'poll',{code},'P1',5300).delta,[16,-16])
+    const level=count/2
+    assert.equal(match(sql,'poll',{code},'P2',5300).project,level)
+    for(const name of ['P1','P2'])match(sql,'answer',{code,index:4,parts:solution(subject,level)},name,5400)
+    const result=match(sql,'poll',{code},'P1',5500)
+    assert.deepEqual(result.scores,[5,1])
+    assert.deepEqual(result.delta,[16,-16])
     assert.equal(sql("SELECT rating FROM pilots WHERE name='P1'")[0].rating,rating+16)
+  }
+})
+
+import {fixtures,beacon,gradeBuild} from '../src/subjects/duelProjects.ts'
+import {terminals} from '../src/simulations/digital/logic.ts'
+import {fixture} from '../src/subjects/missions/electrical.ts'
+import {rig} from '../src/subjects/missions/guidance.ts'
+function solution(subject,level){
+  if(subject==='control')return rig(fixtures.control[level]).items
+  if(subject!=='digital')return fixture(subject,fixtures[subject][level]).parts
+  const parts=terminals(beacon(level))
+  const lamp=parts.at(-1)
+  function add(kind,id,...sources){parts.push({id,kind,sources,x:0,y:0});lamp.sources=[id]}
+  add(level?'AND':'XOR','G1','A','B')
+  if(level===1)add('OR','G2','G1','C')
+  if(level===2){
+    add('OR','G2','A','B')
+    add('AND','G3','G2','C')
+    add('OR','G4','G1','G3')
+  }
+  return parts
+}
+test('Mismatched connected designs do not earn a project point',()=>{
+  for(const s of route){
+    const parts=solution(s,0)
+    if(s==='digital')parts.at(-1).kind='AND'
+    else if(s==='control')parts.find(p=>p.id==='B6').inputs=['B1']
+    else parts.at(-1).n=['a','0']
+    assert.throws(()=>gradeBuild(s,0,parts))
   }
 })

@@ -16,6 +16,7 @@ import { DialogueContext } from './audio/dialogue'
 import { useEffect, useLayoutEffect, useState, useMemo } from 'react';
 import { SpaceBackground } from './components/HUD/SpaceBackground';
 import { TopCommandBar } from './components/HUD/TopCommandBar';
+import {FreeLab} from './components/MissionControl/FreeLab'
 import { MainMenu } from './components/MainMenu/MainMenu';
 import { MissionControlScreen } from './components/MissionControl/MissionControlScreen';
 import { SettingsScreen } from './components/Settings/SettingsScreen';
@@ -49,6 +50,7 @@ export function App() {
   const [revisit,showStory]=useState(false)
   const [overview,showOverview]=useState(false)
   const [chapter,select]=useState<Chapter|null>(null)
+  const [homeLab,openLab]=useState<Subject|null>(null)
   const [sandbox,showLab]=useState(false)
   const {activity,checkpoint,seen}=progress.academy
   const {current,completed}=progress
@@ -154,7 +156,7 @@ export function App() {
     update({academy:{...academy,marks:{...academy.marks,[key]:Math.max(old??0,score)}}})
     if(old===undefined)award(activityXP(a.chapter),a.subject,challengeCount(a.subject)*a.chapter+a.level-1)
   }
-  useEffect(()=>window.scrollTo(0,0),[story,activity,sandbox])
+  useEffect(()=>window.scrollTo(0,0),[story,activity,sandbox,homeLab])
   function savePath(path:ChapterSave,xp=0){
     if(!trackId)return
     setProgress(old=>({...old,academy:{...old.academy,journey:{...old.academy.journey,[trackId]:path},checkpoint:undefined,last:trackId}}))
@@ -185,7 +187,7 @@ export function App() {
     }
   }
   const [studio,setStudio]=useState(false)
-  const track=story||opening?'story':sandbox||activity?'lab':trackId?(progress.academy.journey[trackId].view==='lab'?'lab':'class'):state.activeScreen==='menu'?'menu':state.activeScreen!=='missions'?'academy':studio||progress.stage==='lab'?'lab':progress.stage==='story'||progress.stage==='briefing'?'class':'academy'
+  const track=homeLab?'lab':story||opening?'story':sandbox||activity?'lab':trackId?(progress.academy.journey[trackId].view==='lab'?'lab':'class'):state.activeScreen==='menu'?'menu':state.activeScreen!=='missions'?'academy':studio||progress.stage==='lab'?'lab':progress.stage==='story'||progress.stage==='briefing'?'class':'academy'
   const enable=useScore(track,state.settings)
   useEffect(()=>{
     function hide(){if(document.hidden)sfx.stop()}
@@ -226,11 +228,11 @@ export function App() {
           />
         )}
 
-        {gameState.activeScreen === 'menu' && (
+        {gameState.activeScreen === 'menu' && !homeLab && (
           <MainMenu counts={[0,1,2].map(c=>rows.filter(r=>r.stage===c&&r.passed===r.total).length)} resumeLabel={resumeLabel}
             gameState={gameState}
             onStartClass={()=>handleNavigate('campaigns')}
-            onExplore={()=>{enter(false);setStudio(true)}}
+            onExplore={openLab}
             onToggleAudio={handleToggleAudio}
             onContinue={()=>enter(true)}
             onNavigate={openSubject}
@@ -243,7 +245,8 @@ export function App() {
           upcoming:c=>subject?sequence(subject,c,rows.find(r=>r.subject===subject&&r.stage===c)!.first,progress.academy).find(r=>!r.passed):undefined,menu:()=>handleNavigate('menu'),scores:rows.filter(r=>r.subject===subject),dashboard:()=>handleNavigate('campaigns'),replay:()=>showStory(true),lab:()=>showLab(true)}}>
         <DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:!!opening}}>
         <Suspense fallback={<main className="academy">Loading instruments…</main>}>
-        {subject&&story?<Storytime key={subject} subject={subject} finish={()=>{
+        {homeLab?homeLab==='digital'?<main className="academy"><button onClick={()=>openLab(null)}>← Home</button><FreeLab/></main>:
+          <Laboratory subject={homeLab} close={()=>openLab(null)} fromHome/>:subject&&story?<Storytime key={subject} subject={subject} finish={()=>{
           if(!seen.includes(subject))update({academy:{...progress.academy,seen:[...seen,subject]}})
           showStory(false)
         }}/>:subject&&overview&&chapter!==null?

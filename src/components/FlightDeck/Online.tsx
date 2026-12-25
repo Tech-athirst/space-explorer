@@ -1,13 +1,15 @@
-import {useEffect,useState} from 'react'
+import {lazy,Suspense,useCallback,useEffect,useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
 import {route} from '../../subjects/route'
 import {Google} from './Google'
 import './deck.css'
 
+const Build=lazy(()=>import('./Build'))
+
 type Pilot={legacy:number,viaGoogle:number,rating:number,name:string,wins:number,played:number,revision:number}
 type Session={clientId:string,user:Pilot|null,leaders:Pilot[]}
-type Round={ratings?:number[],delta?:number[],tier?:string,subject:Subject,names:string[],counts:number[],seat:number,now:number,start:number,end:number,index:number,prompt?:string,
-  scores?:number[],review?:{q:string,a:number,yours?:number}[]}
+type Round={project?:number,ratings?:number[],delta?:number[],tier?:string,subject:Subject,names:string[],counts:number[],seat:number,now:number,start:number,end:number,index:number,prompt?:string,
+  scores?:number[],review?:{build:boolean,q:string,a:number,yours?:number}[]}
 
 async function api<T>(action:string,data:object={}):Promise<T>{
   const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
@@ -22,6 +24,7 @@ function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
   const [round,set]=useState<Round>()
   const [busy,lock]=useState(false)
   const [error,warn]=useState('')
+  const [feedback,report]=useState('')
   const [value,type]=useState('')
   const [now,tick]=useState(0)
   const finished=!!round?.scores
@@ -42,6 +45,14 @@ function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
     const clock=window.setInterval(()=>{if(offset!==undefined)tick(Date.now()+offset)},250)
     return ()=>{live=false;clearTimeout(timer);clearInterval(clock)}
   },[name,code,busy,finished])
+  const certify=useCallback(async(parts:unknown[])=>{
+    if(busy)return
+    lock(true);report('Checking design…')
+    try{
+      const data=await api<Round>('answer',{name,code,index:4,parts})
+      set(data);tick(data.now);report('')
+    }catch(e){report(message(e))}finally{lock(false)}
+  },[busy,name,code])
   async function submit(){
     if(!round?.prompt||busy||!value.trim()||!Number.isFinite(+value))return
     lock(true)
@@ -61,10 +72,12 @@ function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
             <p>{round.ratings?.[i]} Elo {round.delta&&'('+(round.delta[i]>0?'+':'')+round.delta[i]+')'}</p>
             <p>{round.scores?round.scores[i]+' / 5 correct':round.counts[i]+' / 5 answered'}</p></div>)}</div>
           {round.scores?<><h2>{round.scores[0]===round.scores[1]?'Draw':round.names[round.scores[0]>round.scores[1]?0:1]+' wins'}</h2>
-            {round.review?.map(item=><p key={item.q}>{item.q}<br/><b>Your answer {item.yours??'—'} · Correct answer {item.a}</b></p>)}</>:
+            {round.review?.map(item=><p key={item.q}>{item.q}<br/><b>{item.build?(item.yours?'Design certified':'No certified design'):'Your answer '+(item.yours??'—')+' · Correct answer '+item.a}</b></p>)}</>:
             now<round.start?<h2>Starting in {Math.ceil((round.start-now)/1000)}…</h2>:
-            <><strong>{Math.max(0,Math.ceil((round.end-now)/1000))} seconds left</strong>
-              {round.prompt&&now<round.end?<form onSubmit={e=>{e.preventDefault();void submit()}}>
+            <><div className="roundTime"><strong>{Math.max(0,Math.ceil((round.end-now)/1000))} seconds left</strong> {feedback&&<span role="status">{feedback}</span>}</div>
+              {round.project!==undefined&&now<round.end?<Suspense fallback={<p>Loading design tools…</p>}>
+                <Build subject={round.subject} level={round.project} send={certify}/>
+              </Suspense>:round.prompt&&now<round.end?<form onSubmit={e=>{e.preventDefault();void submit()}}>
                 <label key={round.index}><h2>{round.index+1}. {round.prompt}</h2>
                   <input type="number" aria-label="Your answer" step="any" autoFocus value={value} required onChange={e=>type(e.target.value)}/></label>
                 <button className="primary" disabled={busy}>Lock answer →</button>
@@ -165,7 +178,7 @@ export default function Online({duel,save,restore,protectedSave}:Props){
       </div>
     </article>:room?<Match name={user.name} code={room} leave={()=>{write(room);join('');void run(refresh)}}/>:
     <article className="missionBrief"><strong>{user.name} · {user.rating} Elo</strong>
-      <p>At an average of 1100 Elo, three questions get harder. At 1200, all five do. Both pilots get the same five questions and 90 seconds. Each correct answer earns one point. The countdown begins when your opponent joins. Rejoin with the same code if disconnected.</p>
+      <p>Both pilots have five minutes for four calculations and one hands-on design. At 1100 average Elo the project and two calculations get harder. At 1200 all five do. Each correct answer earns one point. The countdown begins when your opponent joins. Rejoin with the same code if disconnected.</p>
       <div className="crewScores">
         <form onSubmit={e=>{e.preventDefault();open(true)}}><label>Host a duel<select value={topic} onChange={e=>select(e.target.value)}>
           <option value="random">Random subject</option>{route.map(s=><option key={s} value={s}>{titles[s]}</option>)}</select></label>
