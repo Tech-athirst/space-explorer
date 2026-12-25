@@ -4,10 +4,10 @@ import {Access} from './access'
 import {challengeCount} from '../../subjects/extensions'
 import {tutorialDone,unlocked} from '../../subjects/academy'
 import {lazy,useContext} from 'react'
-import {activityId} from '../../subjects/academy'
+import {sequence} from '../../subjects/route'
 import {useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
-import {chapters,chapterNames,chapterGoals,digitalGroups,levels,type Chapter} from '../../subjects/chapters'
+import {chapters,chapterNames,chapterGoals,digitalGroups,type Chapter} from '../../subjects/chapters'
 import type {Progress} from '../../services/save'
 import {lessons} from '../../subjects/digital/lessons'
 import {Painting} from '../Storybook'
@@ -48,7 +48,7 @@ export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
     const group=digitalGroups[c]
     return group.filter(i=>progress.completed.includes(lessons[i].id)).length+' / '+group.length+' labs passed'
   }
-  const [level,...previews]=chapter===null?[]:levels(subject,chapter).map(row=>{
+  const [level,...previews]=chapter===null?[]:sequence(subject,chapter,scores[chapter].first,progress.academy).map(row=>{
     if(subject!=='digital'||chapter===0||row.id>9)return row
     const {title,story}=flightBrief(chapter,row.id)
     return {...row,title,description:story}
@@ -71,7 +71,7 @@ export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
         <Environment subject={subject} c={c}/>
         <strong>{subject==='network'?'Chapter':'Level'} 0{c+1}</strong><h2>{chapterNames[c]}</h2>
         <p>{subject==='digital'&&c>0?(c===1?'Build registered arithmetic, shift registers, clock dividers and ring counters.':'Design state machines, memory, pipelines and clocked safety interlocks.'):chapterGoals[c]}</p><small>{scores[c].passed} / {count} passed · {subject==='network'||tutorialDone(progress.academy,subject,c)?status(c):'Tutorial required'}</small>
-        {subject==='network'?<button className="primary" onClick={()=>access.goToLevel(c)}>Open chapter {c+1} →</button>:
+        {subject==='network'&&c>0&&scores[c-1].passed!==count&&!scores[c].passed&&!progress.academy.journey.network.drafts[c]?<button disabled>Complete Chapter {c} to unlock</button>:subject==='network'?<button className="primary" onClick={()=>access.goToLevel(c)}>Open chapter {c+1} →</button>:
           !unlocked(scores,progress.academy,subject,c)?<button disabled>Complete Level {c} to unlock</button>:<>
             {scores[c].passed===count&&<strong>✓ Level complete {c<2?'· Next level unlocked':''}</strong>}
             <button className="primary" onClick={()=>access.goToLevel(c)}>{tutorialDone(progress.academy,subject,c)?'Open challenges':progress.academy.training[subject+'-'+c]?'Resume tutorial':'Start tutorial'} · Level {c+1} →</button>
@@ -93,7 +93,7 @@ export function ChapterMap({subject,progress,open,subjects,freeLab}:Props){
       <h2>{subject==='analog'&&chapter===0?'Devices and signals':'Engineering missions'}</h2>
       <div className="catalog">{previews.map(level=>
         <button key={level.number} className="assignment" disabled={level.locked} onClick={()=>access.start({subject,chapter,level:level.id})}>
-          <small>Challenge {level.number} · {progress.academy.marks[activityId({subject,chapter,level:level.id})]!==undefined?'✓ Passed':'Start →'}</small><h3>{level.title}</h3>{level.description}
+          <small>Challenge {level.number} · {level.passed?'✓ Passed':level.locked?'Locked':'Start →'}</small><h3>{level.title}</h3>{level.description}
         </button>)}</div>
     </div>}
   </main>

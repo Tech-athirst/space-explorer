@@ -1,0 +1,11 @@
+.academy.deck{max-width:1040px}
+.deck .missionBrief{background:var(--plate);border-radius:12px;overflow-wrap:anywhere}
+.deck .crewScores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.deck form,.deck form label,.deck .subsystem{display:grid;gap:.75rem;min-width:0}
+.deck form{max-width:30rem;align-content:start}
+.deck form :is(input,select),.deck code{display:block;padding:.9rem;background:#091721;color:var(--paper);border:1px solid var(--edge);border-radius:6px;min-width:0;font:inherit}
+.deck .roomCode{font-size:clamp(1.15rem,5vw,2rem);letter-spacing:.14em;color:var(--brass)}
+.deck .subsystem{margin-bottom:1.2rem}
+.deck .subsystem progress{width:100%}
+.deck .chapterCover{margin-bottom:1rem}
+.deck button:disabled{opacity:.65}

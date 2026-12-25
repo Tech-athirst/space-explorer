@@ -1,4 +1,4 @@
-export type ScreenId = 'campaigns' | 'menu' | 'dashboard' | 'navigation' | 'rankings' | 'analog' | 'control' | 'network' | 'missions' | 'settings';
+export type ScreenId = 'pilot' | 'duel' | 'ship' | 'campaigns' | 'menu' | 'dashboard' | 'navigation' | 'rankings' | 'analog' | 'control' | 'network' | 'missions' | 'settings';
 
 export type SubsystemId =
   | 'power'

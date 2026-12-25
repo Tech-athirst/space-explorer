@@ -2,6 +2,7 @@ import {createContext} from 'react'
 import type {Chapter} from '../../subjects/chapters'
 import type {Activity,chapterScores} from '../../subjects/academy'
 export const Access=createContext<{
+  upcoming:(c:Chapter)=>{id:number,number:number}|undefined
   scores:ReturnType<typeof chapterScores>
   chapter:Chapter|null
   select:(chapter:Chapter|null)=>void

@@ -1,0 +1,161 @@
+import {useEffect,useState} from 'react'
+import {titles,type Subject} from '../../subjects/academy'
+import {route} from '../../subjects/route'
+import './deck.css'
+
+type Pilot={name:string,wins:number,played:number,revision:number}
+type Session={user:Pilot|null,leaders:Pilot[]}
+type Round={subject:Subject,names:string[],counts:number[],seat:number,now:number,start:number,end:number,index:number,prompt?:string,
+  scores?:number[],review?:{q:string,a:number,yours?:number}[]}
+
+async function api<T>(action:string,data:object={}):Promise<T>{
+  const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Academy server unavailable. Guest lessons still work.')
+  const result=await response.json()
+  if(!response.ok)throw Error(result.error||'Please retry.')
+  return result
+}
+function message(error:unknown){return error instanceof Error?error.message:'Connection lost.'}
+
+function Match({code,name,leave}:{code:string,name:string,leave:()=>void}){
+  const [round,set]=useState<Round>()
+  const [busy,lock]=useState(false)
+  const [error,warn]=useState('')
+  const [value,type]=useState('')
+  const [now,tick]=useState(0)
+  const finished=!!round?.scores
+  useEffect(()=>{
+    if(finished||busy)return
+    let live=true,timer=0,offset:number|undefined
+    async function poll(){
+      try{
+        const data=await api<Round>('poll',{code,name})
+        if(!live)return
+        offset=data.now-Date.now()
+        tick(data.now);set(data);warn('')
+        if(data.scores)return
+        timer=window.setTimeout(poll,data.start&&data.start>data.now?Math.min(1500,data.start-data.now):2000)
+      }catch(e){if(live){warn(message(e));timer=window.setTimeout(poll,5000)}}
+    }
+    void poll()
+    const clock=window.setInterval(()=>{if(offset!==undefined)tick(Date.now()+offset)},250)
+    return ()=>{live=false;clearTimeout(timer);clearInterval(clock)}
+  },[name,code,busy,finished])
+  async function submit(){
+    if(!round?.prompt||busy||!value.trim()||!Number.isFinite(+value))return
+    lock(true)
+    try{const data=await api<Round>('answer',{name,code,index:round.index,value:+value});set(data);tick(data.now);type('');warn('')}
+    catch(e){warn(message(e))}
+    finally{lock(false)}
+  }
+  return <article className="missionBrief">
+    <div className="tools"><small>Room {code}</small><button onClick={leave}>{finished?'Back to lobby':'Leave room'}</button></div>
+    {error&&<p role="alert">{error}</p>}
+    {round&&<>
+      <h2>{titles[round.subject]}</h2>
+      {!round.start?<><p>Share this room code with a second pilot. They have 15 minutes to join on another device.</p>
+        <strong className="roomCode">{code}</strong><p>Waiting for a second player…</p></>:
+        <>
+          <div className="crewScores">{round.names.map((n,i)=><div key={n}><strong>{n}{i===round.seat?' · You':''}</strong>
+            <p>{round.scores?round.scores[i]+' / 5 correct':round.counts[i]+' / 5 answered'}</p></div>)}</div>
+          {round.scores?<><h2>{round.scores[0]===round.scores[1]?'Draw':round.names[round.scores[0]>round.scores[1]?0:1]+' wins'}</h2>
+            {round.review?.map(item=><p key={item.q}>{item.q}<br/><b>Your answer {item.yours??'—'} · Correct answer {item.a}</b></p>)}</>:
+            now<round.start?<h2>Starting in {Math.ceil((round.start-now)/1000)}…</h2>:
+            <><strong>{Math.max(0,Math.ceil((round.end-now)/1000))} seconds left</strong>
+              {round.prompt&&now<round.end?<form onSubmit={e=>{e.preventDefault();void submit()}}>
+                <label key={round.index}><h2>{round.index+1}. {round.prompt}</h2>
+                  <input type="number" aria-label="Your answer" step="any" autoFocus value={value} required onChange={e=>type(e.target.value)}/></label>
+                <button className="primary" disabled={busy}>Lock answer →</button>
+              </form>:<p>Waiting for results…</p>}</>}
+        </>}
+    </>}
+  </article>
+}
+
+type Props={duel:boolean,save:string,restore:(data:string)=>void,protectedSave:boolean}
+export default function Online({duel,save,restore,protectedSave}:Props){
+  const [session,update]=useState<Session>()
+  const [secret,reveal]=useState('')
+  const [name,rename]=useState('')
+  const [password,enter]=useState('')
+  const [register,mode]=useState(false)
+  const [topic,select]=useState('random')
+  const [input,write]=useState('')
+  const [room,join]=useState('')
+  const [busy,lock]=useState(false)
+  const [error,warn]=useState('')
+  const [status,say]=useState('')
+  const user=session?.user
+  useEffect(()=>{
+    let live=true
+    api<Session>('me').then(data=>{if(live)update(data)}).catch(e=>{if(live)warn(message(e))})
+    return ()=>{live=false}
+  },[])
+  async function run(work:()=>Promise<void>){
+    if(busy)return
+    warn('');say('');lock(true)
+    try{await work()}catch(e){warn(message(e))}finally{lock(false)}
+  }
+  async function refresh(){update(await api<Session>('me'))}
+  function authenticate(){
+    void run(async()=>{
+      const data=await api<{secret?:string}>(register?'register':'login',{name:name.trim(),secret:password.trim()})
+      enter('');reveal(data.secret||'');await refresh()
+    })
+  }
+  function open(create:boolean){
+    if(!user)return
+    void run(async()=>{
+      const code=create?(await api<{code:string}>('create',{name:user.name,subject:topic})).code:input.trim().toUpperCase()
+      if(!create)await api('join',{code,name:user.name})
+      join(code)
+    })
+  }
+  return <main className="academy field deck">
+    <small>Space Explorer / {duel?'Two pilots':'Pilot records'}</small>
+    <h1>{duel?'Flight duel':user?'Pilot account':'Pilot login'}</h1>
+    {error&&<p role="alert">{error} <button onClick={()=>run(refresh)}>Refresh</button></p>}
+    {status&&<p role="status">{status}</p>}
+    {secret&&<article className="missionBrief"><h2>Save your private sign-in key</h2>
+      <p>Store this in a password manager. It is shown once. Anyone with your name and key can access your account. There is no email recovery.</p>
+      <code>{secret}</code><p><button onClick={()=>reveal('')}>I saved my key</button></p></article>}
+    {!session&&!error&&<p>Connecting to the academy…</p>}
+    {session&&!user&&<article className="missionBrief">
+      <h2>{register?'Create a pilot':'Log in'}</h2>
+      <p>{duel?'Each player needs a different account on their own device. ':''}Your pilot name appears in matches and on the duel leaderboard. Choose a nickname.</p>
+      <form onSubmit={e=>{e.preventDefault();authenticate()}}>
+        <label>Pilot name<input autoComplete="username" required pattern={"[a-zA-Z0-9_\\-]{3,22}"} maxLength={22} placeholder="3–22 letters, digits, _ or -" value={name} onChange={e=>rename(e.target.value)}/></label>
+        {!register&&<label>Private sign-in key<input required type="password" autoComplete="current-password" value={password} onChange={e=>enter(e.target.value)}/></label>}
+        <button disabled={busy} className="primary">{register?'Generate private key':'Log in'}</button>
+        <button type="button" disabled={busy} onClick={()=>{mode(!register);warn('')}}>{register?'I already have a key':'Create account'}</button>
+      </form>
+    </article>}
+    {user&&!secret&&(!duel?<article className="missionBrief">
+      <h2>{user.name}</h2><p>{user.wins} wins · {user.played} duels · {user.revision?'Cloud backup #'+user.revision:'No cloud backup yet'}</p>
+      <p>Lessons autosave on this browser. Back up the current course, XP, settings and lesson drafts manually. Separate workbench slots stay on this device. Logging out leaves the local course here.</p>
+      <div className="tools">
+        <button disabled={busy||protectedSave} onClick={()=>run(async()=>{
+          if(user.revision&&!confirm('Replace your previous cloud backup with this browser’s progress?'))return
+          await api('upload',{...user,save});await refresh();say('Cloud backup saved.')
+        })}>Back up course</button>
+        <button disabled={busy||!user.revision||protectedSave} onClick={()=>run(async()=>{
+          const data=await api<{backup:string}>('download',user)
+          if(confirm('Replace the course on this device with your cloud backup? A separate local recovery copy will be kept.'))restore(data.backup)
+        })}>Restore course</button>
+        <button disabled={busy} onClick={()=>run(async()=>{await api('logout');mode(false);await refresh()})}>Log out</button>
+      </div>
+    </article>:room?<Match name={user.name} code={room} leave={()=>{write(room);join('');void run(refresh)}}/>:
+    <article className="missionBrief"><strong>Signed in as {user.name}</strong>
+      <p>Both pilots get the same five questions and 90 seconds. Each correct answer earns one point. The countdown begins when your opponent joins. Rejoin with the same code if disconnected.</p>
+      <div className="crewScores">
+        <form onSubmit={e=>{e.preventDefault();open(true)}}><label>Host a duel<select value={topic} onChange={e=>select(e.target.value)}>
+          <option value="random">Random subject</option>{route.map(s=><option key={s} value={s}>{titles[s]}</option>)}</select></label>
+          <button className="primary" disabled={busy}>Create room</button></form>
+        <form onSubmit={e=>{e.preventDefault();open(false)}}><label>Room code<input required maxLength={10} minLength={10} placeholder="10 characters" value={input} onChange={e=>write(e.target.value.toUpperCase())}/></label>
+          <button disabled={busy}>Join room</button></form>
+      </div>
+    </article>)}
+    {duel&&session&&!room&&<article className="missionBrief"><h2>Duel leaderboard</h2><p>Most wins first. Fewer matches break ties, then pilot name. Course XP is separate.</p>
+      {session.leaders.length?<ol>{session.leaders.map(p=><li key={p.name}>{p.name} · {p.wins} wins in {p.played} duels</li>)}</ol>:<p>No results yet.</p>}</article>}
+  </main>
+}

@@ -4,7 +4,7 @@
 
 The Rankings screen shows **one local profile**. The component prints #1 beside the saved display name, or “Local player” when the name is empty. It never compares students, sorts scores or breaks ties. Changing the name edits this same profile.
 
-The browser stores the profile, XP, completion IDs and award history in localStorage under `space-explorer-v3`. The previous snapshot uses the same key with `-backup` appended. No student account, shared database or synchronization service exists. Anyone using the same browser profile and site origin shares that save. A different domain, port, device or browser profile has separate storage. Clearing site data can erase the record.
+The browser stores the profile, XP, completion IDs and award history in localStorage under `space-explorer-v3`. The previous snapshot uses the same key with `-backup` appended. Signing into a pilot account leaves this shared local course intact. Backups and restores require explicit action. Anyone using the same browser profile and site origin shares that save. A different domain, port, device or browser profile has separate storage. Clearing site data can erase the record.
 
 ## How credit is earned
 
@@ -26,6 +26,12 @@ The table lists award rules for a fresh save, never student results. The availab
 
 See [scoring](../src/subjects/academy.ts), [awards](../src/App.tsx), [persistence](../src/services/save.ts) and [display](../src/components/Academy/Rankings.tsx).
 
-## Future multi-student design
+## Online duels
+
+Open Duel to see up to ten pilots who have finished matches. First place goes to the most wins. Equal totals favor fewer matches played, then alphabetical pilot name. The server grades five numeric answers per player, one point each. Equal scores count as a match for each pilot with no win. Matches use separate accounts, a shared deadline and server-side scoring. If both players disconnect, a timed-out match needs a participant to reconnect before room expiry to finalize it.
+
+The public question bank and ability to register multiple pilots make this suitable for casual practice. The course XP total does not determine duel ranking.
+
+## Future shared course rankings
 
 A possible future service would authenticate students, separate cohorts, validate submissions on the server and store one award per student and versioned activity. It would aggregate verified XP overall or by subject, rank highest totals first and give equal totals equal rank. A class should see only permitted display names. A migration would need an explicit policy for older, editable local records. None of this service is deployed or required for the current game.

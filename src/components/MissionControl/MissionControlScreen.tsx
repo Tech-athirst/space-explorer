@@ -1,3 +1,4 @@
+import {route,systems} from '../../subjects/route'
 import {BeforeChallenge} from '../Academy/BeforeChallenge'
 import {ChallengeComplete} from '../Academy/ChallengeComplete'
 import {Problem} from '../Labs/Problem'
@@ -5,7 +6,7 @@ import {challengeCount} from '../../subjects/extensions'
 import {Flight} from '../Academy/Flight'
 import {Environment,ChapterMap} from '../Academy/ChapterMap'
 import {digitalGroups,digitalChapter,chapterNames} from '../../subjects/chapters'
-import {titles,subjects,stories,chapterScores,type Subject} from '../../subjects/academy'
+import {titles,stories,chapterScores,type Subject} from '../../subjects/academy'
 import { useState } from 'react'
 import { lessons } from '../../subjects/digital/lessons'
 import { blank, type Progress } from '../../services/save'
@@ -15,15 +16,17 @@ import { MissionBriefing, MissionSuccessAnimation, StoryIntro, StoryTransition }
 import { sfx } from '../../audio/effects'
 import '../../styles/academy.css'
 
-export function Campaigns({progress,enter}:{progress:Progress,enter:(s:Subject)=>void}){
+export function Campaigns({progress,enter,ship,duel}:{ship:()=>void,duel:()=>void,progress:Progress,enter:(s:Subject)=>void}){
   return <main className="academy"><small>Orbital Academy</small>
-    <h1>Choose a subject</h1><div className="programs subjectGrid">
-      {subjects.map((subject,i)=>{
+    <h1>Learning path</h1>
+    <p>Begin with electricity and circuit laws. Then build signal circuits, process information and close the control loop. Follow the numbered path or revisit a subject.</p>
+    <div className="tools"><button className="primary" onClick={ship}>My spacecraft →</button><button onClick={duel}>Two-player duel</button></div><div className="programs subjectGrid">
+      {route.map((subject,i)=>{
         const digital=subject==='digital'
         const passed=chapterScores(progress.completed,progress.academy).filter(r=>r.subject===subject).reduce((sum,r)=>sum+r.passed,0)
         return <article key={subject}>
           <Environment subject={subject} c={0}/>
-          <strong>Path 0{i+1} / Three {digital||subject!=='network'?'levels':'chapters'}</strong>
+          <strong>0{i+1} / {systems[subject]}</strong>
           <h2>{titles[subject]}</h2><p>{digital?'Build logic circuits, clocked systems and flight controllers.':stories[subject]}</p>
           <button className="primary" onClick={()=>enter(subject)}>{digital?'Enter classroom':'Open '+titles[subject]} · {passed}/{challengeCount(subject)*3}</button>
         </article>

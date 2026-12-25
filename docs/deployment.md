@@ -1,6 +1,21 @@
-# Deploying Space Explorer to Cloudflare Pages
+# Deploying Space Explorer
 
-Space Explorer builds to a static site. These instructions cover a future deployment. Local verification does not publish the site.
+## Full game on Cloudflare Workers
+
+The entry point is `server/worker.mjs`. The [Wrangler configuration](../wrangler.jsonc) maps `/api/*` to the Worker and serves Vite assets from `dist`. The first migration creates the SQLite-backed Academy Durable Object. Keep the binding, class name and object identifier stable between releases.
+
+1. Use the pinned Node version. Run `npm ci`, `npm test`, `npm run lint` and `npm run build`.
+2. Verify packaging with `npx wrangler@4 deploy --dry-run`. Test locally with `npx wrangler@4 dev --local`. The Vite dev and preview servers use their own development database under the ignored `.wrangler/local` directory.
+3. For a future release, check the existing space-explorer Worker’s custom domains, routes and build settings. Use `npm run build` and `npx wrangler@4 deploy` from the repository root. An assets-only deploy omits the API. Review the migration before publishing.
+4. Verify with two browser profiles using different pilot names. Create a room, join by code, submit five answers each and check that both show the same result. Test manual backup and restore using disposable data.
+
+### Operational limits
+
+The server stores pilot names, hashed high-entropy login keys, hashed seven-day sessions, optional course snapshots, room answers and win counters. There is no email recovery. Keep private keys out of Git, logs and chat. Expired rooms are pruned when creating rooms and expired sessions on sign-in. A backup request is limited to 400,000 bytes. Separate workbench slots stay local. Restoring validates the snapshot and keeps the previous local save in `space-explorer-v3-before-restore`.
+
+The current design uses one Durable Object and polls about every two seconds during play. Check request quotas and add abuse controls before public promotion. The shared leaderboard is intended for casual matches. Review [Durable Objects](https://developers.cloudflare.com/durable-objects/get-started/) and [asset routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) when changing hosting.
+
+## Optional guest-only deployment on Pages
 
 ## Before connecting GitHub
 

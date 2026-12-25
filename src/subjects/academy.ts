@@ -34,6 +34,7 @@ export type Activity={subject:Subject,chapter:Chapter,level:number}
 export const activityId=(a:Activity)=>a.subject+'-'+a.chapter+'-'+a.level
 export const activityXP=(chapter:Chapter)=>[100,150,200][chapter]
 export type Academy={
+  launched?:boolean
   training:Record<string,number>
   seen:Subject[]
   marks:Record<string,number>
@@ -53,7 +54,7 @@ export const reward=(i:number)=>[100,150,200][Math.floor(i/3)]
 export const initialValues=(track:Track,i:number)=>labs[track][i].controls.map(c=>c[4])
 
 export function validateAcademy(a:Academy){
-  if(a?.version!==1||!subjects.includes(a.last)||typeof a.name!=='string'||a.name.length>32||
+  if(a?.version!==1||(a.launched!==undefined&&typeof a.launched!=='boolean')||!subjects.includes(a.last)||typeof a.name!=='string'||a.name.length>32||
     !Array.isArray(a.history)||a.history.some(e=>!Number.isSafeInteger(e.at)||e.at<0||e.at>8.64e15||
     !Number.isSafeInteger(e.xp)||e.xp<0||!subjects.includes(e.subject)||!Number.isInteger(e.mission)||
     e.mission<0||e.mission>=challengeCount(e.subject)*3))throw Error('Invalid academy record')

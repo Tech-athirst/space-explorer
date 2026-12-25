@@ -145,3 +145,11 @@ export function persist(game:GameState,progress:Progress,reset=false){
     for(const name of [key+'-backup',legacy,'space-explorer-stage1-state'])localStorage.removeItem(name)
   }
 }
+
+export function restoreBackup(raw:string){
+  const restored=decode(raw,3)
+  const previous=localStorage.getItem(key)
+  if(previous)localStorage.setItem(key+'-before-restore',previous)
+  restored.game.activeScreen='menu'
+  persist(restored.game,restored.progress)
+}

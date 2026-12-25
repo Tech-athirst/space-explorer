@@ -10,8 +10,8 @@ interface TopCommandBarProps {
   onToggleAudio:()=>void
 }
 const pages:[ScreenId,string][]=[
-  ['campaigns','Subjects'],['missions','Digital'],['analog','Analog'],['control','Control Systems'],
-  ['network','Network Theory'],['rankings','Rankings'],['settings','Settings']
+  ['campaigns','Subjects'],['network','Network Theory'],['analog','Analog'],['missions','Digital'],['control','Control Systems'],
+  ['ship','Spacecraft'],['duel','Duel'],['pilot','Account'],['rankings','Rankings'],['settings','Settings']
 ]
 
 export function TopCommandBar({activeScreen,telemetry,audioEnabled,onNavigate,onToggleAudio}:TopCommandBarProps){

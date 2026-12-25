@@ -1,14 +1,14 @@
 # Space Explorer — Electronics Learning Academy
 
-Build a docking interlock, repair a power supply and stabilize a spacecraft. Space Explorer teaches electronics through a narrated adventure with interactive circuits, live measurements and engineering challenges. Everything runs in the browser.
+Build a docking interlock, repair a power supply and stabilize a spacecraft. Space Explorer teaches electronics through a narrated adventure with interactive circuits, live measurements and engineering challenges. Circuits run in the browser. Optional pilot accounts, backups and live duels use a Cloudflare Worker.
 
 ![Space Explorer homepage with the academy crew and flight computer](docs/artforms/screenshots/homepage.webp)
 
-[Quick start](#quick-start) · [Courses](docs/subjects-and-levels.md) · [Architecture](docs/architecture.md) · [Cloudflare Pages](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Question bank](questions/) · [Architecture](docs/architecture.md) · [Deployment](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
 
 ## Inside the academy
 
-**The Academy** introduces a concept at the workbench. **Spaceship Construction** applies it to an onboard system. **Space Expedition** asks the student to diagnose a problem in flight. Students can enter any chapter directly.
+**The Academy** introduces a concept at the workbench. **Spaceship Construction** applies it to an onboard system. **Space Expedition** asks the student to diagnose a problem in flight. Follow Network Theory → Analog Electronics → Digital Electronics → Control Systems. The subject menu stays open and new challenges unlock in teaching order. Existing grades and saved checkpoints remain accessible.
 
 | Subject | The Academy | Spaceship Construction | Space Expedition |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Build a docking interlock, repair a power supply and stabilize a spacecraft. Spa
 - Explore sequential logic in Free Lab with a pannable grid, adjustable clock and single stepping.
 - Compare waveforms, test feedback and measure voltage, current and power in guided simulations.
 - Listen to local dialogue and explanations with pause, replay and volume controls.
-- Resume graded work in the same browser. [Rankings](docs/leaderboard.md) shows one local profile. There are no student accounts or shared scores.
+- Resume graded work in the same browser. [Rankings](docs/leaderboard.md) shows one local profile. A separate duel leaderboard compares wins across pilot accounts.
 
 ## Quick start
 
@@ -51,7 +51,7 @@ Open the address Vite prints. Choose **Start Learning**, select a subject, then 
 
 ## Technology and repository
 
-React 19 and TypeScript 7 provide the interface and simulation code. Vite 8 bundles the application. SVG, Canvas, CSS, Web Audio and local Ogg recordings handle the presentation. The game needs no backend, API keys or environment file.
+React 19 and TypeScript 7 provide the interface and simulation code. Vite 8 bundles the application. SVG, Canvas, CSS, Web Audio and local Ogg recordings handle the presentation. Vite provides a local SQLite API for development. Cloudflare runs the same game rules with SQLite-backed Durable Object storage.
 
 ```text
 public/
@@ -67,6 +67,8 @@ src/
   styles/        Shared interface and presentation styles
   subjects/      Chapter catalog, digital lessons, scripts and scoring
   types/         Shared TypeScript definitions
+questions/       Playable prompts by subject and duel pool
+server/          Accounts, cloud backups and duel scoring
 scripts/         Curriculum generator and dialogue manifests
 docs/            Guides, level diagrams, credits and reference artwork
 tests/           Independent circuit fixtures and automated checks
@@ -74,10 +76,16 @@ tests/           Independent circuit fixtures and automated checks
 
 See the [project overview](docs/project-overview.md) and [simulation guide](docs/simulations.md) for implementation details.
 
-## Cloudflare Pages
+## Flight deck
 
-When ready to publish, connect the repository to Pages and build from its root with `npm run build`. Set the output directory to `dist`. No Functions, secrets, database or paid service are required. See the [deployment checklist](docs/deployment.md) for routing, asset checks and the limits of local progress.
+Choose **Pilot login** to create an account. Save the private key when it appears. Course backups are manual and separate from guest autosave. To play online, open **Two-player duel** on two devices with different accounts on the same deployment. Choose a subject or Random, create a room and share only its code. Both players have 90 seconds for the same five questions.
+
+Choose **My spacecraft** to track the power bus, receiver, flight computer and autopilot. Completing the four courses unlocks a return flight using copies of your final instrument settings and your graduation logic circuit.
+
+## Cloudflare Workers
+
+Use the [deployment checklist](docs/deployment.md) for accounts and online competition. Static hosting supports guest lessons only.
 
 ## Roadmap and contributions
 
-Planned work includes independent curriculum review, additional circuit construction tasks, physical-device performance checks and an optional shared leaderboard. These items have no release dates. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, [LICENSE](LICENSE) for project licensing status and [credits](docs/credits.md) for media sources.
+Planned work includes independent curriculum review, additional circuit construction tasks, physical-device performance checks and anti-abuse controls for competitive play. These items have no release dates. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, [LICENSE](LICENSE) for project licensing status and [credits](docs/credits.md) for media sources.

@@ -1,19 +1,19 @@
 import {useContext,useEffect,useRef} from 'react'
 import {Access} from './access'
 import {Environment} from './ChapterMap'
-import {chapterNames,challenge,nextChallenge,type Chapter} from '../../subjects/chapters'
+import {chapterNames,challenge,type Chapter} from '../../subjects/chapters'
 import {flightBrief} from '../../subjects/missions/flight'
 
 type Props={chapter:Chapter,number:number,score?:number,lab?:string,nextLab?:()=>void}
 
 export function ChallengeComplete({chapter,number,score,lab,nextLab}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
-  const {scores,start,goToLevel,menu}=useContext(Access)!
+  const {scores,start,goToLevel,menu,upcoming}=useContext(Access)!
   const row=scores.find(r=>r.stage===chapter)!
   const {subject,passed,total}=row
   const activity={subject,chapter,level:number}
   const entry=challenge(activity)
-  const next=nextChallenge(activity)
+  const next=upcoming(chapter)
   const title=lab??(subject==='digital'&&chapter>0&&number<=9
     ?flightBrief(chapter,number).title:entry.title)
   const nextSection=chapter===2?null:chapter===0?1:2
@@ -38,7 +38,7 @@ export function ChallengeComplete({chapter,number,score,lab,nextLab}:Props){
       <progress max={total} value={passed} aria-label="Section progress"/>
       <div className="tools">
         {nextLab?<button className="primary" onClick={nextLab}>Next lab →</button>:
-          next!==undefined&&!sectionDone?<button className="primary" onClick={()=>start({subject,chapter,level:next})}>Next challenge · {entry.number+1} →</button>:
+          next&&next.id!==1&&!sectionDone?<button className="primary" onClick={()=>start({subject,chapter,level:next.id})}>Next challenge · {next.number} →</button>:
           !sectionDone?<button className="primary" onClick={()=>goToLevel(chapter)}>View unfinished challenges</button>:
           nextSection!==null?<button className="primary" onClick={()=>goToLevel(nextSection)}>Next section · {chapterNames[nextSection]} →</button>:null}
         <button onClick={menu}>Back to menu</button>

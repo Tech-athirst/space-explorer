@@ -257,3 +257,6 @@ button:disabled {cursor:default}
   40% {transform:translateY(4px) rotate(3deg);background-position-x:0;animation-timing-function:step-start}
   100% {transform:none;background-position-x:100%}
 }
+
+.app-content .mast nav{flex-wrap:wrap;justify-content:center;row-gap:0}
+.app-content .mast nav button{white-space:nowrap;padding-inline:7px}

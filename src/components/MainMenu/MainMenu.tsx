@@ -51,6 +51,7 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
       </div>
       <header>
         <div className="imprint"><Orbit/>Electronics Learning Academy</div>
+        <button onClick={()=>onNavigate('pilot')}>Pilot login</button>
         <button aria-pressed={audioEnabled} onClick={onToggleAudio}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path d={audioEnabled?'M16 8Q20 12 16 16M19 5Q25 12 19 19':'M16 9L22 15M22 9L16 15'}/></svg>
           Sound {audioEnabled?'on':'off'}</button>
@@ -61,9 +62,10 @@ export function MainMenu({gameState,counts,resumeLabel,onStartClass,onExplore,on
         <small>Space engineering &nbsp; / &nbsp; Chapter 01</small>
         <Title/>
         <h2>Electronics Learning Academy</h2>
-        <p>Explore Digital Electronics, Analog Electronics, Control Systems and Network Theory. Build a spacecraft, test its systems and fly the mission.</p>
+        <p>Explore Network Theory, Analog Electronics, Digital Electronics and Control Systems. Build a spacecraft, test its systems and fly the mission.</p>
         <nav aria-label="Main menu" onClick={()=>sfx.playClick()}>
           <button onClick={onStartClass}>Start Learning <span>→</span></button>
+          <button onClick={()=>onNavigate('duel')}>Two-player duel</button>
           <button onClick={onExplore}>Explore Circuit Lab</button>
         </nav>
         <button className="resumeCourse" onClick={onContinue}>Continue Learning {resumeLabel&&<span> · {resumeLabel}</span>}</button>

@@ -161,3 +161,6 @@
 }
 @media(min-width:901px){.continuedNet {display:none}}
 @media(prefers-reduced-motion:reduce){.panelDepth {transition:none}}
+
+.nightLab header{flex-wrap:wrap}
+@media(max-width:560px){.nightLab header .imprint{width:100%}.nightLab header{justify-content:space-between}}

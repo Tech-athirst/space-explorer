@@ -1,3 +1,4 @@
+import {sequence} from './subjects/route'
 import {BeforeChallenge} from './components/Academy/BeforeChallenge'
 import {SectionIntro} from './components/Academy/SectionIntro'
 import {allowed,unlocked} from './subjects/academy'
@@ -23,7 +24,7 @@ import type { GameSettings, GameState, ScreenId } from './types/game';
 import { sfx } from './audio/effects';
 
 import { Campaigns } from './components/MissionControl/MissionControlScreen'
-import { load, persist, selectLesson, enterCourse, finishIntro, changeProgress, fresh, type Progress } from './services/save'
+import { load, persist, snapshot, restoreBackup, selectLesson, enterCourse, finishIntro, changeProgress, fresh, type Progress } from './services/save'
 import { lessons } from './subjects/digital/lessons'
 
 import { useScore } from './audio/useScore'
@@ -32,6 +33,8 @@ import './styles/opening.css'
 import './styles/studio.css'
 import './components/Academy/academy.css'
 
+const Online=lazy(()=>import('./components/FlightDeck/Online'))
+const Ship=lazy(()=>import('./components/FlightDeck/Ship'))
 const Tutorial=lazy(()=>import('./components/Academy/Tutorial'))
 const ExtraMission=lazy(()=>import('./components/Academy/ExtraMission'))
 const Mission=lazy(()=>import('./components/Academy/Mission'))
@@ -236,7 +239,8 @@ export function App() {
 
         {state.activeScreen==='rankings'&&<Rankings progress={progress} xp={state.telemetry.xp}
           rename={name=>update({academy:{...progress.academy,name}})}/>}
-        <Access.Provider value={{start,train,chapter,select,goToLevel,menu:()=>handleNavigate('menu'),scores:rows.filter(r=>r.subject===subject),dashboard:()=>handleNavigate('campaigns'),replay:()=>showStory(true),lab:()=>showLab(true)}}>
+        <Access.Provider value={{start,train,chapter,select,goToLevel,
+          upcoming:c=>subject?sequence(subject,c,rows.find(r=>r.subject===subject&&r.stage===c)!.first,progress.academy).find(r=>!r.passed):undefined,menu:()=>handleNavigate('menu'),scores:rows.filter(r=>r.subject===subject),dashboard:()=>handleNavigate('campaigns'),replay:()=>showStory(true),lab:()=>showLab(true)}}>
         <DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:!!opening}}>
         <Suspense fallback={<main className="academy">Loading instruments…</main>}>
         {subject&&story?<Storytime key={subject} subject={subject} finish={()=>{
@@ -260,7 +264,11 @@ export function App() {
             subjects={()=>handleNavigate('campaigns')} rankings={()=>handleNavigate('rankings')}/>
         </DialogueContext.Provider>}
 
-        {state.activeScreen==='campaigns'&&<Campaigns progress={progress} enter={id=>openSubject(id==='digital'?'missions':id)}/>}
+        {(state.activeScreen==='pilot'||state.activeScreen==='duel')&&<Online key={state.activeScreen} duel={state.activeScreen==='duel'}
+          protectedSave={initial.readOnly} save={snapshot(state,progress)} restore={data=>{restoreBackup(data);window.location.reload()}}/>}
+        {state.activeScreen==='ship'&&<Ship progress={progress} enter={id=>openSubject(id==='digital'?'missions':id)}
+          finish={()=>update({academy:{...progress.academy,launched:true}})}/>}
+        {state.activeScreen==='campaigns'&&<Campaigns ship={()=>handleNavigate('ship')} duel={()=>handleNavigate('duel')} progress={progress} enter={id=>openSubject(id==='digital'?'missions':id)}/>}
         {gameState.activeScreen === 'missions' && (
           <DialogueContext.Provider value={{settings:state.settings,update:handleUpdateSettings,suspended:!!opening}}>
           <MissionControlScreen choose={chooseLab} replayIntro={()=>{setReplayPage(0);showOpening('replay')}} free={studio} studio={setStudio} progress={progress} update={p=>{
