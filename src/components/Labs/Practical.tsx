@@ -1,3 +1,4 @@
+import {saveSlot} from '../../services/backup'
 import {ProfessorTutorial} from '../Labs/ProfessorTutorial'
 import {Problem} from '../Labs/Problem'
 import {useEffect,useMemo,useState} from 'react'
@@ -41,7 +42,7 @@ export default function Practical({tutorial,title,subject,index,pass,fail,hint}:
       if(data.error){say(data.error);if(request)fail?.(data.error);send(undefined);return}
       set(data.targets)
       if(!request)return
-      try{localStorage.setItem('academy-workbench-'+slot,JSON.stringify(request.items))}
+      try{saveSlot(slot,request.items)}
       catch{say('Verified, but the circuit could not be saved. Free local storage and retry.');send(undefined);return}
       say('Verified at both operating points. The design is saved in this browser.')
       send(undefined);pass?.()

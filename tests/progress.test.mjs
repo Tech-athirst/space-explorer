@@ -131,3 +131,50 @@ test('A later digital chapter can be resumed without skipping the academy story'
   assert.equal(restored.progress.watched,false)
   assert.equal(selectLesson(restored.progress,0).intro,true)
 })
+
+import {pack,restoreSlots} from '../src/services/backup.ts'
+import {restoreBackup} from '../src/services/save.ts'
+test('Portable backup includes saved circuit slots, excludes unrelated keys and recovers from invalid imports',()=>{
+  Object.defineProperties(localStorage,{length:{get:()=>store.size},key:{value:i=>[...store.keys()][i]}})
+  const {game,progress}=load()
+  game.telemetry.xp=250
+  persist(game,progress)
+  const slot='academy-workbench-digital'
+  store.set(slot,JSON.stringify(blank(0)))
+  store.set('unrelated','private')
+  const archive=pack(store.get(key))
+  assert.ok(!archive.includes('private'))
+  store.set(slot,'[]')
+  const bad=JSON.stringify({...JSON.parse(archive),workspaces:{unrelated:[]}})
+  assert.throws(()=>restoreSlots(bad,()=>restoreBackup(bad)))
+  assert.equal(store.get('unrelated'),'private')
+  assert.throws(()=>restoreSlots(archive,()=>{throw Error('Invalid course')}))
+  assert.equal(store.get(slot),'[]')
+  restoreSlots(archive,()=>restoreBackup(archive))
+  assert.deepEqual(JSON.parse(store.get(slot)),blank(0))
+  assert.equal(load().game.telemetry.xp,250)
+})
+
+import {automatic,activeBackup,queueBackup,flushBackup} from '../src/services/backup.ts'
+test('Automatic uploads are opt-in, advance revisions and pause on conflict',async t=>{
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'window')
+  Object.defineProperty(globalThis,'window',{configurable:true,value:Object.assign(new EventTarget(),{setTimeout})})
+  t.after(()=>{if(previous)Object.defineProperty(globalThis,'window',previous);else delete globalThis.window})
+  const {game,progress}=load()
+  persist(game,progress)
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async(_,opts)=>{
+    calls.push(JSON.parse(opts.body))
+    return calls.length===1?Response.json({revision:2}):Response.json({error:'Conflict'},{status:400})
+  })
+  queueBackup();await flushBackup()
+  assert.equal(calls.length,0)
+  automatic({name:'TestPilot',revision:1})
+  queueBackup();queueBackup();await flushBackup()
+  assert.equal(calls.length,1)
+  assert.equal(calls[0].name,'TestPilot')
+  assert.equal(activeBackup().revision,2)
+  queueBackup();await flushBackup()
+  assert.equal(activeBackup(),null)
+  assert.equal(calls[1].revision,2)
+})

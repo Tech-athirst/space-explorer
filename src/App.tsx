@@ -1,3 +1,4 @@
+import {automatic,queueBackup,restoreSlots,flushBackup} from './services/backup'
 import {Navigation,useNavigation} from './services/navigation'
 import {sequence} from './subjects/route'
 import {BeforeChallenge} from './components/Academy/BeforeChallenge'
@@ -67,10 +68,17 @@ export function App() {
   const update=(p:Partial<Progress>)=>setProgress(old=>changeProgress(old,p))
 
   useEffect(()=>{
+    function paused(){warn('Cloud backup paused. Check your connection and review your pilot account before backing up again.')}
+    window.addEventListener('backup-paused',paused)
+    window.addEventListener('pagehide',flushBackup)
     document.documentElement.classList.toggle('paused',document.hidden)
     function visibility(){document.documentElement.classList.toggle('paused',document.hidden)}
     document.addEventListener('visibilitychange',visibility)
-    return ()=>document.removeEventListener('visibilitychange',visibility)
+    return ()=>{
+      window.removeEventListener('backup-paused',paused)
+      window.removeEventListener('pagehide',flushBackup)
+      document.removeEventListener('visibilitychange',visibility)
+    }
   },[])
   useEffect(()=>{window.scrollTo(0,0)},[state.activeScreen,progress.stage,current,opening,
     progress.academy.journey.analog.view,progress.academy.journey.control.view,progress.academy.journey.analog.current,progress.academy.journey.control.current,journey.network.view,journey.network.current])
@@ -79,7 +87,7 @@ export function App() {
   },[state.settings.audioEnabled,state.settings.effects,state.settings.effectsLevel,state.settings.sfxVolume])
   useLayoutEffect(()=>{
     if(initial.readOnly||(state===initial.game&&progress===initial.progress))return
-    try{persist(state,progress)}
+    try{persist(state,progress);queueBackup()}
     catch{queueMicrotask(()=>warn('Storage unavailable. Recent changes may only last for this session.'))}
   },[initial,state,progress])
 
@@ -170,7 +178,7 @@ export function App() {
   const handleResetProgress=()=>{
     if(initial.readOnly)return
     const reset:GameState={...INITIAL_GAME_STATE,settings:state.settings,activeScreen:'settings'}
-    try{persist(reset,fresh(),true)}
+    try{automatic(null);persist(reset,fresh(),true)}
     catch{warn('Could not finish resetting saved progress. Check browser storage.');return}
     setProgress(fresh())
     setGameState(reset)
@@ -288,7 +296,7 @@ export function App() {
         </DialogueContext.Provider>}
 
         {(state.activeScreen==='pilot'||state.activeScreen==='duel')&&<Online key={state.activeScreen} duel={state.activeScreen==='duel'}
-          protectedSave={initial.readOnly} save={snapshot(state,progress)} restore={data=>{restoreBackup(data);window.location.reload()}}/>}
+          protectedSave={initial.readOnly} save={snapshot(state,progress)} restore={data=>{automatic(null);restoreSlots(data,()=>restoreBackup(data));window.location.reload()}}/>}
         {state.activeScreen==='ship'&&<Ship progress={progress} enter={id=>openSubject(id==='digital'?'missions':id)}
           finish={()=>update({academy:{...progress.academy,launched:true}})}/>}
         {state.activeScreen==='campaigns'&&<Campaigns ship={()=>handleNavigate('ship')} duel={()=>handleNavigate('duel')} progress={progress} enter={id=>openSubject(id==='digital'?'missions':id)}/>}

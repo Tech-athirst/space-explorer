@@ -1,3 +1,4 @@
+import {pack,activeBackup,automatic} from '../../services/backup'
 import {useStage} from '../../services/navigation'
 import {lazy,Suspense,useCallback,useEffect,useState} from 'react'
 import {titles,type Subject} from '../../subjects/academy'
@@ -108,6 +109,26 @@ export default function Online({duel,save,restore,protectedSave}:Props){
   const [error,warn]=useState('')
   const [status,say]=useState('')
   const user=session?.user
+  const [sync,setSync]=useState(activeBackup)
+  const enabled=!!user&&sync?.name===user.name
+  useEffect(()=>{
+    function changed(){
+      const next=activeBackup()
+      setSync(next)
+      if(next)update(old=>old?.user?.name===next.name?{...old,user:{...old.user,revision:next.revision}}:old)
+    }
+    window.addEventListener('backup-change',changed)
+    return ()=>window.removeEventListener('backup-change',changed)
+  },[])
+  function backup(auto:boolean){
+    if(!user)return
+    void run(async()=>{
+      if(!confirm('Save this browser’s course and all saved workspaces to '+user.name+'? This replaces any previous cloud copy.'+(auto?' Future changes will upload automatically from this browser.':'')))return
+      const {revision}=await api<{revision:number}>('upload',{name:user.name,revision:user.revision,save:pack(save)})
+      automatic(auto?{name:user.name,revision}:null)
+      await refresh();say('Cloud backup saved.')
+    })
+  }
   useEffect(()=>{
     let live=true
     api<Session>('me').then(data=>{if(live)update(data)}).catch(e=>{if(live)warn(message(e))})
@@ -124,6 +145,7 @@ export default function Online({duel,save,restore,protectedSave}:Props){
       const pilot=change?user?.name:name.trim()
       const data=await api<{recovery?:string}>(credential?'google':action,credential?
         {name:pilot,credential}:{name:pilot,password,newPassword,code})
+      if(!change)automatic(null)
       switchTo('login');reveal(data.recovery||'');await refresh()
     })
   }
@@ -165,17 +187,18 @@ export default function Online({duel,save,restore,protectedSave}:Props){
     {user&&!secret&&!change&&(!duel?<article className="missionBrief">
       <h2>{user.name}</h2><p>{user.rating} Elo · {user.wins} wins · {user.played} duels · {user.revision?'Cloud backup #'+user.revision:'No cloud backup yet'}</p>
       {!user.viaGoogle&&!user.legacy&&<button onClick={()=>switchTo('change')}>Change password</button>}
-      <p>Lessons autosave on this browser. Back up the current course, XP, settings and lesson drafts manually. Separate workbench slots stay on this device. Logging out leaves the local course here.</p>
+      <h3>Cloud backup</h3>
+      <p>Includes lessons, XP history, profile, settings, drafts and saved workspaces. Use Save workspace in each lab first. Duel results stay with your account. Logging out leaves this browser’s local data in place.</p>
+      <p>{enabled?'Automatic backup is on for this browser.':user.revision?'On a new device? Restore your cloud copy before enabling automatic backup.':'Automatic backup is off.'}</p>
       <div className="tools">
-        <button disabled={busy||protectedSave} onClick={()=>run(async()=>{
-          if(user.revision&&!confirm('Replace your previous cloud backup with this browser’s progress?'))return
-          await api('upload',{...user,save});await refresh();say('Cloud backup saved.')
-        })}>Back up course</button>
+        {enabled?<button onClick={()=>automatic(null)}>Pause automatic backup</button>:<>
+          <button disabled={busy||protectedSave} onClick={()=>backup(true)}>Enable automatic backup</button>
+          <button disabled={busy||protectedSave} onClick={()=>backup(false)}>Back up now</button></>}
         <button disabled={busy||!user.revision||protectedSave} onClick={()=>run(async()=>{
           const data=await api<{backup:string}>('download',user)
-          if(confirm('Replace the course on this device with your cloud backup? A separate local recovery copy will be kept.'))restore(data.backup)
-        })}>Restore course</button>
-        <button disabled={busy} onClick={()=>run(async()=>{await api('logout');switchTo('login');await refresh()})}>Log out</button>
+          if(confirm('Restore your course and matching saved workspaces on this device? This pauses automatic backup.'))restore(data.backup)
+        })}>Restore cloud backup</button>
+        <button disabled={busy} onClick={()=>run(async()=>{automatic(null);await api('logout');switchTo('login');await refresh()})}>Log out</button>
       </div>
     </article>:room?<Match name={user.name} code={room} leave={()=>{write(room);join('');void run(refresh)}}/>:
     <article className="missionBrief"><strong>{user.name} · {user.rating} Elo</strong>
@@ -188,6 +211,25 @@ export default function Online({duel,save,restore,protectedSave}:Props){
           <button disabled={busy}>Join room</button></form>
       </div>
     </article>)}
+    {!duel&&!secret&&!change&&<article className="missionBrief">
+      <h2>Backup file</h2>
+      <p>Keep a private copy of this browser’s course and saved circuits. Passwords and sign-in details are excluded.</p>
+      <div className="tools">
+        <button disabled={busy||protectedSave} onClick={()=>run(async()=>{
+          const url=URL.createObjectURL(new Blob([pack(save)],{type:'application/json'}))
+          const a=document.createElement('a');a.href=url;a.download='space-explorer-'+new Date().toISOString().slice(0,10)+'.json'
+          a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+        })}>Download backup</button>
+        <label>Restore from file <input type="file" accept=".json" disabled={busy||protectedSave} onChange={e=>{
+          const file=e.target.files?.[0];e.target.value=''
+          if(file)void run(async()=>{
+            if(file.size>8000000)throw Error('Backup file too large.')
+            const data=await file.text()
+            if(confirm('Replace this browser’s course and matching workspaces from this file? Automatic backup will pause.'))restore(data)
+          })
+        }}/></label>
+      </div>
+    </article>}
     {duel&&session&&!room&&<article className="missionBrief"><h2>Duel leaderboard</h2><p>Highest Elo first. Ratings start at 1000 and change with the result and opponent strength. Wins break ties, then fewer matches and pilot name. Course XP is separate.</p>
       {session.leaders.length?<ol>{session.leaders.map(p=><li key={p.name}>{p.name} · {p.rating} Elo · {p.wins} wins in {p.played} duels</li>)}</ol>:<p>No results yet.</p>}</article>}
   </main>

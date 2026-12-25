@@ -1,3 +1,4 @@
+import {saveSlot} from '../../services/backup'
 import {useState} from 'react'
 export function Plot({samples,label}:{samples:number[],label:string}){
   const min=Math.min(0,...samples),max=Math.max(0,...samples)
@@ -18,7 +19,7 @@ export function Storage<T>({name,value,restore,valid}:{name:string,value:T,resto
         const data=JSON.parse(raw)
         if(!valid(data))throw Error()
         restore(data)
-      }else localStorage.setItem(key,JSON.stringify(value))
+      }else saveSlot(name,value)
       say(load?'Loaded.':'Saved in this browser.')
     }catch{say('Workspace unavailable. Check the file format or browser storage.')}
   }

@@ -166,3 +166,28 @@
 
 .nightLab header{flex-wrap:wrap}
 @media(max-width:560px){.nightLab header .imprint{width:100%}.nightLab header{justify-content:space-between}}
+
+.gameTitle h1 {width:clamp(145px,13vw,240px);margin:0 0 18px}
+.gameTitle h2 {font-size:clamp(32px,3.45vw,72px);line-height:1.06;letter-spacing:-.035em}
+.gameTitle p {margin:14px 0}
+.gameTitle .logicSample {display:flex;align-items:center;margin:0 0 20px;padding:10px 14px;background:#061928ec;border-block:1px solid #416173;color:#c2d9df;font:600 14px var(--font-mono)}
+.logicSample>div {display:grid;gap:4px}
+.logicSample button {display:flex;align-items:center;gap:10px;padding:4px 8px;height:36px;background:#172e41;border:1px solid #527283;border-radius:5px;font:inherit}
+.logicSample button b {padding:2px 6px;background:#091622;border-radius:3px}
+.logicSample button[aria-pressed=true] b {background:#85efdc;color:#092329}
+.logicSample svg {height:80px;min-width:0;flex:1;stroke-width:2;fill:none}
+.logicSample text {font:700 17px var(--font-mono);fill:#eaf6fa}
+.logicSample path[data-on] {stroke:#587288}
+.logicSample path[data-on="1"] {stroke:#85efdc}
+.logicSample output {display:grid;justify-items:center;gap:4px;width:60px;font-size:13px}
+.logicSample output::before {content:"";border-radius:50%;width:22px;height:22px;background:#403934;border:2px solid #927961}
+.logicSample output[data-on="1"]::before {background:#ffca67;border-color:#fff0ab;box-shadow:0 0 15px #ffb84d88}
+@media(max-width:900px){
+  .gameTitle h1 {width:145px;margin:14px 0}
+  .nightLab header {flex-wrap:wrap}
+  .logicSample {max-width:480px}
+}
+@media(max-width:420px){
+  .gameTitle .logicSample {padding-inline:5px}
+  .logicSample text {font-size:21px}
+}
